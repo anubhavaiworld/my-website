@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags for Google -->
+  <title>Selected Works &amp; Runway Archives — Anubhav</title>
+  <meta name="description" content="Explore the AI runway films, digital haute couture, and physical-digital hybrid fashion collections directed and designed by Anubhav.">
+  <meta name="keywords" content="Anubhav Works, Fashion Collections, AI Runway, Virtual Fashion, Digital Tailoring">
+  <meta name="author" content="Anubhav">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Selected Works &amp; Runway Archives — Anubhav">
+  <meta property="og:description" content="A curation of generative haute couture, AI-simulated textile physics, and physical tailoring collections.">
+  <meta property="og:image" content="/images/work-1-preview.svg">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/style.css">
+
+  <!-- Local Preview Fallback Script -->
+  <script>
+    if (window.location.protocol === 'file:') {
+      window.addEventListener('DOMContentLoaded', () => {
+        const currentPath = window.location.pathname.replace(/\\/g, '/');
+        const rootMatch = currentPath.match(/^(.*\/my website\/)/i);
+        if (rootMatch) {
+          const projectRoot = rootMatch[1];
+          document.querySelectorAll('link[href^="/"], a[href^="/"], img[src^="/"]').forEach(el => {
+            const attr = el.hasAttribute('href') ? 'href' : 'src';
+            const val = el.getAttribute(attr);
+            if (val.startsWith('/')) {
+              el.setAttribute(attr, projectRoot + val.slice(1) + (val.endsWith('/') ? 'index.html' : ''));
+            }
+          });
+        }
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Floating Island Header Menu -->
+  <header class="site-header">
+    <nav class="nav-island" aria-label="Main Navigation">
+      <a href="/" class="brand-logo">
+        <span class="brand-dot"></span>
+        ANUBHAV
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/works/" class="nav-link active">Works</a></li>
+        <li><a href="/about/" class="nav-link">About</a></li>
+        <li><a href="/contact/" class="nav-link">Contact</a></li>
+      </ul>
+
+      <a href="/contact/" class="nav-cta">
+        Initiate Project
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Fullscreen Mobile Drawer Menu -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <ul class="mobile-drawer-links">
+      <li><a href="/" class="mobile-drawer-link">Home</a></li>
+      <li><a href="/works/" class="mobile-drawer-link active">Works</a></li>
+      <li><a href="/about/" class="mobile-drawer-link">About</a></li>
+      <li><a href="/contact/" class="mobile-drawer-link">Contact</a></li>
+    </ul>
+    <div class="mobile-drawer-socials">
+      <a href="/contact/" class="btn btn-primary">
+        <span>Get in Touch</span>
+        <div class="btn-icon-wrapper">↗</div>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <!-- WORKS ARCHIVE HERO -->
+    <section class="project-header">
+      <div class="container">
+        <div class="eyebrow">Complete Portfolio &bull; 2025–2027</div>
+        <h1 class="project-title">
+          Selected Works &amp;<br>
+          Runway Archives
+        </h1>
+        <p class="project-subtitle">
+          A definitive compilation of AI-generated runway cinema, generative textile physics, and physical-digital hybrid garment engineering.
+        </p>
+
+        <!-- Category Filter Pills (Vanilla JS interactive) -->
+        <div class="tool-tags" id="filterContainer">
+          <button class="tool-pill active-pill" data-filter="all" style="cursor: pointer; background: var(--text-pure); color: var(--bg-deep); font-weight: 700;">All Works (3)</button>
+          <button class="tool-pill" data-filter="runway" style="cursor: pointer;">AI Runway Films</button>
+          <button class="tool-pill" data-filter="hybrid" style="cursor: pointer;">Physical &bull; Digital Hybrids</button>
+          <button class="tool-pill" data-filter="avatar" style="cursor: pointer;">Avatar Fashion</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKS GRID -->
+    <section class="section-spacing" style="padding-top: 30px;">
+      <div class="container">
+        <div class="bento-grid" id="worksGrid">
+          
+          <!-- WORK ITEM 01: Cyber-Drapery 2027 -->
+          <div class="bento-item-featured work-archive-card" data-category="runway">
+            <a href="/works/cyber-drapery/" class="work-card-link">
+              <div class="double-bezel">
+                <div class="double-bezel-inner">
+                  <div class="work-thumb-wrapper aspect-cinematic">
+                    <img src="/images/work-1-preview.svg" alt="Cyber-Drapery 2027 AI Fashion Runway">
+                    <div class="work-badge-overlay">01 // AI Runway Film &bull; 4K Motion</div>
+                  </div>
+                  <div class="work-content">
+                    <div class="work-meta-row">
+                      <span class="work-index">[ WORK 01 ]</span>
+                      <span class="work-category">Latent Kinematics &bull; Virtual Silk</span>
+                    </div>
+                    <h2 class="work-title">Cyber-Drapery 2027</h2>
+                    <p class="work-desc">
+                      AI-generated haute couture film exploring synthetic silk physics and virtual runway motion in simulated gravity fields. Featuring fluid procedural micro-pleating and algorithmic lighting.
+                    </p>
+                    <div class="work-card-footer">
+                      <span class="work-action-text">Enter Project Details &amp; Video Preview</span>
+                      <div class="work-arrow-circle">↗</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- WORK ITEM 02: Neo-Silk Road -->
+          <div class="bento-item-half work-archive-card" data-category="hybrid">
+            <a href="/works/neo-silk-road/" class="work-card-link">
+              <div class="double-bezel">
+                <div class="double-bezel-inner">
+                  <div class="work-thumb-wrapper aspect-editorial">
+                    <img src="/images/work-2-preview.svg" alt="Neo-Silk Road Menswear Capsule">
+                    <div class="work-badge-overlay">02 // Hybrid Capsule &bull; Menswear</div>
+                  </div>
+                  <div class="work-content">
+                    <div class="work-meta-row">
+                      <span class="work-index">[ WORK 02 ]</span>
+                      <span class="work-category">Physical + Digital &bull; Hand Tailored</span>
+                    </div>
+                    <h2 class="work-title">Neo-Silk Road</h2>
+                    <p class="work-desc">
+                      Physical-digital hybrid menswear capsule collection generated with latent diffusion and tailored by hand with raw khadi, metallic filaments, and structured lapels.
+                    </p>
+                    <div class="work-card-footer">
+                      <span class="work-action-text">Enter Project Details</span>
+                      <div class="work-arrow-circle">↗</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- WORK ITEM 03: Aura Lumina -->
+          <div class="bento-item-half work-archive-card" data-category="avatar">
+            <a href="/works/aura-lumina/" class="work-card-link">
+              <div class="double-bezel">
+                <div class="double-bezel-inner">
+                  <div class="work-thumb-wrapper aspect-editorial">
+                    <img src="/images/work-3-preview.svg" alt="Aura Lumina Avatar Fashion Editorial">
+                    <div class="work-badge-overlay">03 // Avatar Editorial &bull; Volumetric</div>
+                  </div>
+                  <div class="work-content">
+                    <div class="work-meta-row">
+                      <span class="work-index">[ WORK 03 ]</span>
+                      <span class="work-category">Virtual Avatars &bull; Raymarched Light</span>
+                    </div>
+                    <h2 class="work-title">Aura Lumina</h2>
+                    <p class="work-desc">
+                      Speculative digital avatar fashion editorial with volumetric lighting and reactive textile simulations engineered for luxury virtual universes and fashion metaverses.
+                    </p>
+                    <div class="work-card-footer">
+                      <span class="work-action-text">Enter Project Details</span>
+                      <div class="work-arrow-circle">↗</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- HOW TO ADD MORE WORKS:
+               To add a 4th work:
+               1. Copy the folder /works/cyber-drapery/ to /works/[your-new-work-name]/
+               2. Update titles, texts, and images inside that folder's index.html
+               3. Duplicate one of the card blocks above in this file and link to /works/[your-new-work-name]/
+          -->
+
+        </div>
+      </div>
+    </section>
+
+    <!-- INQUIRY CTA -->
+    <section class="section-spacing">
+      <div class="container">
+        <div class="double-bezel">
+          <div class="double-bezel-inner" style="padding: 50px 32px; text-align: center;">
+            <div class="eyebrow" style="margin-left: auto; margin-right: auto;">Commission Work</div>
+            <h2 class="headline-section" style="margin-bottom: 16px;">Have a project or runway concept?</h2>
+            <p class="lead-text" style="margin: 0 auto 30px; text-align: center;">
+              From private AI film commissions to bespoke garment direction, let's explore what's possible.
+            </p>
+            <a href="/contact/" class="btn btn-primary" style="margin: 0 auto;">
+              <span>Initiate Collaboration</span>
+              <div class="btn-icon-wrapper">↗</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-manifesto">
+          <h3>ANUBHAV // STUDIO</h3>
+          <p>
+            Avant-garde fashion designer and AI video director fusing traditional haute couture draping with generative digital runway kinematics.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-nav-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/works/">Works Archive</a></li>
+            <li><a href="/about/">About Designer</a></li>
+            <li><a href="/contact/">Contact Studio</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Direct Connections</div>
+          <ul class="footer-nav-list">
+            <li><a href="mailto:anubhavai4440@gmail.com">Email Direct</a></li>
+            <li><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://wa.me" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; <span id="currentYear">2026</span> Anubhav. All rights reserved.
+        </div>
+        <div class="status-badge">
+          <span class="status-beacon"></span>
+          Available for Global Commissions
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vanilla Scripts -->
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Mobile Hamburger Drawer Toggle
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+
+    if (mobileToggle && mobileDrawer) {
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileToggle.classList.toggle('is-open');
+        mobileDrawer.classList.toggle('is-active', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      });
+
+      mobileDrawer.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileToggle.classList.remove('is-open');
+          mobileDrawer.classList.remove('is-active');
+          document.body.style.overflow = '';
+        });
+      });
+    }
+
+    // Filter pills interaction
+    const filterButtons = document.querySelectorAll('#filterContainer .tool-pill');
+    const workCards = document.querySelectorAll('.work-archive-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.style.background = 'rgba(255, 255, 255, 0.03)';
+          b.style.color = 'var(--text-primary)';
+          b.style.fontWeight = 'normal';
+        });
+        btn.style.background = 'var(--text-pure)';
+        btn.style.color = 'var(--bg-deep)';
+        btn.style.fontWeight = '700';
+
+        const filter = btn.getAttribute('data-filter');
+        workCards.forEach(card => {
+          if (filter === 'all' || card.getAttribute('data-category') === filter) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

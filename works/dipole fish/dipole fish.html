@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Dipole School — Hydrodynamic Fish Console</title>
+
+<!-- MediaPipe Dependencies for Real-time Finger Tracking -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --abyss: #060B14;
+    --deep: #0A1524;
+    --deep-2: #0F1F33;
+    --bio: #58F1C9;
+    --bio-bright: #C8FFF2;
+    --coral: #FF6E4E;
+    --amber: #FFC46B;
+    --ink: #C9D9E8;
+    --ink-dim: #6E8299;
+    --line: rgba(88,241,201,0.16);
+    --line-soft: rgba(88,241,201,0.08);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background: var(--abyss);
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  canvas#sim{
+    position:fixed; inset:0; display:block; cursor: crosshair;
+  }
+
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* ---------- HUD (top) ---------- */
+  .hud{
+    position:fixed; top:0; left:0; right:0; z-index:5;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding: 18px 20px; pointer-events:none;
+  }
+  .hud .brand{ pointer-events:auto; }
+  .eyebrow{
+    font-family:'Space Mono', monospace; font-size:10.5px; letter-spacing:.16em;
+    text-transform:uppercase; color: var(--bio); opacity:.75; margin:0 0 4px 0;
+  }
+  .title{
+    font-family:'Space Mono', monospace; font-weight:700; font-size:17px;
+    color: var(--bio-bright); margin:0; letter-spacing:.01em;
+    text-shadow: 0 0 18px rgba(88,241,201,.35);
+  }
+  .subtitle{ font-size:11.5px; color:var(--ink-dim); margin:4px 0 0 0; max-width:340px; line-height:1.5; }
+  .subtitle a{ color:var(--bio); text-decoration:none; border-bottom:1px dotted var(--bio); }
+
+  .telemetry{
+    pointer-events:auto;
+    font-family:'Space Mono', monospace; font-size:11px; color: var(--ink-dim);
+    background: rgba(10,21,36,.55); border:1px solid var(--line); border-radius:8px;
+    padding:10px 14px; backdrop-filter: blur(10px); min-width:150px;
+  }
+  .telemetry .row{ display:flex; justify-content:space-between; gap:14px; padding:2px 0; }
+  .telemetry .row span:last-child{ color: var(--bio-bright); }
+
+  /* ---------- Camera PIP Feed ---------- */
+  .cam-pip{
+    position:fixed; bottom:18px; right:18px; z-index:5;
+    width: 140px; height: 105px; border-radius:8px; overflow:hidden;
+    border:1px solid var(--line); background: rgba(10,21,36,.8);
+    display:none; transform: scaleX(-1); /* Mirror view */
+  }
+  .cam-pip.active{ display:block; }
+  .cam-pip video{ width:100%; height:100%; object-fit:cover; }
+
+  /* ---------- Console panel ---------- */
+  .panel{
+    position:fixed; top:0; right:0; bottom:0; z-index:6;
+    width: 296px; padding: 92px 18px 18px 18px; overflow-y:auto;
+    background: linear-gradient(180deg, rgba(9,18,31,.72), rgba(9,18,31,.86));
+    border-left: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    transition: transform .25s ease;
+  }
+  .panel::-webkit-scrollbar{ width:6px; }
+  .panel::-webkit-scrollbar-thumb{ background: var(--line); border-radius:4px; }
+  .panel.collapsed{ transform: translateX(100%); }
+
+  .panel-toggle{
+    position:fixed; top:18px; right:18px; z-index:7;
+    width:36px; height:36px; border-radius:8px;
+    background: rgba(10,21,36,.6); border:1px solid var(--line);
+    color: var(--bio); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:16px; backdrop-filter: blur(10px);
+  }
+  .panel-toggle:hover{ border-color: var(--bio); }
+
+  .section{ margin-bottom: 20px; }
+  .section-title{
+    font-family:'Space Mono', monospace; font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color: var(--bio); opacity:.7;
+    margin: 0 0 10px 0; padding-bottom:6px; border-bottom: 1px solid var(--line-soft);
+  }
+
+  .field{ margin-bottom:12px; }
+  .field-label{ display:flex; justify-content:space-between; font-size:12px; color: var(--ink); margin-bottom:6px; }
+  .field-label .val{ font-family:'Space Mono', monospace; color: var(--bio-bright); font-size:11px; }
+
+  input[type="range"]{
+    -webkit-appearance:none; width:100%; height:3px; border-radius:2px;
+    background: var(--deep-2); outline:none; border:1px solid var(--line-soft);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:13px; height:13px; border-radius:50%;
+    background: var(--bio); cursor:pointer; box-shadow: 0 0 8px rgba(88,241,201,.6);
+    border: 2px solid #06110D;
+  }
+
+  select{
+    width:100%; padding:7px 8px; background: var(--deep-2); color: var(--ink);
+    border:1px solid var(--line); border-radius:6px; font-size:12px; font-family:'Inter',sans-serif;
+  }
+
+  .btn{
+    width:100%; padding:9px 10px; margin-bottom:8px;
+    background: var(--deep-2); color: var(--ink); border:1px solid var(--line);
+    border-radius:6px; font-size:12px; font-family:'Inter',sans-serif; font-weight:500;
+    cursor:pointer; transition: all .15s ease; text-align:center;
+  }
+  .btn:hover{ border-color: var(--bio); color: var(--bio-bright); }
+  .btn.active{ background: rgba(88,241,201,.14); border-color: var(--bio); color: var(--bio-bright); }
+  .btn-row{ display:flex; gap:8px; }
+  .btn-row .btn{ flex:1; }
+
+  .check{
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:12.5px; color: var(--ink); padding:7px 2px; cursor:pointer;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .check input{ accent-color: var(--bio); width:15px; height:15px; cursor:pointer; }
+
+  .radio-group{ display:flex; flex-direction:column; gap:6px; }
+  .radio-opt{
+    display:flex; align-items:center; gap:8px; font-size:12px; color: var(--ink);
+    cursor:pointer; padding:6px 8px; border:1px solid var(--line-soft); border-radius:6px;
+  }
+  .radio-opt.selected{ border-color: var(--bio); background: rgba(88,241,201,.08); color: var(--bio-bright); }
+
+  /* ---------- D-pad / camera ---------- */
+  .navcluster{
+    position:fixed; left:18px; bottom:18px; z-index:5;
+    display:grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px);
+    gap:4px; background: rgba(10,21,36,.55); border:1px solid var(--line); border-radius:10px;
+    padding:8px; backdrop-filter: blur(10px);
+  }
+  .navcluster button{
+    background: var(--deep-2); border:1px solid var(--line-soft); border-radius:6px;
+    color: var(--bio); cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center;
+  }
+  .navcluster button:hover{ border-color: var(--bio); background: rgba(88,241,201,.1); }
+  .navcluster .empty{ background:transparent; border:none; }
+  .navcluster .center{ color: var(--bio-bright); }
+
+  .bait-banner{
+    position:fixed; top:92px; left:50%; transform: translateX(-50%); z-index:6;
+    background: rgba(255,196,107,.12); border:1px solid var(--amber); color: var(--amber);
+    font-family:'Space Mono', monospace; font-size:11px; padding:7px 14px; border-radius:20px;
+    backdrop-filter: blur(8px); display:none; letter-spacing:.03em;
+  }
+  .bait-banner.show{ display:block; }
+</style>
+</head>
+<body>
+
+<canvas id="sim"></canvas>
+
+<div class="hud">
+  <div class="brand">
+    <p class="eyebrow">Potential-flow console</p>
+    <h1 class="title">Dipole School</h1>
+    <p class="subtitle">Finger tracking enabled via MediaPipe Hands. Point your index finger at the camera to guide the school!</p>
+  </div>
+  <div class="telemetry mono" id="telemetry">
+    <div class="row"><span>population</span><span id="tPop">0</span></div>
+    <div class="row"><span>mean speed</span><span id="tSpeed">0</span></div>
+    <div class="row"><span>fps</span><span id="tFps">0</span></div>
+  </div>
+</div>
+
+<div class="cam-pip" id="camPip">
+  <video id="webcam" playsinline></video>
+</div>
+
+<div class="bait-banner mono" id="baitBanner">◎ click the water to drop bait</div>
+
+<button class="panel-toggle" id="panelToggle" title="Toggle console">≡</button>
+
+<div class="panel" id="panel">
+
+  <div class="section">
+    <div class="section-title">Camera Finger Track</div>
+    <button class="btn" id="btnCamera">📷 Start Finger Track</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Simulation</div>
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="btn" id="btnPause">Pause</button>
+      <button class="btn" id="btnReset">Reset</button>
+    </div>
+    <div class="field">
+      <div class="field-label"><span>Initial condition</span></div>
+      <select id="initCond">
+        <option value="gaussian">2D Gaussian cloud</option>
+        <option value="line">Line formation</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="field-label"><span>School size</span><span class="val" id="valSchool">150</span></div>
+      <input type="range" id="schoolSize" min="20" max="350" step="10" value="150">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Behavior</div>
+    <div class="field">
+      <div class="field-label"><span>Alignment I<sub>a</sub></span><span class="val" id="valIa">1.50</span></div>
+      <input type="range" id="alignIa" min="0" max="3" step="0.05" value="1.5">
+    </div>
+    <div class="field">
+      <div class="field-label"><span>Noise I<sub>n</sub></span><span class="val" id="valIn">0.30</span></div>
+      <input type="range" id="noiseIn" min="0" max="1.5" step="0.05" value="0.3">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Hydrodynamics</div>
+    <div class="radio-group" id="hydroModeGroup">
+      <label class="radio-opt selected"><input type="radio" name="hydroMode" value="voronoi" checked> Nearest Voronoi neighbors</label>
+      <label class="radio-opt"><input type="radio" name="hydroMode" value="cutoff"> Cutoff distance R</label>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <div class="field-label"><span>Cutoff radius R</span><span class="val" id="valR">5.0</span></div>
+      <input type="range" id="cutoffR" min="1" max="15" step="0.5" value="5" disabled>
+    </div>
+    <label class="check"><span>Show dipole flow field</span><input type="checkbox" id="showFlow" checked></label>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Threats</div>
+    <label class="check"><span>Scary cursor</span><input type="checkbox" id="scaryCursor"></label>
+    <label class="check"><span>Enable death</span><input type="checkbox" id="enableDeath"></label>
+    <label class="check"><span>Auto evade</span><input type="checkbox" id="autoEvade"></label>
+    <label class="check"><span>Auto hunt</span><input type="checkbox" id="autoHunt"></label>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn" id="btnShark">Basking shark</button>
+      <button class="btn" id="btnWhale">Blue whale!</button>
+    </div>
+    <label class="check"><span>Whale follows cursor</span><input type="checkbox" id="whaleFollows"></label>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Environment</div>
+    <div class="btn-row">
+      <button class="btn" id="btnBait">Set baits</button>
+      <button class="btn" id="btnUnbait">Remove baits</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="navcluster">
+  <div class="empty"></div><button id="navUp">↑</button><div class="empty"></div>
+  <button id="navLeft">←</button><button class="center" id="navCenter" title="Focus centroid">•</button><button id="navRight">→</button>
+  <div class="empty"></div><button id="navDown">↓</button><div class="empty"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------------------------------------------------------------
+  // Canvas / camera setup
+  // ---------------------------------------------------------------
+  const canvas = document.getElementById('sim');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+  function resize(){ W = window.innerWidth; H = window.innerHeight; canvas.width = W; canvas.height = H; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const camera = { x:0, y:0, zoom:1 };
+  function worldToScreen(x,y){ return { x:(x-camera.x)*camera.zoom + W/2, y:(y-camera.y)*camera.zoom + H/2 }; }
+  function screenToWorld(x,y){ return { x:(x-W/2)/camera.zoom + camera.x, y:(y-H/2)/camera.zoom + camera.y }; }
+
+  // ---------------------------------------------------------------
+  // Math helpers
+  // ---------------------------------------------------------------
+  const TAU = Math.PI*2;
+  function rand(){ return Math.random(); }
+  let gaussSpare = null;
+  function gaussianRand(){
+    if(gaussSpare !== null){ const v = gaussSpare; gaussSpare = null; return v; }
+    let u=0,v=0; while(u===0) u=Math.random(); while(v===0) v=Math.random();
+    const mag = Math.sqrt(-2*Math.log(u));
+    gaussSpare = mag*Math.sin(TAU*v);
+    return mag*Math.cos(TAU*v);
+  }
+  function wrapAngle(a){ a = a % TAU; if(a>Math.PI) a-=TAU; if(a<-Math.PI) a+=TAU; return a; }
+  function stepAngleTowards(cur, target, maxDelta){
+    let diff = wrapAngle(target-cur);
+    if(Math.abs(diff) <= maxDelta) return wrapAngle(target);
+    return wrapAngle(cur + Math.sign(diff)*maxDelta);
+  }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+
+  // ---------------------------------------------------------------
+  // Constants
+  // ---------------------------------------------------------------
+  const SCALE = 42;
+  const BASE_SPEED = 92;
+  const MIN_SPEED = 42;
+  const MAX_SPEED = 260;
+  const REG_EPS2 = 20*20;
+  const DIPOLE_STRENGTH = 46000;
+  const VISION_COS = Math.cos(2.16);
+  const MIN_DIST = 24;
+  const REPULSION_WEIGHT = 3.0;
+  const FLOW_HEADING_WEIGHT = 0.85;
+  const FLOW_ADVECT_WEIGHT = 0.30;
+  const BOUNDARY_WEIGHT = 2.2;
+  const BAIT_WEIGHT = 1.7;
+  const FINGER_ATTRACT_WEIGHT = 3.5;
+  const BAIT_RADIUS = 260;
+  const CURSOR_SCARE_R = 150;
+  const ESCAPE_WEIGHT = 3.6;
+  const TURN_RATE_NORMAL = 3.1;
+  const TURN_RATE_ESCAPE = 7.6;
+  const NOISE_SCALE = 2.3;
+  const WORLD_R = 820;
+  const CELL = 150;
+
+  // ---------------------------------------------------------------
+  // Fish species
+  // ---------------------------------------------------------------
+  const FISH_TYPES = [
+    { name:'reef teal',     hue:174, sat:58, sizeMult:1.00, speedMult:1.00, aspect:1.00, glow:false, weight:34 },
+    { name:'blue tuna',     hue:208, sat:55, sizeMult:1.18, speedMult:1.45, aspect:0.72, glow:false, weight:16 },
+    { name:'coral clown',   hue:22,  sat:80, sizeMult:0.80, speedMult:0.78, aspect:1.18, glow:false, weight:16 },
+    { name:'violet lantern',hue:276, sat:62, sizeMult:0.85, speedMult:0.88, aspect:1.05, glow:true,  weight:10 },
+    { name:'silver herring',hue:198, sat:18, sizeMult:1.05, speedMult:1.22, aspect:0.82, glow:false, weight:16 },
+    { name:'gold snapper',  hue:44,  sat:75, sizeMult:0.95, speedMult:0.92, aspect:1.02, glow:false, weight:8  }
+  ];
+  const FISH_TYPE_TOTAL = FISH_TYPES.reduce((a,t)=>a+t.weight, 0);
+  function pickFishType(){
+    let r = rand()*FISH_TYPE_TOTAL;
+    for(const t of FISH_TYPES){ r -= t.weight; if(r<=0) return t; }
+    return FISH_TYPES[0];
+  }
+
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  const params = {
+    schoolSize: 150,
+    alignIa: 1.5,
+    noiseIn: 0.3,
+    hydroMode: 'voronoi',
+    cutoffR: 5.0,
+    showFlow: true,
+    scaryCursor: false,
+    enableDeath: false,
+    autoEvade: false,
+    autoHunt: false,
+    whaleFollows: false,
+    initCond: 'gaussian',
+    paused: false,
+    cameraActive: false
+  };
+
+  let fish = [];
+  let predators = [];
+  let baits = [];
+  let baitMode = false;
+  let frameCount = 0;
+
+  const cursorScreen = { x: W/2, y: H/2 };
+  let cursorWorld = { x:0, y:0 };
+  let cursorActive = false;
+
+  // Finger tracking state
+  const fingerScreen = { x: W/2, y: H/2 };
+  let fingerWorld = { x: 0, y: 0 };
+  let fingerActive = false;
+
+  // ---------------------------------------------------------------
+  // Spatial grid
+  // ---------------------------------------------------------------
+  let grid = new Map();
+  function cellKey(cx,cy){ return cx+','+cy; }
+  function buildGrid(){
+    grid = new Map();
+    for(let i=0;i<fish.length;i++){
+      const f = fish[i];
+      const cx = Math.floor(f.x/CELL), cy = Math.floor(f.y/CELL);
+      const k = cellKey(cx,cy);
+      let arr = grid.get(k);
+      if(!arr){ arr=[]; grid.set(k,arr); }
+      arr.push(i);
+    }
+  }
+  function getCandidates(x,y,radius){
+    const out = [];
+    const minCx = Math.floor((x-radius)/CELL), maxCx = Math.floor((x+radius)/CELL);
+    const minCy = Math.floor((y-radius)/CELL), maxCy = Math.floor((y+radius)/CELL);
+    for(let cx=minCx; cx<=maxCx; cx++){
+      for(let cy=minCy; cy<=maxCy; cy++){
+        const arr = grid.get(cellKey(cx,cy));
+        if(arr) for(const idx of arr) out.push(idx);
+      }
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------
+  // Dipole velocity field
+  // ---------------------------------------------------------------
+  function dipoleVelocity(dx, dy, sourceHeading, strength){
+    const r2raw = dx*dx + dy*dy;
+    const r2 = Math.max(r2raw, REG_EPS2);
+    const rmag = Math.sqrt(r2);
+    const rhx = dx/rmag, rhy = dy/rmag;
+    const dhx = Math.cos(sourceHeading), dhy = Math.sin(sourceHeading);
+    const dot = dhx*rhx + dhy*rhy;
+    const coeff = strength/(TAU*r2);
+    return { x: coeff*(2*dot*rhx - dhx), y: coeff*(2*dot*rhy - dhy) };
+  }
+
+  // ---------------------------------------------------------------
+  // Spawning
+  // ---------------------------------------------------------------
+  function respawn(){
+    const n = params.schoolSize;
+    fish = [];
+    if(params.initCond === 'line'){
+      const spacing = 22;
+      const startX = -(n*spacing)/2;
+      for(let i=0;i<n;i++){
+        fish.push({
+          x: startX + i*spacing + (rand()-0.5)*8,
+          y: (rand()-0.5)*8,
+          heading: 0, speed: BASE_SPEED, alive:true, fade:1, type: pickFishType()
+        });
+      }
+    } else {
+      for(let i=0;i<n;i++){
+        fish.push({
+          x: gaussianRand()*160, y: gaussianRand()*160,
+          heading: rand()*TAU, speed: BASE_SPEED, alive:true, fade:1, type: pickFishType()
+        });
+      }
+    }
+  }
+  respawn();
+
+  function spawnPredator(type){
+    const idx = predators.findIndex(p=>p.type===type);
+    if(idx >= 0){ predators.splice(idx,1); return; }
+    predators.push({
+      type,
+      x: gaussianRand()*300, y: gaussianRand()*300,
+      heading: rand()*TAU,
+      speed: type==='shark' ? 150 : 70,
+      huntSpeed: type==='shark' ? 210 : 95,
+      scareRadius: type==='shark' ? 190 : 260,
+      killRadius: type==='shark' ? 46 : 0,
+      size: type==='shark' ? 45 : 75
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Simulation step
+  // ---------------------------------------------------------------
+  function findSectorNeighbors(i, candidates){
+    const fi = fish[i];
+    const best = new Array(8).fill(null);
+    for(const j of candidates){
+      if(j===i) continue;
+      const fj = fish[j];
+      if(!fj.alive) continue;
+      const dx = fj.x-fi.x, dy = fj.y-fi.y;
+      const d2 = dx*dx+dy*dy;
+      if(d2 < 0.01) continue;
+      const angle = Math.atan2(dy,dx);
+      let sector = Math.floor(((angle+Math.PI)/TAU)*8);
+      if(sector>7) sector=7; if(sector<0) sector=0;
+      if(!best[sector] || d2 < best[sector].d2){ best[sector] = {j, d2}; }
+    }
+    const out = [];
+    for(const b of best) if(b) out.push(b);
+    return out;
+  }
+
+  function step(dt){
+    buildGrid();
+    const searchR = Math.max(260, params.cutoffR*SCALE + 40);
+
+    for(let i=0; i<fish.length; i++){
+      const fi = fish[i];
+      if(!fi.alive) continue;
+
+      const candidates = getCandidates(fi.x, fi.y, searchR);
+      const sectorNeighbors = findSectorNeighbors(i, candidates);
+
+      let hydroSet;
+      if(params.hydroMode === 'voronoi'){
+        hydroSet = sectorNeighbors;
+      } else {
+        const rPx = params.cutoffR*SCALE;
+        const r2max = rPx*rPx;
+        hydroSet = [];
+        for(const j of candidates){
+          if(j===i) continue;
+          const fj = fish[j];
+          if(!fj.alive) continue;
+          const dx = fj.x-fi.x, dy = fj.y-fi.y;
+          const d2 = dx*dx+dy*dy;
+          if(d2 <= r2max) hydroSet.push({j, d2});
+        }
+      }
+
+      let flow = {x:0,y:0};
+      for(const n of hydroSet){
+        const fj = fish[n.j];
+        const dx = fi.x - fj.x, dy = fi.y - fj.y;
+        const strength = DIPOLE_STRENGTH * (fj.speed/(BASE_SPEED*fj.type.speedMult));
+        const v = dipoleVelocity(dx, dy, fj.heading, strength);
+        flow.x += v.x; flow.y += v.y;
+      }
+      const flowMag0 = Math.hypot(flow.x, flow.y);
+      const FLOW_CAP = 240;
+      if(flowMag0 > FLOW_CAP){ flow.x = flow.x/flowMag0*FLOW_CAP; flow.y = flow.y/flowMag0*FLOW_CAP; }
+
+      let sinSum=0, cosSum=0, wSum=0, repx=0, repy=0;
+      for(const n of sectorNeighbors){
+        const fj = fish[n.j];
+        const dist = Math.sqrt(n.d2) || 1;
+        const dirx = (fj.x-fi.x)/dist, diry = (fj.y-fi.y)/dist;
+        const dot = Math.cos(fi.heading)*dirx + Math.sin(fi.heading)*diry;
+        if(dot >= VISION_COS){
+          const w = 1/(1+dist/60);
+          sinSum += Math.sin(fj.heading)*w;
+          cosSum += Math.cos(fj.heading)*w;
+          wSum += w;
+        }
+        if(dist < MIN_DIST){
+          const f = (MIN_DIST-dist)/MIN_DIST;
+          repx += -dirx*f; repy += -diry*f;
+        }
+      }
+
+      let steerX = Math.cos(fi.heading), steerY = Math.sin(fi.heading);
+      if(wSum > 0){
+        const avgHeading = Math.atan2(sinSum, cosSum);
+        steerX += Math.cos(avgHeading)*params.alignIa;
+        steerY += Math.sin(avgHeading)*params.alignIa;
+      }
+      steerX += repx*REPULSION_WEIGHT; steerY += repy*REPULSION_WEIGHT;
+
+      const flowMag = Math.hypot(flow.x, flow.y);
+      if(flowMag > 0.001){
+        steerX += (flow.x/flowMag)*FLOW_HEADING_WEIGHT;
+        steerY += (flow.y/flowMag)*FLOW_HEADING_WEIGHT;
+      }
+
+      // -- INDEX FINGER ATTRACTION --
+      if(fingerActive){
+        const dx = fingerWorld.x - fi.x, dy = fingerWorld.y - fi.y;
+        const d = Math.hypot(dx, dy);
+        const FINGER_RADIUS = 500;
+        if(d < FINGER_RADIUS){
+          const ang = Math.atan2(dy, dx);
+          const w = FINGER_ATTRACT_WEIGHT * (1 - d/FINGER_RADIUS);
+          steerX += Math.cos(ang) * w;
+          steerY += Math.sin(ang) * w;
+        }
+      }
+
+      // -- soft boundary --
+      const dCenter = Math.hypot(fi.x, fi.y);
+      if(dCenter > WORLD_R*0.82){
+        const back = Math.atan2(-fi.y, -fi.x);
+        const overshoot = clamp((dCenter - WORLD_R*0.82)/(WORLD_R*0.18), 0, 1);
+        steerX += Math.cos(back)*overshoot*BOUNDARY_WEIGHT;
+        steerY += Math.sin(back)*overshoot*BOUNDARY_WEIGHT;
+      }
+
+      // -- bait attraction --
+      if(baits.length){
+        let nearest=null, nd=Infinity;
+        for(const b of baits){
+          const d = Math.hypot(b.x-fi.x, b.y-fi.y);
+          if(d<nd){ nd=d; nearest=b; }
+        }
+        if(nearest && nd < BAIT_RADIUS){
+          const ang = Math.atan2(nearest.y-fi.y, nearest.x-fi.x);
+          const w = BAIT_WEIGHT*(1-nd/BAIT_RADIUS);
+          steerX += Math.cos(ang)*w; steerY += Math.sin(ang)*w;
+        }
+      }
+
+      // -- threats --
+      let threat = 0;
+      if(params.scaryCursor && cursorActive){
+        const dx = fi.x-cursorWorld.x, dy = fi.y-cursorWorld.y;
+        const d = Math.hypot(dx,dy);
+        if(d < CURSOR_SCARE_R){
+          const away = Math.atan2(dy,dx);
+          const perp1 = away+Math.PI/2, perp2 = away-Math.PI/2;
+          const esc = Math.cos(fi.heading-perp1) > Math.cos(fi.heading-perp2) ? perp1 : perp2;
+          const w = (1-d/CURSOR_SCARE_R)*ESCAPE_WEIGHT;
+          steerX += Math.cos(esc)*w; steerY += Math.sin(esc)*w;
+          threat = Math.max(threat, 1-d/CURSOR_SCARE_R);
+        }
+      }
+      if(params.autoEvade){
+        for(const pred of predators){
+          const dx = fi.x-pred.x, dy = fi.y-pred.y;
+          const d = Math.hypot(dx,dy);
+          if(d < pred.scareRadius){
+            const away = Math.atan2(dy,dx);
+            const perp1 = away+Math.PI/2, perp2 = away-Math.PI/2;
+            const esc = Math.cos(fi.heading-perp1) > Math.cos(fi.heading-perp2) ? perp1 : perp2;
+            const w = (1-d/pred.scareRadius)*ESCAPE_WEIGHT*1.15;
+            steerX += Math.cos(esc)*w; steerY += Math.sin(esc)*w;
+            threat = Math.max(threat, 1-d/pred.scareRadius);
+          }
+        }
+      }
+
+      const targetHeading = Math.atan2(steerY, steerX);
+      const maxTurn = (threat>0.3 ? TURN_RATE_ESCAPE : TURN_RATE_NORMAL) * dt;
+      fi.heading = stepAngleTowards(fi.heading, targetHeading, maxTurn);
+      fi.heading = wrapAngle(fi.heading + gaussianRand()*params.noiseIn*NOISE_SCALE*dt);
+
+      const flowAlong = flow.x*Math.cos(fi.heading) + flow.y*Math.sin(fi.heading);
+      const speciesBase = BASE_SPEED*fi.type.speedMult;
+      const speciesMin = MIN_SPEED*fi.type.speedMult;
+      const speciesMax = MAX_SPEED*fi.type.speedMult;
+      let targetSpeed = speciesBase + flowAlong*0.6;
+      if(threat>0) targetSpeed = speciesBase*(1+threat*0.95);
+      targetSpeed = clamp(targetSpeed, speciesMin, speciesMax);
+      fi.speed += (targetSpeed-fi.speed)*Math.min(1, 6*dt);
+
+      fi.x += (Math.cos(fi.heading)*fi.speed + flow.x*FLOW_ADVECT_WEIGHT)*dt;
+      fi.y += (Math.sin(fi.heading)*fi.speed + flow.y*FLOW_ADVECT_WEIGHT)*dt;
+    }
+
+    // -- predators --
+    for(const pred of predators){
+      const targetPos = fingerActive ? fingerWorld : (cursorActive ? cursorWorld : null);
+      if(pred.type==='whale' && params.whaleFollows && targetPos){
+        const ang = Math.atan2(targetPos.y-pred.y, targetPos.x-pred.x);
+        pred.heading = stepAngleTowards(pred.heading, ang, 2.2*dt);
+        pred.x += Math.cos(pred.heading)*pred.speed*dt;
+        pred.y += Math.sin(pred.heading)*pred.speed*dt;
+      } else if(params.autoHunt){
+        let nearest=null, nd=Infinity;
+        for(const f of fish){ if(!f.alive) continue; const d=Math.hypot(f.x-pred.x,f.y-pred.y); if(d<nd){nd=d;nearest=f;} }
+        const target = nearest || {x:0,y:0};
+        const ang = Math.atan2(target.y-pred.y, target.x-pred.x);
+        pred.heading = stepAngleTowards(pred.heading, ang, 2.6*dt);
+        pred.x += Math.cos(pred.heading)*pred.huntSpeed*dt;
+        pred.y += Math.sin(pred.heading)*pred.huntSpeed*dt;
+        if(params.enableDeath && pred.killRadius>0 && nearest && nd < pred.killRadius){
+          nearest.alive = false;
+        }
+      } else {
+        pred.heading = wrapAngle(pred.heading + gaussianRand()*0.4*dt);
+        pred.x += Math.cos(pred.heading)*pred.speed*0.5*dt;
+        pred.y += Math.sin(pred.heading)*pred.speed*0.5*dt;
+      }
+      const dC = Math.hypot(pred.x, pred.y);
+      if(dC > WORLD_R){ pred.heading = Math.atan2(-pred.y,-pred.x); }
+    }
+
+    fish = fish.filter(f => f.alive);
+  }
+
+  // ---------------------------------------------------------------
+  // Flow field calculation
+  // ---------------------------------------------------------------
+  let flowSegments = [];
+  function computeFlowField(){
+    if(!params.showFlow){ flowSegments = []; return; }
+    flowSegments = [];
+    const cols = 22, rows = 14;
+    const topLeft = screenToWorld(0,0);
+    const botRight = screenToWorld(W,H);
+    const stepX = (botRight.x-topLeft.x)/cols;
+    const stepY = (botRight.y-topLeft.y)/rows;
+    for(let cx=0; cx<=cols; cx++){
+      for(let cy=0; cy<=rows; cy++){
+        const px = topLeft.x + cx*stepX;
+        const py = topLeft.y + cy*stepY;
+        const near = getCandidates(px, py, 260);
+        let vx=0, vy=0, count=0;
+        for(const j of near){
+          const fj = fish[j];
+          if(!fj || !fj.alive) continue;
+          const dx = px-fj.x, dy = py-fj.y;
+          const v = dipoleVelocity(dx, dy, fj.heading, DIPOLE_STRENGTH*(fj.speed/(BASE_SPEED*fj.type.speedMult)));
+          vx += v.x; vy += v.y; count++;
+          if(count>18) break;
+        }
+        const mag = Math.hypot(vx,vy);
+        if(mag > 2){
+          const len = clamp(mag*0.09, 3, 16);
+          flowSegments.push({ x:px, y:py, ang: Math.atan2(vy,vx), len, mag: clamp(mag/60,0,1) });
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------
+  function speedColor(f){
+    const t = f.type.speedMult>0
+      ? clamp((f.speed-MIN_SPEED*f.type.speedMult)/((MAX_SPEED-MIN_SPEED)*f.type.speedMult), 0, 1)
+      : 0.5;
+    const hue = f.type.hue;
+    const sat = lerp(f.type.sat, Math.min(f.type.sat+28, 96), t);
+    let light = lerp(32, 84, t);
+    let glow = t;
+    if(f.type.glow){
+      light = Math.max(light, 60 + Math.sin(frameCount*0.05 + f.x*0.08)*10);
+      glow = Math.max(glow, 0.8);
+    }
+    return { css:`hsl(${hue} ${sat}% ${light}%)`, glow };
+  }
+
+  function drawFish(f){
+    const s = worldToScreen(f.x, f.y);
+    if(s.x < -40 || s.x > W+40 || s.y < -40 || s.y > H+40) return;
+    const sizeMult = f.type.sizeMult || 1;
+    const aspect = f.type.aspect || 1;
+    const len = 15 * sizeMult * clamp(camera.zoom, 0.35, 2);
+    const col = speedColor(f);
+    const wag = Math.sin(frameCount*0.34 + f.x*0.06 + f.y*0.04) * 0.32 * clamp(f.speed/(BASE_SPEED*f.type.speedMult), 0.35, 1.6);
+
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(f.heading);
+    ctx.scale(1, aspect);
+    ctx.shadowColor = col.css;
+    ctx.shadowBlur = (f.type.glow ? 10 : 3) + col.glow*12;
+    ctx.fillStyle = col.css;
+
+    ctx.save();
+    ctx.translate(-len*0.52, 0);
+    ctx.rotate(wag);
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-len*0.28, len*0.1, -len*0.62, len*0.5);
+    ctx.quadraticCurveTo(-len*0.32, len*0.14, -len*0.16, 0);
+    ctx.quadraticCurveTo(-len*0.32, -len*0.14, -len*0.62, -len*0.5);
+    ctx.quadraticCurveTo(-len*0.28, -len*0.1, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    ctx.globalAlpha = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(len*0.08, -len*0.18);
+    ctx.quadraticCurveTo(-len*0.08, -len*0.46, -len*0.28, -len*0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(len*0.18, len*0.08);
+    ctx.quadraticCurveTo(len*0.05, len*0.34, -len*0.1, len*0.16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(len*0.98, 0);
+    ctx.quadraticCurveTo(len*0.7, len*0.34, len*0.1, len*0.3);
+    ctx.quadraticCurveTo(-len*0.35, len*0.22, -len*0.52, 0);
+    ctx.quadraticCurveTo(-len*0.35, -len*0.22, len*0.1, -len*0.3);
+    ctx.quadraticCurveTo(len*0.7, -len*0.34, len*0.98, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawShark(len, wag){
+    ctx.fillStyle = '#8A8F98';
+    ctx.shadowColor = '#FF6E4E';
+    ctx.shadowBlur = 14;
+
+    ctx.save();
+    ctx.translate(-len*0.86, 0);
+    ctx.rotate(wag);
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(0, -len*0.05);
+    ctx.quadraticCurveTo(-len*0.16, -len*0.34, -len*0.05, -len*0.5);
+    ctx.quadraticCurveTo(len*0.06, -len*0.2, len*0.1, 0);
+    ctx.quadraticCurveTo(len*0.02, len*0.12, -len*0.14, len*0.22);
+    ctx.quadraticCurveTo(-len*0.08, len*0.02, 0, -len*0.05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(len*1.0, 0);
+    ctx.quadraticCurveTo(len*0.78, len*0.22, len*0.35, len*0.26);
+    ctx.quadraticCurveTo(-len*0.15, len*0.24, -len*0.55, len*0.09);
+    ctx.quadraticCurveTo(-len*0.8, len*0.04, -len*0.92, 0);
+    ctx.quadraticCurveTo(-len*0.8, -len*0.04, -len*0.55, -len*0.09);
+    ctx.quadraticCurveTo(-len*0.15, -len*0.24, len*0.35, -len*0.26);
+    ctx.quadraticCurveTo(len*0.78, -len*0.22, len*1.0, 0);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawWhale(len, wag){
+    ctx.fillStyle = '#5E82A8';
+    ctx.shadowColor = '#8FB8D6';
+    ctx.shadowBlur = 18;
+
+    ctx.save();
+    ctx.translate(-len*0.9, 0);
+    ctx.rotate(wag*0.5);
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-len*0.14, -len*0.1, -len*0.42, -len*0.34);
+    ctx.quadraticCurveTo(-len*0.2, -len*0.06, -len*0.16, 0);
+    ctx.quadraticCurveTo(-len*0.2, len*0.06, -len*0.42, len*0.34);
+    ctx.quadraticCurveTo(-len*0.14, len*0.1, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(len*0.95, -len*0.02);
+    ctx.quadraticCurveTo(len*0.86, len*0.24, len*0.5, len*0.34);
+    ctx.quadraticCurveTo(len*0.0, len*0.4, -len*0.4, len*0.22);
+    ctx.quadraticCurveTo(-len*0.68, len*0.1, -len*0.78, 0);
+    ctx.quadraticCurveTo(-len*0.68, -len*0.1, -len*0.4, -len*0.22);
+    ctx.quadraticCurveTo(len*0.0, -len*0.4, len*0.5, -len*0.34);
+    ctx.quadraticCurveTo(len*0.86, -len*0.24, len*0.95, -len*0.02);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawPredator(p){
+    const s = worldToScreen(p.x, p.y);
+    const len = p.size * clamp(camera.zoom,0.35,2);
+    const wag = Math.sin(frameCount*0.22 + p.x*0.05) * (p.type==='shark' ? 0.3 : 0.16);
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(p.heading);
+    ctx.globalAlpha = 0.95;
+    if(p.type==='shark') drawShark(len, wag); else drawWhale(len, wag);
+    ctx.restore();
+  }
+
+  function drawBait(b){
+    const s = worldToScreen(b.x, b.y);
+    const pulse = 3 + Math.sin(frameCount*0.08 + b.x)*1.5;
+    ctx.save();
+    ctx.fillStyle = '#FFC46B';
+    ctx.shadowColor = '#FFC46B';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 4+pulse, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Draw Index Finger Target Indicator
+  function drawFingerTarget(){
+    if(!fingerActive) return;
+    const pulse = Math.sin(frameCount*0.12)*4;
+    ctx.save();
+    
+    // Apply transparency to make the indicator softer
+    ctx.globalAlpha = 0.4; 
+    
+    ctx.strokeStyle = '#58F1C9';
+    ctx.shadowColor = '#58F1C9';
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 2;
+    
+    // Outer Target Rings
+    ctx.beginPath();
+    ctx.arc(fingerScreen.x, fingerScreen.y, 16 + pulse, 0, TAU);
+    ctx.stroke();
+
+    // Inner dot
+    ctx.fillStyle = '#C8FFF2';
+    ctx.beginPath();
+    ctx.arc(fingerScreen.x, fingerScreen.y, 4, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function render(){
+    ctx.clearRect(0,0,W,H);
+
+    const grad = ctx.createRadialGradient(W/2,H*0.4,0, W/2,H/2, Math.max(W,H)*0.75);
+    grad.addColorStop(0, '#0E2036');
+    grad.addColorStop(0.55, '#0A1524');
+    grad.addColorStop(1, '#050A12');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,W,H);
+
+    // flow field
+    if(params.showFlow){
+      ctx.lineCap = 'round';
+      for(const seg of flowSegments){
+        const s = worldToScreen(seg.x, seg.y);
+        if(s.x<-20||s.x>W+20||s.y<-20||s.y>H+20) continue;
+        const ex = s.x + Math.cos(seg.ang)*seg.len;
+        const ey = s.y + Math.sin(seg.ang)*seg.len;
+        ctx.strokeStyle = `rgba(88,241,201,${0.08+seg.mag*0.22})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
+    }
+
+    // world boundary ring
+    const c0 = worldToScreen(0,0);
+    ctx.strokeStyle = 'rgba(88,241,201,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(c0.x, c0.y, WORLD_R*camera.zoom, 0, TAU);
+    ctx.stroke();
+
+    for(const b of baits) drawBait(b);
+    for(const f of fish) drawFish(f);
+    for(const p of predators) drawPredator(p);
+    
+    drawFingerTarget();
+  }
+
+  // ---------------------------------------------------------------
+  // Main loop
+  // ---------------------------------------------------------------
+  let lastT = performance.now();
+  let fpsAcc = 0, fpsCount = 0, fpsShown = 60;
+  function loop(now){
+    let dt = (now-lastT)/1000;
+    lastT = now;
+    dt = clamp(dt, 0, 0.05);
+    frameCount++;
+
+    if(!params.paused && dt>0){
+      step(dt);
+    }
+    if(frameCount % 3 === 0) computeFlowField();
+    render();
+
+    fpsAcc += 1/Math.max(dt,0.0001); fpsCount++;
+    if(fpsCount>=15){ fpsShown = Math.round(fpsAcc/fpsCount); fpsAcc=0; fpsCount=0; }
+    if(frameCount % 6 === 0){
+      document.getElementById('tPop').textContent = fish.length;
+      const avgSpeed = fish.length ? (fish.reduce((a,f)=>a+f.speed,0)/fish.length) : 0;
+      document.getElementById('tSpeed').textContent = avgSpeed.toFixed(0);
+      document.getElementById('tFps').textContent = fpsShown;
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------------------------------------------------------------
+  // MediaPipe Hands Implementation
+  // ---------------------------------------------------------------
+  let cameraInstance = null;
+  const videoElement = document.getElementById('webcam');
+
+  function setupHandTracking(){
+    const hands = new Hands({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+
+    hands.onResults((results) => {
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+        // Landmark #8 corresponds to the INDEX FINGER TIP
+        const indexTip = landmarks[8];
+
+        // Convert normalized coordinates to screen dimensions (mirrored X)
+        const screenX = (1 - indexTip.x) * W;
+        const screenY = indexTip.y * H;
+
+        fingerScreen.x = screenX;
+        fingerScreen.y = screenY;
+        fingerWorld = screenToWorld(screenX, screenY);
+        fingerActive = true;
+      } else {
+        fingerActive = false;
+      }
+    });
+
+    cameraInstance = new Camera(videoElement, {
+      onFrame: async () => {
+        await hands.send({ image: videoElement });
+      },
+      width: 640,
+      height: 480
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Input: camera pan / zoom
+  // ---------------------------------------------------------------
+  const keys = new Set();
+  window.addEventListener('keydown', (e)=>{
+    if(e.code==='Space'){ e.preventDefault(); togglePause(); return; }
+    keys.add(e.key);
+  });
+  window.addEventListener('keyup', (e)=> keys.delete(e.key));
+
+  function panLoop(){
+    const step = (keys.has('Shift') ? 28 : 11) / camera.zoom;
+    if(keys.has('ArrowUp')) camera.y -= step;
+    if(keys.has('ArrowDown')) camera.y += step;
+    if(keys.has('ArrowLeft')) camera.x -= step;
+    if(keys.has('ArrowRight')) camera.x += step;
+    requestAnimationFrame(panLoop);
+  }
+  requestAnimationFrame(panLoop);
+
+  canvas.addEventListener('wheel', (e)=>{
+    e.preventDefault();
+    const before = screenToWorld(e.clientX, e.clientY);
+    const factor = e.deltaY < 0 ? 1.08 : 0.93;
+    camera.zoom = clamp(camera.zoom*factor, 0.25, 4);
+    const after = screenToWorld(e.clientX, e.clientY);
+    camera.x += before.x-after.x;
+    camera.y += before.y-after.y;
+  }, { passive:false });
+
+  canvas.addEventListener('mousemove', (e)=>{
+    cursorScreen.x = e.clientX; cursorScreen.y = e.clientY;
+    cursorWorld = screenToWorld(e.clientX, e.clientY);
+    cursorActive = true;
+  });
+  canvas.addEventListener('mouseleave', ()=> cursorActive=false);
+
+  canvas.addEventListener('click', (e)=>{
+    if(baitMode){
+      const w = screenToWorld(e.clientX, e.clientY);
+      baits.push({x:w.x, y:w.y});
+    }
+  });
+
+  document.getElementById('navUp').onclick = ()=> camera.y -= 60/camera.zoom;
+  document.getElementById('navDown').onclick = ()=> camera.y += 60/camera.zoom;
+  document.getElementById('navLeft').onclick = ()=> camera.x -= 60/camera.zoom;
+  document.getElementById('navRight').onclick = ()=> camera.x += 60/camera.zoom;
+  document.getElementById('navCenter').onclick = ()=>{
+    if(!fish.length) return;
+    let cx=0,cy=0;
+    for(const f of fish){ cx+=f.x; cy+=f.y; }
+    camera.x = cx/fish.length; camera.y = cy/fish.length;
+  };
+
+  // ---------------------------------------------------------------
+  // UI wiring
+  // ---------------------------------------------------------------
+  function togglePause(){
+    params.paused = !params.paused;
+    document.getElementById('btnPause').textContent = params.paused ? 'Play' : 'Pause';
+    document.getElementById('btnPause').classList.toggle('active', params.paused);
+  }
+  document.getElementById('btnPause').onclick = togglePause;
+  document.getElementById('btnReset').onclick = respawn;
+
+  // Camera Toggle
+  const btnCamera = document.getElementById('btnCamera');
+  const camPip = document.getElementById('camPip');
+  btnCamera.onclick = async ()=>{
+    if(!params.cameraActive){
+      try {
+        if(!cameraInstance) setupHandTracking();
+        await cameraInstance.start();
+        params.cameraActive = true;
+        btnCamera.textContent = '📷 Stop Camera Track';
+        btnCamera.classList.add('active');
+        camPip.classList.add('active');
+      } catch (err) {
+        alert("Unable to access camera: " + err.message);
+      }
+    } else {
+      if(cameraInstance) await cameraInstance.stop();
+      params.cameraActive = false;
+      fingerActive = false;
+      btnCamera.textContent = '📷 Start Finger Track';
+      btnCamera.classList.remove('active');
+      camPip.classList.remove('active');
+    }
+  };
+
+  document.getElementById('initCond').onchange = (e)=>{ params.initCond = e.target.value; };
+
+  const schoolSlider = document.getElementById('schoolSize');
+  schoolSlider.oninput = (e)=>{ document.getElementById('valSchool').textContent = e.target.value; };
+  schoolSlider.onchange = (e)=>{ params.schoolSize = parseInt(e.target.value,10); respawn(); };
+
+  const ia = document.getElementById('alignIa');
+  ia.oninput = (e)=>{ params.alignIa = parseFloat(e.target.value); document.getElementById('valIa').textContent = params.alignIa.toFixed(2); };
+
+  const inN = document.getElementById('noiseIn');
+  inN.oninput = (e)=>{ params.noiseIn = parseFloat(e.target.value); document.getElementById('valIn').textContent = params.noiseIn.toFixed(2); };
+
+  const cutoffSlider = document.getElementById('cutoffR');
+  cutoffSlider.oninput = (e)=>{ params.cutoffR = parseFloat(e.target.value); document.getElementById('valR').textContent = params.cutoffR.toFixed(1); };
+
+  document.querySelectorAll('input[name="hydroMode"]').forEach(r=>{
+    r.onchange = (e)=>{
+      params.hydroMode = e.target.value;
+      document.querySelectorAll('.radio-opt').forEach(o=>o.classList.remove('selected'));
+      e.target.closest('.radio-opt').classList.add('selected');
+      cutoffSlider.disabled = (params.hydroMode !== 'cutoff');
+    };
+  });
+
+  document.getElementById('showFlow').onchange = (e)=>{ params.showFlow = e.target.checked; };
+  document.getElementById('scaryCursor').onchange = (e)=>{ params.scaryCursor = e.target.checked; };
+  document.getElementById('enableDeath').onchange = (e)=>{ params.enableDeath = e.target.checked; };
+  document.getElementById('autoEvade').onchange = (e)=>{ params.autoEvade = e.target.checked; };
+  document.getElementById('autoHunt').onchange = (e)=>{ params.autoHunt = e.target.checked; };
+  document.getElementById('whaleFollows').onchange = (e)=>{ params.whaleFollows = e.target.checked; };
+
+  const btnShark = document.getElementById('btnShark');
+  btnShark.onclick = ()=>{ spawnPredator('shark'); btnShark.classList.toggle('active', predators.some(p=>p.type==='shark')); };
+  const btnWhale = document.getElementById('btnWhale');
+  btnWhale.onclick = ()=>{ spawnPredator('whale'); btnWhale.classList.toggle('active', predators.some(p=>p.type==='whale')); };
+
+  const btnBait = document.getElementById('btnBait');
+  const btnUnbait = document.getElementById('btnUnbait');
+  const baitBanner = document.getElementById('baitBanner');
+  btnBait.onclick = ()=>{
+    baitMode = !baitMode;
+    btnBait.classList.toggle('active', baitMode);
+    baitBanner.classList.toggle('show', baitMode);
+  };
+  btnUnbait.onclick = ()=>{ baits = []; };
+
+  document.getElementById('panelToggle').onclick = ()=>{
+    document.getElementById('panel').classList.toggle('collapsed');
+  };
+
+})();
+</script>
+</body>
+</html>

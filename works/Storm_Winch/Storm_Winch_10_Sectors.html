@@ -1,0 +1,4635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>STORM WINCH // Monochrome Helicopter Rescue</title>
+    <style>
+        /* ==========================================================================
+           RETRO PIXEL AESTHETIC & RESET
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            color: #e8e6d9;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: #050505;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* Subtle CRT scanline & vignette overlay */
+        .crt-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.65) 100%);
+            background-size: 100% 4px, 100% 100%;
+        }
+
+        /* Top-Right Pause & Audio Buttons matching the screenshot */
+        .top-right-controls {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 25;
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            background: rgba(5, 5, 5, 0.85);
+            border: 2px solid #e8e6d9;
+            color: #e8e6d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            transition: transform 0.08s ease, background 0.1s ease;
+            box-shadow: 0 0 0 2px #050505;
+        }
+
+        .icon-btn:hover {
+            background: #e8e6d9;
+            color: #050505;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.93);
+        }
+
+        .pause-bars {
+            display: flex;
+            gap: 5px;
+        }
+
+        .pause-bars span {
+            display: block;
+            width: 5px;
+            height: 18px;
+            background: currentColor;
+        }
+
+        /* UI Modal Overlays (Menu, Pause, Game Over, Victory) */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            background: rgba(5, 5, 5, 0.86);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .overlay-screen.hidden {
+            display: none !important;
+        }
+
+        .modal-box {
+            max-width: 560px;
+            width: 100%;
+            background: #050505;
+            border: 2px solid #e8e6d9;
+            padding: 28px 24px;
+            box-shadow: 8px 8px 0px rgba(232, 230, 217, 0.18);
+            position: relative;
+        }
+
+        .modal-box::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px dashed rgba(232, 230, 217, 0.35);
+            pointer-events: none;
+        }
+
+        .title-badge {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #a8a699;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        h1.game-title {
+            font-size: clamp(20px, 4vw, 32px);
+            line-height: 1.3;
+            margin-bottom: 14px;
+            color: #e8e6d9;
+            text-shadow: 3px 3px 0px #222;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            line-height: 1.7;
+            color: #c5c3b5;
+            margin-bottom: 22px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            text-align: left;
+            background: rgba(232, 230, 217, 0.05);
+            border: 1px solid rgba(232, 230, 217, 0.3);
+            padding: 14px;
+            margin-bottom: 22px;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px dotted rgba(232, 230, 217, 0.2);
+            padding-bottom: 6px;
+        }
+
+        .control-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .key-tag {
+            background: #e8e6d9;
+            color: #050505;
+            padding: 3px 6px;
+            font-weight: bold;
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+        .stats-list {
+            margin: 16px 0 24px;
+            font-size: 11px;
+            line-height: 2;
+            border-top: 1px dashed rgba(232, 230, 217, 0.4);
+            border-bottom: 1px dashed rgba(232, 230, 217, 0.4);
+            padding: 12px 0;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .pixel-btn {
+            background: #e8e6d9;
+            color: #050505;
+            border: 2px solid #e8e6d9;
+            padding: 14px 22px;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease;
+            box-shadow: 4px 4px 0px rgba(232, 230, 217, 0.3);
+        }
+
+        .pixel-btn:hover {
+            background: #050505;
+            color: #e8e6d9;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px rgba(232, 230, 217, 0.5);
+        }
+
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px rgba(232, 230, 217, 0.3);
+        }
+
+        .pixel-btn.secondary {
+            background: #050505;
+            color: #e8e6d9;
+        }
+
+        .pixel-btn.secondary:hover {
+            background: #e8e6d9;
+            color: #050505;
+        }
+
+        /* Upgrade Shop Modal Grid */
+        .shop-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 14px 0 18px;
+            text-align: left;
+            max-height: 52vh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .shop-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px dashed rgba(232, 230, 217, 0.65);
+            padding: 10px 12px;
+            background: rgba(232, 230, 217, 0.04);
+            gap: 10px;
+        }
+
+        .shop-info {
+            flex: 1;
+        }
+
+        .shop-title {
+            font-size: 10px;
+            color: #e8e6d9;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shop-pips {
+            display: inline-flex;
+            gap: 3px;
+        }
+
+        .shop-pip {
+            width: 8px;
+            height: 8px;
+            border: 1px solid #e8e6d9;
+            display: inline-block;
+        }
+
+        .shop-pip.filled {
+            background: #e8e6d9;
+        }
+
+        .shop-desc {
+            font-size: 8px;
+            color: #a8a699;
+            line-height: 1.5;
+        }
+
+        .shop-buy-btn {
+            background: #e8e6d9;
+            color: #050505;
+            border: 2px solid #e8e6d9;
+            font-family: inherit;
+            font-size: 9px;
+            padding: 9px 10px;
+            cursor: pointer;
+            min-width: 108px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .shop-buy-btn:hover:not(:disabled) {
+            background: #050505;
+            color: #e8e6d9;
+        }
+
+        .shop-buy-btn:disabled {
+            background: #050505;
+            color: #6e6d65;
+            border-color: #6e6d65;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .sector-selector {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin: 12px 0 18px;
+            flex-wrap: wrap;
+        }
+
+        .sector-pill {
+            background: #050505;
+            color: #a8a699;
+            border: 1px solid #7c7b72;
+            padding: 6px 9px;
+            font-family: inherit;
+            font-size: 8px;
+            cursor: pointer;
+        }
+
+        .sector-pill.active, .sector-pill:hover {
+            background: #e8e6d9;
+            color: #050505;
+            border-color: #e8e6d9;
+        }
+
+        /* Mobile Touch Controls */
+        #touch-controls {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 20;
+            display: none;
+        }
+
+        @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+            #touch-controls.active-touch {
+                display: block;
+            }
+        }
+
+        .joystick-zone {
+            position: absolute;
+            bottom: 26px;
+            left: 26px;
+            width: 130px;
+            height: 130px;
+            border: 2px dashed rgba(232, 230, 217, 0.45);
+            border-radius: 50%;
+            background: rgba(5, 5, 5, 0.45);
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        .joystick-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 48px;
+            height: 48px;
+            margin-top: -24px;
+            margin-left: -24px;
+            background: rgba(232, 230, 217, 0.85);
+            border: 2px solid #050505;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Second touch stick for aiming Searchlight on Night Missions */
+        .light-joystick-zone {
+            position: absolute;
+            bottom: 158px;
+            right: 34px;
+            width: 96px;
+            height: 96px;
+            border: 2px dashed rgba(232, 230, 217, 0.45);
+            border-radius: 50%;
+            background: rgba(5, 5, 5, 0.45);
+            pointer-events: auto;
+            touch-action: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .light-joystick-label {
+            position: absolute;
+            top: -16px;
+            font-size: 7px;
+            color: #a8a699;
+            letter-spacing: 1px;
+            pointer-events: none;
+        }
+
+        .winch-btn-zone {
+            position: absolute;
+            bottom: 34px;
+            right: 28px;
+            width: 110px;
+            height: 110px;
+            border: 2px solid #e8e6d9;
+            border-radius: 50%;
+            background: rgba(5, 5, 5, 0.65);
+            color: #e8e6d9;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+            line-height: 1.4;
+            pointer-events: auto;
+            touch-action: none;
+            box-shadow: 0 0 0 3px #050505;
+        }
+
+        .winch-btn-zone.pressed {
+            background: #e8e6d9;
+            color: #050505;
+        }
+
+        .flare-btn-zone {
+            position: absolute;
+            bottom: 38px;
+            right: 152px;
+            width: 68px;
+            height: 68px;
+            border: 2px dashed #e8e6d9;
+            border-radius: 50%;
+            background: rgba(5, 5, 5, 0.65);
+            color: #e8e6d9;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 8px;
+            line-height: 1.3;
+            pointer-events: auto;
+            touch-action: none;
+            box-shadow: 0 0 0 2px #050505;
+        }
+
+        .flare-btn-zone:active {
+            background: #e8e6d9;
+            color: #050505;
+        }
+    
+/* Responsive cockpit. Preserve the original one-bit art direction. */
+html,body {overscroll-behavior:none;}
+#game-container {height:100dvh;}
+.overlay-screen {padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); overflow-y:auto; touch-action:pan-y;}
+.modal-box {max-width:640px;max-height:100%;overflow-y:auto;scrollbar-color:#a8a699 #171716;touch-action:pan-y;flex-shrink:0;}
+.subtitle,.controls-grid,.shop-desc,.sector-brief,.phone-hint {font-family:'VT323','Courier New',monospace;font-size:20px;line-height:1.25;}
+.subtitle {margin-bottom:14px;}
+.title-badge {font-size:8px;line-height:1.7;}
+.help-panel {text-align:left;margin:12px 0 16px;border-top:1px solid #7c7b72;border-bottom:1px solid #7c7b72;}
+summary {padding:14px 0;font-size:10px;cursor:pointer;line-height:1.5;}
+.controls-grid {border:0;padding:4px 0;margin-bottom:12px;}
+.key-tag {font-family:'Courier New',monospace;font-size:12px;white-space:normal;text-align:right;}
+.phone-hint {font-size:18px;color:#c5c3b5;margin-bottom:14px;}
+.sector-label {font-size:9px;line-height:1.6;text-align:left;}
+.sector-selector {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;}
+.sector-pill {min-height:44px;font-size:9px;line-height:1.6;}
+.sector-brief {color:#c5c3b5;text-align:left;min-height:52px;margin-bottom:14px;}
+.pixel-btn {min-height:48px;line-height:1.6;font-size:10px;}
+#startBtn {width:100%;font-size:13px;}
+#openShopMenuBtn {font-size:9px;}
+.top-right-controls {top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));gap:6px;}
+.icon-btn {font-size:10px;}
+.shop-desc {font-size:18px;}
+.shop-title {line-height:1.5;flex-wrap:wrap;}
+.shop-grid {max-height:none;}
+.settings-list {display:flex;flex-direction:column;gap:8px;margin:20px 0;text-align:left;font:20px 'VT323',monospace;}
+.settings-list label {min-height:44px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+input[type=checkbox] {width:22px;height:22px;accent-color:#e8e6d9;}
+h2 {font-size:16px;line-height:1.6;}
+:focus-visible {outline:3px dashed #fff;outline-offset:4px;}
+.crt-off .crt-overlay {display:none;}
+#flightStatus {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none;}
+#touch-controls {display:none;}
+#touch-controls.active-touch {display:block;}
+body:not(.in-flight) #touch-controls {display:none!important;}
+.joystick-zone {width:112px;height:112px;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));}
+.winch-btn-zone {width:92px;height:92px;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));font-size:9px;}
+.flare-btn-zone {width:60px;height:60px;right:122px;bottom:max(24px,env(safe-area-inset-bottom));}
+.light-joystick-zone {width:76px;height:76px;right:max(26px,env(safe-area-inset-right));bottom:130px;}
+@media(max-width:600px) {
+ .modal-box {padding:20px 16px;}
+ h1.game-title {font-size:24px;}
+ .shop-row {padding:10px 8px;flex-wrap:wrap;}
+ .shop-buy-btn {min-height:44px;}
+ .stats-list {font-size:9px;line-height:2.4;}
+ .btn-group {gap:10px;}
+ .top-right-controls .icon-btn {width:40px;height:44px;}
+}
+@media(max-height:500px) {
+ .overlay-screen {justify-content:flex-start;}
+ .modal-box {margin:auto;max-width:680px;padding:16px 20px;}
+ .title-badge {display:none;}
+ h1.game-title {font-size:22px;margin-bottom:8px;}
+ .subtitle {font-size:18px;margin-bottom:8px;}
+ .help-panel {margin:6px 0;}
+ .sector-pill {min-height:44px;}
+ .joystick-zone {width:94px;height:94px;bottom:14px;}
+ .winch-btn-zone {width:78px;height:78px;bottom:14px;}
+ .light-joystick-zone {width:64px;height:64px;bottom:111px;right:25px;}
+ .flare-btn-zone {width:54px;height:54px;right:110px;bottom:18px;}
+}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {transition:none!important;}}
+
+</style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div class="crt-overlay"></div>
+
+    <!-- Top Right Pause & Mute Buttons -->
+    <div class="top-right-controls">
+        <button id="settingsBtn" class="icon-btn" aria-label="Comfort settings" title="Comfort settings">FX</button>
+        <button id="muteBtn" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">
+            <span id="muteIcon">SND</span>
+        </button>
+        <button id="pauseBtn" class="icon-btn" title="Pause Game (P / ESC)" aria-label="Pause Game">
+            <div class="pause-bars"><span></span><span></span></div>
+        </button>
+    </div>
+
+    <!-- Mobile Virtual Touch Controls (Flight Stick + Searchlight Stick + Winch + Flare Buttons) -->
+    <div id="touch-controls">
+        <div id="joystickZone" class="joystick-zone">
+            <div id="joystickKnob" class="joystick-knob"></div>
+        </div>
+        <div id="lightJoystickZone" class="light-joystick-zone">
+            <span class="light-joystick-label">BEAM AIM</span>
+            <div id="lightJoystickKnob" class="joystick-knob" style="width:34px;height:34px;margin-top:-17px;margin-left:-17px;"></div>
+        </div>
+        <div id="flareTouchBtn" class="flare-btn-zone">
+            <span>DROP</span>
+            <strong>FLARE</strong>
+        </div>
+        <div id="winchTouchBtn" class="winch-btn-zone">
+            <span>HOLD</span>
+            <strong>WINCH</strong>
+        </div>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="startScreen" class="overlay-screen">
+        <div class="modal-box">
+            <div class="title-badge">COAST GUARD NIGHT OPS // 1-BIT SIMULATOR</div>
+            <h1 class="game-title">STORM WINCH</h1>
+            <p class="subtitle">
+                Pilot your rescue chopper into a howling midnight squall.<br>
+                Save cliffside &amp; shipwrecked survivors before the rising tide claims them!
+            </p>
+            <details class="help-panel"><summary>HOW TO FLY / CONTROLS</summary><div class="controls-grid">
+                <div class="control-row">
+                    <span>FLY / PITCH CHOPPER</span>
+                    <span class="key-tag">WASD / ARROW KEYS</span>
+                </div>
+                <div class="control-row">
+                    <span>LOWER / REEL WINCH ROPE</span>
+                    <span class="key-tag">HOLD / RELEASE SPACE</span>
+                </div>
+                <div class="control-row">
+                    <span>AIM NIGHT SEARCHLIGHT</span>
+                    <span class="key-tag">MOUSE / Q &amp; E KEYS</span>
+                </div>
+                <div class="control-row">
+                    <span>DROP ILLUMINATION FLARE</span>
+                    <span class="key-tag">F KEY / FLARE BTN</span>
+                </div>
+                <div class="control-row">
+                    <span>UNLOAD, REFUEL &amp; REARM</span>
+                    <span class="key-tag">HOVER OVER LEFT PAD</span>
+                </div>
+            </div>
+
+            </details>
+            <p class="phone-hint">Phone: left stick to fly · hold WINCH to lower, release to reel. Landscape gives you a wider view.</p>
+            <div class="sector-label">CHOOSE YOUR SECTOR · 10 MISSIONS</div>
+            <div id="sectorSelector" class="sector-selector"></div>
+            <p id="sectorBrief" class="sector-brief"></p>
+
+            <div style="font-size: 10px; color: #a8a699; margin-bottom: 16px; display:flex; justify-content:space-around;">
+                <span>HIGH SCORE: <strong id="menuHighScore" style="color:#e8e6d9;">00000</strong></span>
+                <span>CREDITS: <strong id="menuBankPts" style="color:#e8e6d9;">0</strong> PTS</span>
+            </div>
+            <div class="btn-group">
+                <button id="startBtn" class="pixel-btn">LAUNCH MISSION</button>
+                <button id="openShopMenuBtn" class="pixel-btn secondary">UPGRADE SHOP</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsScreen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-box"><h2 id="settingsTitle">FLIGHT COMFORT</h2>
+      <div class="settings-list">
+      <label><input type="checkbox" id="reduceFlashes"> Reduce lightning flashes</label>
+      <label><input type="checkbox" id="reduceShake"> Disable screen shake</label>
+      <label><input type="checkbox" id="reduceCRT"> Disable CRT overlay</label>
+      <label><input type="checkbox" id="touchMode"> Always show touch controls</label>
+      </div><p class="subtitle">Lightning strike warnings remain visible with reduced flashes.</p>
+      <button id="closeSettings" class="pixel-btn">DONE</button></div>
+    </div>
+    <div id="flightStatus" role="status" aria-live="polite"></div>
+    <!-- Pause Screen -->
+    <div id="pauseScreen" class="overlay-screen hidden">
+        <div class="modal-box">
+            <div class="title-badge">TRANSMISSION HOLD</div>
+            <h1 class="game-title">MISSION PAUSED</h1>
+            <p class="subtitle">The storm rages outside. Check your instruments and steady the stick.</p>
+            <div class="btn-group">
+                <button id="fullscreenBtn" class="pixel-btn secondary">FULLSCREEN</button>
+                <button id="resumeBtn" class="pixel-btn">RESUME FLIGHT</button>
+                <button id="pauseMenuBtn" class="pixel-btn secondary">SECTOR MENU</button>
+                <button id="restartPauseBtn" class="pixel-btn secondary">RETRY LEVEL</button>
+                <button id="pauseShopBtn" class="pixel-btn secondary">ARMORY SHOP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade Shop Modal (#shopModal) -->
+    <div id="shopModal" class="overlay-screen hidden">
+        <div class="modal-box">
+            <div id="shopBadge" class="title-badge">COAST GUARD ENGINEERING BAY</div>
+            <h1 id="shopHeader" class="game-title" style="font-size:22px; margin-bottom:8px;">HANGAR UPGRADES</h1>
+            <div style="font-size: 11px; color: #c5c3b5; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+                <span>AVAILABLE CREDITS: <strong id="shopPointsDisplay" style="color:#fff;">0</strong> PTS</span>
+                <button id="resetUpgradesBtn" class="sector-pill" title="Refund all spent credits">RESET TECH</button>
+            </div>
+            <div id="shopItemsContainer" class="shop-grid"></div>
+            <div class="btn-group">
+                <button id="nextMissionBtn" class="pixel-btn">DEPLOY TO SECTOR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Complete / Game Over Screen -->
+    <div id="endScreen" class="overlay-screen hidden">
+        <div class="modal-box">
+            <div id="endBadge" class="title-badge">MISSION DEBRIEF</div>
+            <h1 id="endTitle" class="game-title">SECTOR CLEARED</h1>
+            <p id="endReason" class="subtitle">All viable survivors airlifted from the storm zone.</p>
+            <div class="stats-list">
+                <div class="stat-item"><span>SURVIVORS RESCUED:</span><span id="statSaved">0 / 0</span></div>
+                <div class="stat-item"><span>SURVIVORS LOST:</span><span id="statLost">0</span></div>
+                <div class="stat-item"><span>FUEL REMAINING BONUS:</span><span id="statFuelBonus">+0</span></div>
+                <div class="stat-item"><span>SPEED BONUS:</span><span id="statTimeBonus">+0</span></div>
+                <div class="stat-item" style="margin-top:6px; color:#fff; font-weight:bold;">
+                    <span>TOTAL SCORE:</span><span id="statTotalScore">0</span>
+                </div>
+                <div class="stat-item" style="color:#a8a699;">
+                    <span>AVAILABLE CREDITS:</span><span id="statBankScore">0 PTS</span>
+                </div>
+                <div class="stat-item" style="color:#a8a699;">
+                    <span>HIGH SCORE:</span><span id="statHighScore">0</span>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button id="nextLevelBtn" class="pixel-btn">UPGRADE SHOP &amp; NEXT</button>
+                <button id="endShopBtn" class="pixel-btn secondary">UPGRADE SHOP</button>
+                <button id="endMenuBtn" class="pixel-btn secondary">SECTOR MENU</button>
+                <button id="retryBtn" class="pixel-btn secondary">RETRY SECTOR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * STORM WINCH - COMPLETE 2D MONOCHROME HELICOPTER RESCUE GAME
+ * Merged Edition: Base Game + Radio Chatter + Upgrade Shop + Night Searchlight
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 1. EASILY TWEAKABLE CONFIGURATION CONSTANTS & DATA ARRAYS
+// ----------------------------------------------------------------------------
+const SafeStore = {
+ getItem(k) { try { return localStorage.getItem(k); } catch { return null; } },
+ setItem(k,v) { try { localStorage.setItem(k,v); } catch {} }
+};
+const CONFIG = {
+    COLORS: {
+        BG: '#050505',
+        FG: '#e8e6d9',
+        DIM: '#7c7b72',
+        DARK_DITHER: '#1a1a18',
+        WARN: '#ffffff'
+    },
+
+    // Helicopter Flight & Physics
+    HELI: {
+        GRAVITY: 185,               // Downward pull (px/s^2)
+        THRUST_UP: 440,             // Upward rotor acceleration
+        THRUST_DOWN: 220,           // Downward acceleration
+        THRUST_HORIZ: 350,          // Horizontal acceleration
+        DRAG_X: 0.982,              // Horizontal air damping per frame (60fps normalized)
+        DRAG_Y: 0.985,              // Vertical air damping
+        MAX_SPEED_X: 290,           // Max horizontal velocity
+        MAX_SPEED_Y: 240,           // Max vertical velocity
+        MAX_TILT: 0.34,             // Max pitch angle in radians (~20 deg)
+        WEIGHT_PER_SURVIVOR: 22,    // Extra downward force per survivor on rope/cabin
+        CABIN_CAPACITY: 4,          // Max survivors inside cabin at once
+        ROPE_CAPACITY: 3,           // Max survivors clinging to rope at once
+        SAFE_LANDING_SPEED: 115,    // Max impact speed before crashing on terrain
+        MAX_FUEL: 100,              // Starting fuel units
+        FUEL_BURN_IDLE: 1.15,       // Fuel burned per second hovering
+        FUEL_BURN_THRUST: 1.85,     // Additional fuel burned when thrusting
+        REFUEL_RATE: 32             // Fuel restored per second on rescue pad
+    },
+
+    // Multi-segment Verlet Rope / Winch
+    ROPE: {
+        NUM_NODES: 14,              // Number of physics nodes in the rope
+        MIN_SEG_LEN: 2.2,           // Minimum length per segment (reeled in)
+        MAX_SEG_LEN: 15.5,          // Maximum length per segment (fully lowered)
+        EXTEND_SPEED: 7.5,          // Segment length growth per second when holding Space
+        RETRACT_SPEED: 6.2,         // Segment length shrink per second when reeling in
+        GRAVITY: 520,               // Gravity acting on rope nodes
+        DAMPING: 0.986,             // Rope velocity damping (pendulum swing decay)
+        ITERATIONS: 14,             // Constraint solver iterations for crisp rope stiffness
+        GRAB_RADIUS: 34,            // Distance from bottom hook/climbers to grab a survivor
+        BOARD_LEN_THRESHOLD: 3.4    // Segment length threshold where top climber boards cabin
+    },
+
+    // Survivor Tension & Grip Mechanics
+    SURVIVOR: {
+        GROUND_GRIP_DRAIN: 1.45,    // Base grip lost per second while stranded on steep cliffs
+        ROPE_GRIP_DRAIN: 3.8,       // Base grip lost per second while dangling on rope
+        SWING_GRIP_PENALTY: 14.0,   // Extra grip drain when rope swings wildly
+        WIND_GRIP_PENALTY: 4.5,     // Extra grip drain during peak wind gusts
+        SCRAPE_GRIP_PENALTY: 28.0,  // Extra grip drain if dragged against rocks
+        SHOUT_INTERVAL_MIN: 3.2,    // Min seconds between dramatic pixel speech bubbles
+        SHOUT_INTERVAL_MAX: 7.5     // Max seconds between speech bubbles
+    },
+
+    // World & Camera
+    WORLD: {
+        WIDTH: 3400,                // Scrolling mission width in pixels
+        HEIGHT: 1100,               // World vertical space
+        PAD_X: 250,                 // Coast guard rescue ship / landing pad X position
+        CAMERA_LERP: 4.5            // Smooth camera follow speed
+    }
+};
+
+// Keep an immutable snapshot of base constants so upgrades scale cleanly
+const BASE_CONSTANTS = {
+    FUEL_BURN_IDLE: CONFIG.HELI.FUEL_BURN_IDLE,
+    FUEL_BURN_THRUST: CONFIG.HELI.FUEL_BURN_THRUST,
+    RETRACT_SPEED: CONFIG.ROPE.RETRACT_SPEED,
+    EXTEND_SPEED: CONFIG.ROPE.EXTEND_SPEED,
+    ROPE_DAMPING: CONFIG.ROPE.DAMPING,
+    GROUND_GRIP_DRAIN: CONFIG.SURVIVOR.GROUND_GRIP_DRAIN,
+    ROPE_GRIP_DRAIN: CONFIG.SURVIVOR.ROPE_GRIP_DRAIN
+};
+
+// FEATURE 1: RADIO CHATTER LINES (Easy to edit)
+const RADIO_LINES = {
+    briefings: [
+        "DISPATCH: Seven trapped along Blackwater Cove. Watch for rising sea levels!",
+        "DISPATCH: Gale force gusts and seabird flocks reported in the needles.",
+        "DISPATCH: Nightfall has hit. Use [MOUSE/Q/E] for beam or [F] to drop flares.",
+        "DISPATCH: Sinking trawler & high-voltage towers ahead in the dark!",
+        "DISPATCH: Category 5 tempest at Maelstrom Peak. Bring everyone home, pilot."
+    ],
+    lowFuel: [
+        "DISPATCH: Fuel gauge is in the red! Return left to the Rescue Pad now!",
+        "DISPATCH: Bingo fuel, pilot! Drop off and refuel at the ship immediately!"
+    ],
+    windWarning: [
+        "DISPATCH: Barometer dropping fast—heavy wind shear incoming!",
+        "DISPATCH: Severe turbulence gusting! Keep that winch cable steady!"
+    ],
+    waterWarning: [
+        "DISPATCH: Storm surge is rising fast! Low ledges & shipwrecks are flooding!",
+        "DISPATCH: Tide levels critical! Prioritize survivors near the waterline!"
+    ],
+    flareDropped: [
+        "PILOT: Deploying parachute illumination flare!",
+        "DISPATCH: Flare ignition confirmed. Scanning terrain below."
+    ],
+    spotted: [
+        "DISPATCH: Survivor spotted at {dir}! Sweep your beam over the ridge.",
+        "DISPATCH: Faint emergency flare picked up at {dir}!"
+    ],
+    rescued: [
+        "DISPATCH: Survivors safely on deck. Flares & fuel replenished!",
+        "DISPATCH: Touchdown confirmed. Medical teams have them now."
+    ],
+    survivorRadio: [
+        "SURVIVOR: *ksshh* I can see your light! Over here on the ledge!",
+        "SURVIVOR: *ksshh* The water is rising over the deck! Hurry!",
+        "SURVIVOR: *ksshh* I can hear your rotors! Lower the winch!"
+    ],
+    somberLost: [
+        "DISPATCH: ...We just lost their signal. Damn it. Stay focused, pilot.",
+        "DISPATCH: ...No visual, beacon went dead. You can't save them all.",
+        "DISPATCH: ...Command confirms they fell. Keep moving for the others."
+    ]
+};
+
+// FEATURE 2: UPGRADE SHOP DEFINITIONS (3 Levels per upgrade)
+const UPGRADE_DEFS = {
+    fuelTank: {
+        name: "AUX FUEL TANKS",
+        desc: "Increases effective fuel capacity (+35% flight endurance per level).",
+        costs: [400, 900, 1600],
+        fuelMult: [1.0, 1.35, 1.75, 2.25]
+    },
+    winchStrength: {
+        name: "HIGH-TORQUE WINCH",
+        desc: "Reels survivors up faster (+28%/lvl) and stabilizes pendulum swing.",
+        costs: [450, 950, 1700],
+        reelMult: [1.0, 1.28, 1.60, 1.95],
+        dampingAdd: [0, 0.004, 0.007, 0.010]
+    },
+    hullArmor: {
+        name: "REINFORCED HULL",
+        desc: "Absorbs extra terrain crashes, bird strikes & lightning hits.",
+        costs: [600, 1200, 2200],
+        extraHits: [0, 1, 2, 3]
+    },
+    searchlight: {
+        name: "HALOGEN SEARCHLIGHT",
+        desc: "Extends night beam reach and widens cone angle in dark sectors.",
+        costs: [350, 800, 1500],
+        range: [290, 390, 500, 640],
+        spread: [0.46, 0.60, 0.76, 0.94]
+    },
+    gripHelper: {
+        name: "MAG-LOCK HARNESS",
+        desc: "Slows survivor grip drain on cliffs and during rough rope swings.",
+        costs: [500, 1050, 1850],
+        drainMult: [1.0, 0.80, 0.62, 0.45]
+    },
+    flareBay: {
+        name: "PARACHUTE FLARE BAY",
+        desc: "Carry more illumination flares [F] (+1/lvl) with wider burn radius.",
+        costs: [350, 750, 1400],
+        maxFlares: [3, 4, 5, 6],
+        flareRadius: [185, 225, 270, 320]
+    }
+};
+
+// NEW FEATURE CONSTANTS: SURVIVOR ARCHETYPES, STORM SURGE & FLARES
+const SURVIVOR_TYPES = {
+    STANDARD: {
+        label: "CIVILIAN",
+        weightMult: 1.0,
+        gripDrainMult: 1.0,
+        score: 500,
+        speechPrefix: ""
+    },
+    HEAVY: {
+        label: "HEAVY GEAR",
+        weightMult: 1.85,
+        gripDrainMult: 0.9,
+        score: 700,
+        speechPrefix: "[HEAVY] "
+    },
+    INJURED: {
+        label: "INJURED",
+        weightMult: 1.0,
+        gripDrainMult: 1.55,
+        score: 800,
+        speechPrefix: "[INJURED] "
+    },
+    VIP: {
+        label: "VIP MEDIC",
+        weightMult: 1.1,
+        gripDrainMult: 1.15,
+        score: 1000,
+        speechPrefix: "[VIP] "
+    }
+};
+
+// FEATURE 3: NIGHT MISSIONS & SEARCHLIGHT CONSTANTS
+const NIGHT_CONFIG = {
+    START_LEVEL: 3,             // Levels 3, 4, and 5 are night missions
+    AMBIENT_DARKNESS: 0.95,     // Opacity of pitch-black night overlay (0..1)
+    CABIN_HALO_RADIUS: 62,      // Small ambient halo around helicopter
+    PAD_HALO_RADIUS: 135,       // Floodlight halo around the Rescue Pad
+    TURN_SPEED: 2.3,            // Q/E searchlight rotation speed (rad/sec)
+    DEFAULT_ANGLE: Math.PI / 2, // Pointing straight down by default
+    VOICE_CUE_INTERVAL: 4.2     // Seconds between directional audio pings for unlit survivors
+};
+
+// Dramatic dialogue matching the screenshot
+const SHOUT_PHRASES_CRITICAL = [
+    "MY HANDS ARE\nSLIPPING!",
+    "I CANNOT HOLD MUCH\nLONGER!",
+    "MY FINGERS ARE\nNUMB!",
+    "I'M GOING TO\nFALL!",
+    "DON'T LET GO!"
+];
+
+const SHOUT_PHRASES_ROPE = [
+    "I CANNOT HOLD MUCH\nLONGER!",
+    "MY HANDS ARE\nSLIPPING!",
+    "PULL US UP!",
+    "THE WIND IS TOO\nSTRONG!",
+    "HOLD ON TIGHT!"
+];
+
+const SHOUT_PHRASES_GROUND = [
+    "HELP ME!",
+    "OVER HERE!",
+    "LOWER THE ROPE!",
+    "THE ROCKS ARE\nCRUMBLING!",
+    "PLEASE HURRY!"
+];
+
+// 5 Progressive Mission Definitions (Levels 3-5 are Night Missions)
+const LEVELS = [
+    {
+        level: 1,
+        name: "SECTOR 01 // BLACKWATER COVE",
+        isNight: false,
+        survivorGroups: [2, 3, 2],      // 7 total
+        rainCount: 190,
+        windBase: 18,
+        windGustMax: 65,
+        lightningInterval: [9, 15],
+        gripMultiplier: 0.82,
+        towers: 0,
+        terrainRoughness: 0.85
+    },
+    {
+        level: 2,
+        name: "SECTOR 02 // JAGGED NEEDLES",
+        isNight: false,
+        survivorGroups: [3, 2, 3, 2],   // 10 total
+        rainCount: 250,
+        windBase: 32,
+        windGustMax: 95,
+        lightningInterval: [7, 12],
+        gripMultiplier: 1.0,
+        towers: 1,
+        terrainRoughness: 1.0
+    },
+    {
+        level: 3,
+        name: "SECTOR 03 // GALE FORCE RIDGE [NIGHT]",
+        isNight: true,
+        survivorGroups: [3, 3, 3, 3],   // 12 total
+        rainCount: 310,
+        windBase: 48,
+        windGustMax: 130,
+        lightningInterval: [5.5, 9.5],
+        gripMultiplier: 1.10,
+        towers: 2,
+        terrainRoughness: 1.15
+    },
+    {
+        level: 4,
+        name: "SECTOR 04 // DEADMAN'S PYLON [NIGHT]",
+        isNight: true,
+        survivorGroups: [3, 4, 3, 4],   // 14 total
+        rainCount: 360,
+        windBase: 60,
+        windGustMax: 155,
+        lightningInterval: [4.5, 8],
+        gripMultiplier: 1.22,
+        towers: 3,
+        terrainRoughness: 1.25
+    },
+    {
+        level: 5,
+        name: "SECTOR 05 // MAELSTROM PEAK [NIGHT]",
+        isNight: true,
+        survivorGroups: [4, 4, 4, 4],   // 16 total
+        rainCount: 420,
+        windBase: 75,
+        windGustMax: 185,
+        lightningInterval: [3.5, 6.5],
+        gripMultiplier: 1.32,
+        towers: 4,
+        terrainRoughness: 1.35
+    }
+];
+
+// ----------------------------------------------------------------------------
+// 2. PROCEDURAL WEB AUDIO ENGINE (No External Files)
+// ----------------------------------------------------------------------------
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.initialized = false;
+        this.rainGain = null;
+        this.chopTimer = 0;
+    }
+
+    init() {
+        if (this.initialized) {
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+            return;
+        }
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            this.initialized = true;
+            this.setupContinuousLoops();
+        } catch (e) {
+            console.warn("Web Audio API not supported:", e);
+        }
+    }
+
+    setupContinuousLoops() {
+        if (!this.ctx) return;
+
+        // Create 2 seconds of pink-ish noise buffer for rain, rotor & radio static
+        const bufferSize = this.ctx.sampleRate * 2;
+        this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = this.noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.0990460;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+        }
+
+        // Continuous Rain Ambience Loop
+        const rainSource = this.ctx.createBufferSource();
+        rainSource.buffer = this.noiseBuffer;
+        rainSource.loop = true;
+
+        const rainBandpass = this.ctx.createBiquadFilter();
+        rainBandpass.type = 'bandpass';
+        rainBandpass.frequency.value = 1100;
+        rainBandpass.Q.value = 0.7;
+
+        this.rainGain = this.ctx.createGain();
+        this.rainGain.gain.value = 0.0;
+
+        rainSource.connect(rainBandpass);
+        rainBandpass.connect(this.rainGain);
+        this.rainGain.connect(this.ctx.destination);
+        rainSource.start();
+    }
+
+    setMuted(mute) {
+        this.muted = mute;
+        if (this.rainGain && this.ctx) {
+            this.rainGain.gain.setTargetAtTime(this.muted ? 0 : 0.18, this.ctx.currentTime, 0.05);
+        }
+    }
+
+    updateAmbience(dt, active, thrustFactor, tiltFactor) {
+        if (!this.initialized || !this.ctx || this.muted) {
+            if (this.rainGain && this.ctx) {
+                this.rainGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+            }
+            return;
+        }
+
+        const now = this.ctx.currentTime;
+        this.rainGain.gain.setTargetAtTime(active ? 0.16 : 0.05, now, 0.1);
+
+        if (!active) return;
+
+        // Rhythmic helicopter blade chop pulse
+        const chopRate = 0.072 - thrustFactor * 0.015 - Math.abs(tiltFactor) * 0.008;
+        this.chopTimer += dt;
+        if (this.chopTimer >= chopRate) {
+            this.chopTimer = 0;
+            this.triggerRotorBeat(thrustFactor, tiltFactor);
+        }
+    }
+
+    triggerRotorBeat(thrustFactor, tiltFactor) {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(125 + thrustFactor * 55 + Math.abs(tiltFactor) * 40, now);
+
+        const gain = this.ctx.createGain();
+        const peak = 0.18 + thrustFactor * 0.08;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        src.start(now, Math.random() * 1.5, 0.06);
+    }
+
+    playGrabBeep() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(587.33, now); // D5
+        osc.frequency.setValueAtTime(880, now + 0.065); // A5
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+    }
+
+    playBoardChime() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+            gain.gain.setValueAtTime(0.07, now + idx * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.12);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.05);
+            osc.stop(now + idx * 0.05 + 0.13);
+        });
+    }
+
+    playSadFall() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.55);
+
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+    }
+
+    playWarningChirp() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(980, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+    }
+
+    playThunder() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(45, now + 1.6);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.42, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 1.75);
+    }
+
+    playCrash() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now);
+        filter.frequency.exponentialRampToValueAtTime(60, now + 1.1);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 1.2);
+    }
+
+    // NEW: Crackling static + tone blip for Radio Chatter typewriter
+    playRadioBlip(isSurvivor = false) {
+        if (!this.ctx || this.muted || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = isSurvivor ? 1850 : 1250;
+        filter.Q.value = 3.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.002, now + 0.032);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now, Math.random() * 1.2, 0.035);
+    }
+
+    // NEW: Stereo-panned directional voice ping for unlit survivors at night
+    playDirectionalVoiceCue(panValue, distanceRatio) {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.22);
+
+        const vol = Math.max(0.015, (1 - distanceRatio) * 0.09);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        if (this.ctx.createStereoPanner) {
+            const panner = this.ctx.createStereoPanner();
+            panner.pan.value = Math.max(-1, Math.min(1, panValue));
+            osc.connect(panner);
+            panner.connect(gain);
+        } else {
+            osc.connect(gain);
+        }
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.25);
+    }
+
+    // NEW: Crisp flare ignition hiss + pop
+    playFlareLaunch() {
+        if (!this.ctx || this.muted || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(950, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.002, now + 0.38);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now, 0, 0.4);
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 3. DITHER PATTERNS & VISUAL HELPERS
+// ----------------------------------------------------------------------------
+function createDitherPatterns() {
+    const c1 = document.createElement('canvas');
+    c1.width = 8;
+    c1.height = 8;
+    const ctx1 = c1.getContext('2d');
+    ctx1.fillStyle = '#050505';
+    ctx1.fillRect(0, 0, 8, 8);
+    ctx1.fillStyle = 'rgba(232, 230, 217, 0.13)';
+    ctx1.fillRect(0, 0, 1, 1);
+    ctx1.fillRect(4, 2, 1, 1);
+    ctx1.fillRect(2, 5, 1, 1);
+    ctx1.fillRect(6, 6, 1, 1);
+
+    const c2 = document.createElement('canvas');
+    c2.width = 4;
+    c2.height = 4;
+    const ctx2 = c2.getContext('2d');
+    ctx2.fillStyle = '#050505';
+    ctx2.fillRect(0, 0, 4, 4);
+    ctx2.fillStyle = 'rgba(232, 230, 217, 0.22)';
+    ctx2.fillRect(0, 0, 1, 1);
+    ctx2.fillRect(2, 2, 1, 1);
+
+    return { sparseCanvas: c1, denseCanvas: c2 };
+}
+
+// ----------------------------------------------------------------------------
+// 4. MAIN GAME CLASS (Merged with Radio, Shop & Night Searchlight)
+// ----------------------------------------------------------------------------
+class StormWinchGame {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.sound = new SoundEngine();
+
+        // Off-screen composite canvas for Night Searchlight Mask
+        this.nightCanvas = document.createElement('canvas');
+        this.nightCtx = this.nightCanvas.getContext('2d');
+
+        const patterns = createDitherPatterns();
+        this.sparsePattern = this.ctx.createPattern(patterns.sparseCanvas, 'repeat');
+        this.densePattern = this.ctx.createPattern(patterns.denseCanvas, 'repeat');
+
+        // Game & Persistent Upgrade State
+        this.state = 'MENU'; // MENU, PLAYING, PAUSED, SHOP, ENDED
+        this.selectedStartLevel = 0;
+        this.currentLevelIdx = 0;
+        this.score = 0;
+        this.highScore = Math.max(0, Number.isFinite(Number(SafeStore.getItem('stormWinch_highScore'))) ? Number(SafeStore.getItem('stormWinch_highScore')) : 0);
+        this.bankPoints = Math.max(0, Number.isFinite(Number(SafeStore.getItem('stormWinch_bank'))) ? Number(SafeStore.getItem('stormWinch_bank')) : 0);
+
+        let loadedUpgrades = null;
+        try {
+            loadedUpgrades = JSON.parse(SafeStore.getItem('stormWinch_upgrades'));
+        } catch (e) {
+            loadedUpgrades = null;
+        }
+        this.upgrades = (loadedUpgrades && typeof loadedUpgrades === 'object' && !Array.isArray(loadedUpgrades)) ? loadedUpgrades : {
+            fuelTank: 0,
+            winchStrength: 0,
+            hullArmor: 0,
+            searchlight: 0,
+            gripHelper: 0,
+            flareBay: 0
+        };
+        if (typeof this.upgrades.flareBay === 'undefined') {
+            this.upgrades.flareBay = 0;
+        }
+
+        for (const key of Object.keys(UPGRADE_DEFS)) {
+            const value = Number(this.upgrades[key]);
+            this.upgrades[key] = Number.isFinite(value) ? Math.max(0, Math.min(3, Math.floor(value))) : 0;
+        }
+        this.updateMenuScoreLabels();
+        this.applyUpgradesToConfig();
+
+        // Input State
+        this.keys = {};
+        this.touchInput = { x: 0, y: 0, winch: false, active: false };
+
+        // Searchlight State
+        this.searchlight = {
+            angle: NIGHT_CONFIG.DEFAULT_ANGLE,
+            useMouse: false,
+            mouseX: 0,
+            mouseY: 0,
+            touchActive: false,
+            voiceCueTimer: 2.5
+        };
+
+        // Radio Chatter State
+        this.radio = {
+            currentText: '',
+            targetText: '',
+            charIndex: 0,
+            charTimer: 0,
+            displayTimer: 0,
+            silenceTimer: 0,
+            pendingSomberLine: null,
+            isSurvivorLine: false,
+            lowFuelWarned: false,
+            windWarnCooldown: 0,
+            chatterCooldown: 9
+        };
+
+        // Camera & Screen Shake
+        this.camera = { x: 0, y: 0 };
+        this.shakeTime = 0;
+        this.shakeMagnitude = 0;
+        this.introBannerTimer = 0;
+        this.shopReturnState = 'MENU';
+
+        // Entities
+        this.heli = null;
+        this.ropeNodes = [];
+        this.survivors = [];
+        this.ledges = [];
+        this.towers = [];
+        this.flares = [];
+        this.hazards = [];
+        this.shipwreck = null;
+        this.waterLevel = 920;
+        this.waterSurgeSpeed = 1.2;
+        this.waveTime = 0;
+        this.rain = [];
+        this.splashes = [];
+        this.particles = [];
+        this.clouds = [];
+        this.bgHills = [];
+        this.midHills = [];
+        this.fgHills = [];
+
+        // Storm & Weather
+        this.wind = { current: 0, target: 0, timer: 0 };
+        this.lightning = {
+            timer: 6,
+            warningTimer: 0,
+            warningX: 0,
+            flashAlpha: 0,
+            boltSegments: []
+        };
+
+        // Timing
+        this.lastTime = performance.now();
+        this.missionTime = 0;
+        this.warnBeepCooldown = 0;
+
+        this.bindEvents();
+        this.resize();
+        this.initLevel(0, true);
+
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    // ------------------------------------------------------------------------
+    // UPGRADE SHOP & PERSISTENCE METHODS
+    // ------------------------------------------------------------------------
+    saveProgression() {
+        SafeStore.setItem('stormWinch_highScore', String(this.highScore));
+        SafeStore.setItem('stormWinch_bank', String(this.bankPoints));
+        SafeStore.setItem('stormWinch_upgrades', JSON.stringify(this.upgrades));
+        this.updateMenuScoreLabels();
+    }
+
+    updateMenuScoreLabels() {
+        document.getElementById('menuHighScore').textContent = String(this.highScore).padStart(5, '0');
+        document.getElementById('menuBankPts').textContent = String(this.bankPoints);
+    }
+
+    getUpgradeStats() {
+        return {
+            fuelMult: UPGRADE_DEFS.fuelTank.fuelMult[this.upgrades.fuelTank || 0],
+            reelMult: UPGRADE_DEFS.winchStrength.reelMult[this.upgrades.winchStrength || 0],
+            dampingAdd: UPGRADE_DEFS.winchStrength.dampingAdd[this.upgrades.winchStrength || 0],
+            extraArmor: UPGRADE_DEFS.hullArmor.extraHits[this.upgrades.hullArmor || 0],
+            lightRange: UPGRADE_DEFS.searchlight.range[this.upgrades.searchlight || 0],
+            lightSpread: UPGRADE_DEFS.searchlight.spread[this.upgrades.searchlight || 0],
+            gripDrainMult: UPGRADE_DEFS.gripHelper.drainMult[this.upgrades.gripHelper || 0],
+            maxFlares: UPGRADE_DEFS.flareBay.maxFlares[this.upgrades.flareBay || 0],
+            flareRadius: UPGRADE_DEFS.flareBay.flareRadius[this.upgrades.flareBay || 0]
+        };
+    }
+
+    // Deploy a parachute flare that slowly drifts down and illuminates night terrain
+    deployFlare() {
+        if (this.state !== 'PLAYING' || !this.heli || this.heli.crashed) return;
+        if (this.heli.flaresLeft <= 0) {
+            this.sound.playWarningChirp();
+            this.transmitRadio("PILOT: Flare bay empty! Rearm at the left Rescue Pad.", false);
+            return;
+        }
+        this.heli.flaresLeft--;
+        const stats = this.getUpgradeStats();
+        this.flares.push({
+            x: this.heli.x + this.heli.facing * 10,
+            y: this.heli.y + 14,
+            vx: this.heli.vx * 0.35 + this.wind.current * 0.15,
+            vy: 42,
+            radius: stats.flareRadius,
+            life: 16.0,
+            maxLife: 16.0,
+            landed: false
+        });
+        this.sound.playFlareLaunch();
+        const pool = RADIO_LINES.flareDropped;
+        this.transmitRadio(pool[Math.floor(Math.random() * pool.length)], false);
+    }
+
+    applyUpgradesToConfig() {
+        const s = this.getUpgradeStats();
+        CONFIG.HELI.FUEL_BURN_IDLE = BASE_CONSTANTS.FUEL_BURN_IDLE / s.fuelMult;
+        CONFIG.HELI.FUEL_BURN_THRUST = BASE_CONSTANTS.FUEL_BURN_THRUST / s.fuelMult;
+        CONFIG.ROPE.RETRACT_SPEED = BASE_CONSTANTS.RETRACT_SPEED * s.reelMult;
+        CONFIG.ROPE.EXTEND_SPEED = BASE_CONSTANTS.EXTEND_SPEED * (1 + (s.reelMult - 1) * 0.5);
+        CONFIG.ROPE.DAMPING = Math.min(0.996, BASE_CONSTANTS.ROPE_DAMPING + s.dampingAdd);
+        CONFIG.SURVIVOR.GROUND_GRIP_DRAIN = BASE_CONSTANTS.GROUND_GRIP_DRAIN * s.gripDrainMult;
+        CONFIG.SURVIVOR.ROPE_GRIP_DRAIN = BASE_CONSTANTS.ROPE_GRIP_DRAIN * s.gripDrainMult;
+    }
+
+    openUpgradeShop(returnMode = 'NEXT_LEVEL') {
+        this.shopReturnState = returnMode;
+        this.state = 'SHOP';
+
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('pauseScreen').classList.add('hidden');
+        document.getElementById('endScreen').classList.add('hidden');
+
+        const modal = document.getElementById('shopModal');
+        const nextBtn = document.getElementById('nextMissionBtn');
+        if (returnMode === 'MENU') {
+            nextBtn.textContent = "RETURN TO LAUNCH MENU";
+        } else if (returnMode === 'PAUSE') {
+            nextBtn.textContent = "RESUME FLIGHT";
+        } else if (returnMode === 'RETRY') {
+            nextBtn.textContent = `RETRY SECTOR ${this.currentLevelIdx + 1}`;
+        } else {
+            const nextLvlNum = (this.currentLevelIdx < LEVELS.length - 1) ? this.currentLevelIdx + 2 : 1;
+            nextBtn.textContent = `DEPLOY TO SECTOR ${nextLvlNum}`;
+        }
+
+        this.renderShopItems();
+        modal.classList.remove('hidden');
+    }
+
+    renderShopItems() {
+        document.getElementById('shopPointsDisplay').textContent = String(this.bankPoints);
+        const container = document.getElementById('shopItemsContainer');
+        container.innerHTML = '';
+
+        Object.keys(UPGRADE_DEFS).forEach(key => {
+            const def = UPGRADE_DEFS[key];
+            const lvl = this.upgrades[key] || 0;
+            const isMax = lvl >= 3;
+            const cost = isMax ? 0 : def.costs[lvl];
+
+            let pipsHTML = '<span class="shop-pips">';
+            for (let i = 0; i < 3; i++) {
+                pipsHTML += `<span class="shop-pip ${i < lvl ? 'filled' : ''}"></span>`;
+            }
+            pipsHTML += '</span>';
+
+            const row = document.createElement('div');
+            row.className = 'shop-row';
+            row.innerHTML = `
+                <div class="shop-info">
+                    <div class="shop-title">
+                        <span>${def.name}</span>
+                        ${pipsHTML}
+                    </div>
+                    <div class="shop-desc">${def.desc}</div>
+                </div>
+                <button class="shop-buy-btn" ${isMax || this.bankPoints < cost ? 'disabled' : ''} data-key="${key}">
+                    ${isMax ? 'MAXED OUT' : `BUY ${cost}P`}
+                </button>
+            `;
+            container.appendChild(row);
+        });
+
+        container.querySelectorAll('.shop-buy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const k = btn.getAttribute('data-key');
+                const lvl = this.upgrades[k] || 0;
+                const cost = UPGRADE_DEFS[k].costs[lvl];
+                if (lvl < 3 && this.bankPoints >= cost) {
+                    this.bankPoints -= cost;
+                    this.upgrades[k] = lvl + 1;
+                    this.saveProgression();
+                    this.applyUpgradesToConfig();
+                    if (this.heli && k === 'hullArmor') {
+                        this.heli.armorHitsLeft++;
+                    }
+                    this.sound.playGrabBeep();
+                        this.notify("SURVIVOR ATTACHED — RELEASE WINCH TO REEL IN");
+                    this.renderShopItems();
+                }
+            });
+        });
+    }
+
+    // ------------------------------------------------------------------------
+    // RADIO CHATTER SYSTEM METHODS
+    // ------------------------------------------------------------------------
+    resetRadioForLevel(levelIdx) {
+        this.radio.silenceTimer = 0;
+        this.radio.pendingSomberLine = null;
+        this.radio.lowFuelWarned = false;
+        this.radio.windWarnCooldown = 7;
+        this.radio.chatterCooldown = 9;
+        const line = RADIO_LINES.briefings[Math.min(levelIdx, RADIO_LINES.briefings.length - 1)];
+        this.transmitRadio(line, false, true);
+    }
+
+    transmitRadio(text, isSurvivor = false, force = false) {
+        if (this.radio.silenceTimer > 0 && !force) return;
+        this.radio.targetText = text;
+        this.radio.currentText = '';
+        this.radio.charIndex = 0;
+        this.radio.charTimer = 0;
+        this.radio.displayTimer = 4.8;
+        this.radio.isSurvivorLine = isSurvivor;
+    }
+
+    triggerRadioSurvivorLost() {
+        this.radio.currentText = '...';
+        this.radio.targetText = '...';
+        this.radio.charIndex = 3;
+        this.radio.displayTimer = 3.5;
+        this.radio.silenceTimer = 1.65;
+        const pool = RADIO_LINES.somberLost;
+        this.radio.pendingSomberLine = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    updateRadio(dt, isMenuDemo) {
+        if (isMenuDemo) return;
+        const r = this.radio;
+
+        if (r.windWarnCooldown > 0) r.windWarnCooldown -= dt;
+        if (r.chatterCooldown > 0) r.chatterCooldown -= dt;
+
+        // Somber silence pause after losing a survivor
+        if (r.silenceTimer > 0) {
+            r.silenceTimer -= dt;
+            if (r.silenceTimer <= 0 && r.pendingSomberLine) {
+                const line = r.pendingSomberLine;
+                r.pendingSomberLine = null;
+                this.transmitRadio(line, false, true);
+            }
+            return;
+        }
+
+        // Typewriter reveal + static sound blips
+        if (r.charIndex < r.targetText.length) {
+            r.charTimer += dt;
+            if (r.charTimer >= 0.03) {
+                r.charTimer = 0;
+                r.charIndex++;
+                r.currentText = r.targetText.slice(0, r.charIndex);
+                if (r.charIndex % 2 === 0) {
+                    this.sound.playRadioBlip(r.isSurvivorLine);
+                }
+            }
+        } else if (r.displayTimer > 0) {
+            r.displayTimer -= dt;
+        }
+
+        // Low fuel radio alert
+        if (this.heli.fuel < 25 && !r.lowFuelWarned) {
+            r.lowFuelWarned = true;
+            const pool = RADIO_LINES.lowFuel;
+            this.transmitRadio(pool[Math.floor(Math.random() * pool.length)], false, true);
+        } else if (this.heli.fuel > 50) {
+            r.lowFuelWarned = false;
+        }
+
+        // High wind warning
+        if (Math.abs(this.wind.current) > 95 && r.windWarnCooldown <= 0 && r.displayTimer <= 0) {
+            r.windWarnCooldown = 18;
+            const pool = RADIO_LINES.windWarning;
+            this.transmitRadio(pool[Math.floor(Math.random() * pool.length)], false);
+        }
+
+        // Ambient survivor / dispatcher directional callouts
+        if (r.chatterCooldown <= 0 && r.displayTimer <= 0) {
+            const stranded = this.survivors.filter(s => s.state === 'STRANDED');
+            if (stranded.length > 0) {
+                r.chatterCooldown = 10 + Math.random() * 6;
+                const target = stranded[Math.floor(Math.random() * stranded.length)];
+                if (Math.random() < 0.55) {
+                    const pool = RADIO_LINES.survivorRadio;
+                    this.transmitRadio(pool[Math.floor(Math.random() * pool.length)], true);
+                } else {
+                    const dir = target.x > this.heli.x ? "3 O'CLOCK" : "9 O'CLOCK";
+                    const tpl = RADIO_LINES.spotted[Math.floor(Math.random() * RADIO_LINES.spotted.length)];
+                    this.transmitRadio(tpl.replace('{dir}', dir), false);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // NIGHT MISSION & SEARCHLIGHT METHODS
+    // ------------------------------------------------------------------------
+    isNightActive() {
+        return Boolean(this.levelConfig && this.levelConfig.isNight);
+    }
+
+    updateSearchlight(dt, isMenuDemo) {
+        if (!this.isNightActive()) return;
+
+        // Q/E keyboard rotation
+        if (this.keys['KeyQ']) {
+            this.searchlight.useMouse = false;
+            this.searchlight.angle = Math.min(Math.PI - 0.12, this.searchlight.angle + NIGHT_CONFIG.TURN_SPEED * dt);
+        }
+        if (this.keys['KeyE']) {
+            this.searchlight.useMouse = false;
+            this.searchlight.angle = Math.max(0.12, this.searchlight.angle - NIGHT_CONFIG.TURN_SPEED * dt);
+        }
+
+        // Mouse aiming relative to helicopter screen position
+        if (this.searchlight.useMouse && !this.searchlight.touchActive && !isMenuDemo) {
+            const heliScreenX = this.heli.x - this.camera.x;
+            const heliScreenY = this.heli.y - this.camera.y + 10;
+            this.searchlight.angle = Math.atan2(
+                this.searchlight.mouseY - heliScreenY,
+                this.searchlight.mouseX - heliScreenX
+            );
+        }
+
+        // Directional stereo audio cues for unlit survivors in the dark
+        if (!isMenuDemo) {
+            this.searchlight.voiceCueTimer -= dt;
+            if (this.searchlight.voiceCueTimer <= 0) {
+                this.searchlight.voiceCueTimer = NIGHT_CONFIG.VOICE_CUE_INTERVAL;
+                const unlit = this.survivors.filter(
+                    s => s.state === 'STRANDED' && !this.isWorldPointLit(s.x, s.y - 8)
+                );
+                if (unlit.length > 0) {
+                    const nearest = unlit.reduce((a, b) =>
+                        Math.hypot(a.x - this.heli.x, a.y - this.heli.y) <
+                        Math.hypot(b.x - this.heli.x, b.y - this.heli.y) ? a : b
+                    );
+                    const dx = nearest.x - this.heli.x;
+                    const dist = Math.hypot(dx, nearest.y - this.heli.y);
+                    const pan = Math.max(-1, Math.min(1, dx / 650));
+                    this.sound.playDirectionalVoiceCue(pan, Math.min(1, dist / 1500));
+                }
+            }
+        }
+    }
+
+    isWorldPointLit(wx, wy) {
+        if (!this.isNightActive()) return true;
+        if (this.lightning.flashAlpha > 0.22) return true;
+
+        // Lit around Rescue Pad floodlight
+        const padY = this.getTerrainY(CONFIG.WORLD.PAD_X);
+        if (Math.hypot(wx - CONFIG.WORLD.PAD_X, wy - padY) < NIGHT_CONFIG.PAD_HALO_RADIUS) {
+            return true;
+        }
+
+        const stats = this.getUpgradeStats();
+        const originX = this.heli.x;
+        const originY = this.heli.y + 10;
+        const dx = wx - originX;
+        const dy = wy - originY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < NIGHT_CONFIG.CABIN_HALO_RADIUS) return true;
+
+        // Check active parachute flares
+        for (const f of this.flares) {
+            const currentRadius = f.radius * Math.min(1, (f.life / f.maxLife) * 1.35);
+            if (Math.hypot(wx - f.x, wy - f.y) <= currentRadius) {
+                return true;
+            }
+        }
+
+        if (dist > stats.lightRange) return false;
+
+        let diff = Math.atan2(dy, dx) - this.searchlight.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+
+        return Math.abs(diff) <= stats.lightSpread * 0.5;
+    }
+
+    // ------------------------------------------------------------------------
+    // EVENT BINDINGS
+    // ------------------------------------------------------------------------
+    bindEvents() {
+        window.addEventListener('resize', () => this.resize());
+
+        window.addEventListener('keydown', (e) => {
+            if (['INPUT','BUTTON','SUMMARY'].includes(e.target?.tagName) && e.code !== 'Escape') return;
+            this.keys[e.code] = true;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (!e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) {
+                if (this.state === 'PLAYING') this.togglePause(true);
+                else if (this.state === 'PAUSED') this.togglePause(false);
+            }
+            if (e.code === 'KeyM' && !e.repeat) {
+                this.toggleMute();
+            }
+            if (e.code === 'KeyF' && !e.repeat) {
+                this.deployFlare();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            this.keys[e.code] = false;
+        });
+
+        // Mouse searchlight aiming
+        this.canvas.addEventListener('mousemove', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            this.searchlight.mouseX = e.clientX - rect.left;
+            this.searchlight.mouseY = e.clientY - rect.top;
+            this.searchlight.useMouse = true;
+        });
+
+        // Sector selector pills on Start Screen
+        document.querySelectorAll('#sectorSelector .sector-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#sectorSelector .sector-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.selectedStartLevel = parseInt(btn.getAttribute('data-lvl'), 10);
+                this.initLevel(this.selectedStartLevel, true);
+            });
+        });
+
+        // UI Buttons
+        document.getElementById('startBtn').addEventListener('click', () => {
+            this.sound.init();
+            this.currentLevelIdx = this.selectedStartLevel;
+            this.score = 0;
+            this.startLevel(this.currentLevelIdx);
+        });
+
+        document.getElementById('openShopMenuBtn').addEventListener('click', () => {
+            this.sound.init();
+            this.openUpgradeShop('MENU');
+        });
+
+        document.getElementById('pauseShopBtn').addEventListener('click', () => {
+            this.openUpgradeShop('PAUSE');
+        });
+
+        document.getElementById('endShopBtn').addEventListener('click', () => {
+            this.openUpgradeShop('RETRY');
+        });
+
+        document.getElementById('resetUpgradesBtn').addEventListener('click', () => {
+            let refunded = 0;
+            Object.keys(UPGRADE_DEFS).forEach(k => {
+                const lvl = this.upgrades[k] || 0;
+                for (let i = 0; i < lvl; i++) {
+                    refunded += UPGRADE_DEFS[k].costs[i];
+                }
+                this.upgrades[k] = 0;
+            });
+            this.bankPoints += refunded;
+            this.saveProgression();
+            this.applyUpgradesToConfig();
+            this.renderShopItems();
+        });
+
+        document.getElementById('nextMissionBtn').addEventListener('click', () => {
+            document.getElementById('shopModal').classList.add('hidden');
+            if (this.shopReturnState === 'MENU') {
+                this.state = 'MENU';
+                document.getElementById('startScreen').classList.remove('hidden');
+            } else if (this.shopReturnState === 'PAUSE') {
+                this.state = 'PLAYING';
+                this.lastTime = performance.now();
+            } else if (this.shopReturnState === 'RETRY') {
+                this.startLevel(this.currentLevelIdx);
+            } else {
+                if (this.currentLevelIdx < LEVELS.length - 1) {
+                    this.currentLevelIdx++;
+                } else {
+                    this.currentLevelIdx = 0;
+                    this.score = 0;
+                }
+                this.startLevel(this.currentLevelIdx);
+            }
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            this.sound.init();
+            if (this.state === 'PLAYING') this.togglePause(true);
+            else if (this.state === 'PAUSED') this.togglePause(false);
+        });
+
+        document.getElementById('muteBtn').addEventListener('click', () => {
+            this.sound.init();
+            this.toggleMute();
+        });
+
+        document.getElementById('resumeBtn').addEventListener('click', () => {
+            this.togglePause(false);
+        });
+
+        document.getElementById('restartPauseBtn').addEventListener('click', () => {
+            document.getElementById('pauseScreen').classList.add('hidden');
+            this.startLevel(this.currentLevelIdx);
+        });
+
+        document.getElementById('nextLevelBtn').addEventListener('click', () => {
+            document.getElementById('endScreen').classList.add('hidden');
+            this.openUpgradeShop('NEXT_LEVEL');
+        });
+
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            document.getElementById('endScreen').classList.add('hidden');
+            this.startLevel(this.currentLevelIdx);
+        });
+
+        // Mobile Virtual Touch Controls (Flight Stick + Searchlight Stick + Winch Button)
+        const joyZone = document.getElementById('joystickZone');
+        const joyKnob = document.getElementById('joystickKnob');
+        const lightZone = document.getElementById('lightJoystickZone');
+        const lightKnob = document.getElementById('lightJoystickKnob');
+        const winchBtn = document.getElementById('winchTouchBtn');
+        const touchContainer = document.getElementById('touch-controls');
+
+        const enableTouchUI = () => {
+            touchContainer.classList.add('active-touch');
+            this.sound.init();
+        };
+        window.addEventListener('touchstart', enableTouchUI, { once: true, passive: true });
+
+        let joyTouchId = null;
+        const handleJoyMove = (clientX, clientY) => {
+            const rect = joyZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width / 2 - 12;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
+            }
+            joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+            this.touchInput.x = dx / maxR;
+            this.touchInput.y = dy / maxR;
+        };
+
+        joyZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            joyTouchId = t.identifier;
+            this.touchInput.active = true;
+            handleJoyMove(t.clientX, t.clientY);
+        }, { passive: false });
+
+        joyZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === joyTouchId) {
+                    handleJoyMove(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                }
+            }
+        }, { passive: false });
+
+        const resetJoystick = (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === joyTouchId) {
+                    joyTouchId = null;
+                    this.touchInput.active = false;
+                    this.touchInput.x = 0;
+                    this.touchInput.y = 0;
+                    joyKnob.style.transform = `translate(0px, 0px)`;
+                }
+            }
+        };
+        joyZone.addEventListener('touchend', resetJoystick);
+        joyZone.addEventListener('touchcancel', resetJoystick);
+
+        // Second Touch Stick for Searchlight Aiming
+        let lightTouchId = null;
+        const handleLightMove = (clientX, clientY) => {
+            const rect = lightZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width / 2 - 10;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
+            }
+            lightKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+            if (dist > 6) {
+                this.searchlight.angle = Math.atan2(dy, dx);
+            }
+        };
+
+        lightZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            lightTouchId = t.identifier;
+            this.searchlight.touchActive = true;
+            handleLightMove(t.clientX, t.clientY);
+        }, { passive: false });
+
+        lightZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === lightTouchId) {
+                    handleLightMove(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                }
+            }
+        }, { passive: false });
+
+        const resetLightStick = (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === lightTouchId) {
+                    lightTouchId = null;
+                    this.searchlight.touchActive = false;
+                    lightKnob.style.transform = `translate(0px, 0px)`;
+                }
+            }
+        };
+        lightZone.addEventListener('touchend', resetLightStick);
+        lightZone.addEventListener('touchcancel', resetLightStick);
+
+        winchBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.touchInput.winch = true;
+            winchBtn.classList.add('pressed');
+        }, { passive: false });
+
+        const releaseWinch = (e) => {
+            e.preventDefault();
+            this.touchInput.winch = false;
+            winchBtn.classList.remove('pressed');
+        };
+        winchBtn.addEventListener('touchend', releaseWinch);
+        winchBtn.addEventListener('touchcancel', releaseWinch);
+
+        const flareBtn = document.getElementById('flareTouchBtn');
+        if (flareBtn) {
+            flareBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                this.deployFlare();
+            }, { passive: false });
+        }
+    }
+
+    toggleMute() {
+        this.sound.setMuted(!this.sound.muted);
+        document.getElementById('muteIcon').textContent = this.sound.muted ? 'OFF' : 'SND';
+    }
+
+    togglePause(pause) {
+        if (pause && this.state === 'PLAYING') {
+            this.state = 'PAUSED';
+            document.getElementById('pauseScreen').classList.remove('hidden');
+        } else if (!pause && this.state === 'PAUSED') {
+            this.state = 'PLAYING';
+            document.getElementById('pauseScreen').classList.add('hidden');
+            this.lastTime = performance.now();
+        }
+    }
+
+    resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        this.nightCanvas.width = this.canvas.width;
+        this.nightCanvas.height = this.canvas.height;
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. LEVEL GENERATION (Terrain, Clouds, Survivors, Towers, Rain)
+    // ------------------------------------------------------------------------
+    startLevel(levelIdx) {
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('pauseScreen').classList.add('hidden');
+        document.getElementById('shopModal').classList.add('hidden');
+        document.getElementById('endScreen').classList.add('hidden');
+
+        this.applyUpgradesToConfig();
+        this.initLevel(levelIdx, false);
+        this.resetRadioForLevel(levelIdx);
+        this.state = 'PLAYING';
+        this.introBannerTimer = 4.0;
+        this.lastTime = performance.now();
+    }
+
+    initLevel(levelIdx, isMenuPreview = false) {
+        const lvl = LEVELS[levelIdx];
+        this.levelConfig = lvl;
+        this.missionTime = 0;
+
+        // 1. Generate Layered Storm Terrain
+        this.generateTerrain(lvl);
+
+        // 2. Setup Helicopter at Rescue Ship Pad (or hovering over survivors in menu preview)
+        const startX = isMenuPreview ? 1150 : CONFIG.WORLD.PAD_X;
+        const startY = isMenuPreview ? this.getTerrainY(1150) - 210 : this.getTerrainY(CONFIG.WORLD.PAD_X) - 70;
+        const upgStats = this.getUpgradeStats();
+
+        this.heli = {
+            x: startX,
+            y: startY,
+            vx: 0,
+            vy: 0,
+            angle: 0,
+            facing: 1,
+            rotorPhase: 0,
+            fuel: CONFIG.HELI.MAX_FUEL,
+            cabinCount: 0,
+            savedCount: 0,
+            lostCount: 0,
+            crashed: false,
+            refueling: false,
+            armorHitsLeft: upgStats.extraArmor,
+            flaresLeft: upgStats.maxFlares,
+            invulnTimer: 0
+        };
+
+        this.searchlight.angle = NIGHT_CONFIG.DEFAULT_ANGLE;
+        this.flares = [];
+        this.waterLevel = 845;
+        this.waterSurgeSpeed = 1.05 + levelIdx * 0.38;
+        this.waterWarned = false;
+
+        // 3. Setup Multi-Segment Verlet Rope
+        this.ropeSegLen = isMenuPreview ? 7.5 : CONFIG.ROPE.MIN_SEG_LEN;
+        this.ropeNodes = [];
+        for (let i = 0; i < CONFIG.ROPE.NUM_NODES; i++) {
+            const ny = this.heli.y + 14 + i * this.ropeSegLen;
+            this.ropeNodes.push({
+                x: this.heli.x,
+                y: ny,
+                oldX: this.heli.x,
+                oldY: ny
+            });
+        }
+
+        // 4. Spawn Survivors on Steep Ledges / Platforms
+        this.survivors = [];
+        this.ledges = [];
+        const numGroups = lvl.survivorGroups.length;
+        const minX = 680;
+        const maxX = CONFIG.WORLD.WIDTH - 340;
+        const span = (maxX - minX) / numGroups;
+
+        lvl.survivorGroups.forEach((groupSize, gIdx) => {
+            const centerX = minX + span * gIdx + span * (0.35 + Math.random() * 0.35);
+            const groundY = this.getTerrainY(centerX);
+            const groundSlope = (this.getTerrainY(centerX + 24) - this.getTerrainY(centerX - 24)) / 48;
+
+            // Create an angled wooden/metal distress platform like in the screenshot
+            this.ledges.push({
+                x: centerX,
+                y: groundY,
+                width: groupSize * 20 + 28,
+                angle: Math.max(-0.35, Math.min(0.35, Math.atan(groundSlope))),
+                hasFlag: true
+            });
+
+            for (let s = 0; s < groupSize; s++) {
+                const offsetX = (s - (groupSize - 1) / 2) * 16;
+                const sx = centerX + offsetX;
+                const sy = this.getTerrainY(sx) - 4;
+                const isFirstDemo = isMenuPreview && gIdx === 0 && s === 0;
+
+                // Assign varied survivor archetypes (Standard, Heavy, Injured, VIP)
+                let typeKey = 'STANDARD';
+                if (!isFirstDemo) {
+                    const roll = Math.random();
+                    if (roll < 0.16) typeKey = 'VIP';
+                    else if (roll < 0.36) typeKey = 'INJURED';
+                    else if (roll < 0.56) typeKey = 'HEAVY';
+                }
+                const typeDef = SURVIVOR_TYPES[typeKey];
+
+                const surv = {
+                    id: `${gIdx}_${s}`,
+                    x: sx,
+                    y: sy,
+                    vx: 0,
+                    vy: 0,
+                    typeKey: typeKey,
+                    typeDef: typeDef,
+                    onShipwreck: false,
+                    state: isFirstDemo ? 'ON_ROPE' : 'STRANDED', // STRANDED, ON_ROPE, BOARDED, SAVED, FALLING, LOST
+                    ropeSlot: isFirstDemo ? 0 : -1,
+                    grip: isFirstDemo ? 55 : 85 + Math.random() * 15,
+                    maxGrip: 100,
+                    wavePhase: Math.random() * Math.PI * 2,
+                    speechText: '',
+                    speechTimer: 0,
+                    shoutCooldown: 1.5 + Math.random() * 4.5
+                };
+
+                // Immediate iconic screenshot callouts on start
+                if (gIdx === 0 && s === 0) {
+                    surv.speechText = "I CANNOT HOLD MUCH\nLONGER!";
+                    surv.speechTimer = 6.0;
+                } else if (gIdx === 0 && s === 1) {
+                    surv.speechText = "MY HANDS ARE\nSLIPPING!";
+                    surv.speechTimer = 5.5;
+                }
+
+                this.survivors.push(surv);
+            }
+        });
+
+        // 4B. Spawn a Sinking Distress Shipwreck in a Deep Cove with 2 Extra Survivors
+        const wreckX = CONFIG.WORLD.WIDTH - 230;
+        this.shipwreck = {
+            x: wreckX,
+            y: this.waterLevel - 4,
+            tilt: 0.22,
+            sinkRate: 0.8 + levelIdx * 0.2
+        };
+        if (!isMenuPreview) {
+            for (let wIdx = 0; wIdx < 2; wIdx++) {
+                const tKey = wIdx === 0 ? 'VIP' : 'INJURED';
+                this.survivors.push({
+                    id: `wreck_${wIdx}`,
+                    x: wreckX - 14 + wIdx * 24,
+                    y: this.shipwreck.y - 16,
+                    vx: 0,
+                    vy: 0,
+                    typeKey: tKey,
+                    typeDef: SURVIVOR_TYPES[tKey],
+                    onShipwreck: true,
+                    wreckOffsetX: -14 + wIdx * 24,
+                    state: 'STRANDED',
+                    ropeSlot: -1,
+                    grip: 92,
+                    maxGrip: 100,
+                    wavePhase: Math.random() * Math.PI * 2,
+                    speechText: "THE SHIP IS\nSINKING!",
+                    speechTimer: 4.5,
+                    shoutCooldown: 3.0
+                });
+            }
+        }
+
+        this.totalMissionSurvivors = this.survivors.length;
+
+        // 5. Spawn High-Voltage Radio Towers in Later Levels
+        this.towers = [];
+        for (let t = 0; t < lvl.towers; t++) {
+            const tx = 860 + ((CONFIG.WORLD.WIDTH - 1250) / Math.max(1, lvl.towers)) * (t + 0.5);
+            const ty = this.getTerrainY(tx);
+            this.towers.push({
+                x: tx,
+                y: ty,
+                height: 155 + (t % 2) * 35,
+                blinkTimer: Math.random() * 2
+            });
+        }
+
+        // 5B. Spawn Wind-Blown Seabird / Debris Flocks (Aerial Hazards)
+        this.hazards = [];
+        const numFlocks = 2 + levelIdx;
+        for (let f = 0; f < numFlocks; f++) {
+            this.hazards.push({
+                x: 700 + Math.random() * (CONFIG.WORLD.WIDTH - 900),
+                y: 260 + Math.random() * 280,
+                vx: (Math.random() > 0.5 ? 1 : -1) * (75 + levelIdx * 12),
+                wingPhase: Math.random() * Math.PI * 2,
+                count: 3 + (f % 2)
+            });
+        }
+
+        // 6. Generate Storm Clouds at Top of Sky
+        this.clouds = [];
+        for (let c = 0; c < 36; c++) {
+            this.clouds.push({
+                x: Math.random() * CONFIG.WORLD.WIDTH,
+                y: 20 + Math.random() * 150,
+                rx: 90 + Math.random() * 140,
+                ry: 35 + Math.random() * 45,
+                speed: 8 + Math.random() * 14
+            });
+        }
+
+        // 7. Generate Slanted Rain Streaks
+        this.rain = [];
+        for (let r = 0; r < lvl.rainCount; r++) {
+            this.rain.push({
+                x: Math.random() * 2000,
+                y: Math.random() * 1200,
+                len: 14 + Math.random() * 34,
+                speed: 620 + Math.random() * 340,
+                alpha: 0.22 + Math.random() * 0.65,
+                thickness: Math.random() > 0.78 ? 2 : 1
+            });
+        }
+
+        this.splashes = [];
+        this.particles = [];
+
+        // 8. Initialize Camera
+        this.camera.x = this.heli.x - this.canvas.width / 2;
+        this.camera.y = this.heli.y - this.canvas.height * 0.42;
+        this.wind.current = lvl.windBase;
+        this.wind.target = lvl.windBase;
+        this.lightning.timer = 5;
+        this.lightning.warningTimer = 0;
+        this.lightning.flashAlpha = 0;
+    }
+
+    generateTerrain(lvl) {
+        const step = 28;
+        const count = Math.ceil(CONFIG.WORLD.WIDTH / step) + 2;
+        this.fgHills = [];
+        this.midHills = [];
+        this.bgHills = [];
+
+        const seed1 = lvl.level * 1.7 + 0.4;
+        const seed2 = lvl.level * 2.9 + 1.3;
+
+        for (let i = 0; i < count; i++) {
+            const x = i * step;
+
+            // Flat safe harbor around Coast Guard Rescue Ship on left
+            let yFg;
+            if (x < 430) {
+                yFg = 740;
+            } else {
+                const blend = Math.min(1, (x - 430) / 220);
+                const wave =
+                    Math.sin(x * 0.0032 + seed1) * 120 * lvl.terrainRoughness +
+                    Math.sin(x * 0.0085 + seed2) * 68 * lvl.terrainRoughness +
+                    Math.cos(x * 0.019 + seed1) * 28;
+                yFg = 740 * (1 - blend) + (715 + wave) * blend;
+            }
+
+            this.fgHills.push({ x, y: yFg });
+
+            // Midground contour line (lower dashed line like in screenshot)
+            const waveMid =
+                Math.sin(x * 0.0041 + seed2) * 80 +
+                Math.cos(x * 0.011 + seed1) * 42;
+            this.midHills.push({ x, y: Math.min(CONFIG.WORLD.HEIGHT - 30, yFg + 85 + waveMid * 0.45) });
+
+            // Distant background mountain silhouette
+            const waveBg =
+                Math.sin(x * 0.0022 + seed1 * 2) * 140 +
+                Math.cos(x * 0.0055 + seed2) * 65;
+            this.bgHills.push({ x, y: 540 + waveBg });
+        }
+    }
+
+    getTerrainY(worldX) {
+        if (this.fgHills.length === 0) return 740;
+        const step = 28;
+        const clampedX = Math.max(0, Math.min(CONFIG.WORLD.WIDTH, worldX));
+        const idx = Math.floor(clampedX / step);
+        const nextIdx = Math.min(this.fgHills.length - 1, idx + 1);
+        const t = (clampedX - idx * step) / step;
+        return this.fgHills[idx].y * (1 - t) + this.fgHills[nextIdx].y * t;
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. PHYSICS & GAMEPLAY UPDATE LOOP
+    // ------------------------------------------------------------------------
+    loop(now) {
+        const rawDt = (now - this.lastTime) / 1000;
+        this.lastTime = now;
+        const dt = Math.min(rawDt, 0.05);
+
+        if (this.state === 'PLAYING' || this.state === 'MENU') {
+            this.update(dt, this.state === 'MENU');
+        }
+
+        this.render();
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    update(dt, isMenuDemo) {
+        if (!isMenuDemo) {
+            this.missionTime += dt;
+            if (this.introBannerTimer > 0) this.introBannerTimer -= dt;
+            if (this.heli.invulnTimer > 0) this.heli.invulnTimer -= dt;
+        }
+
+        // 1. Update Storm Wind & Gusts
+        this.wind.timer -= dt;
+        if (this.wind.timer <= 0) {
+            this.wind.timer = 2.5 + Math.random() * 4.0;
+            const dir = Math.random() > 0.42 ? -1 : 1;
+            const gust = this.levelConfig.windBase + Math.random() * (this.levelConfig.windGustMax - this.levelConfig.windBase);
+            this.wind.target = dir * gust;
+        }
+        this.wind.current += (this.wind.target - this.wind.current) * dt * 1.4;
+
+        // 2. Update Lightning & Thunder Strikes
+        this.updateLightning(dt, isMenuDemo);
+
+        // 3. Update Helicopter Physics
+        this.updateHelicopter(dt, isMenuDemo);
+
+        // 4. Update Multi-Segment Verlet Rope
+        this.updateRope(dt, isMenuDemo);
+
+        // 5. Update Survivors (Grip, Shouts, Rescue, Falling)
+        this.updateSurvivors(dt, isMenuDemo);
+
+        // 6. Update Radio Chatter & Night Searchlight
+        this.updateRadio(dt, isMenuDemo);
+        this.updateSearchlight(dt, isMenuDemo);
+
+        // 6B. Update Parachute Flares, Rising Storm Surge & Aerial Hazards
+        this.updateFlaresAndHazards(dt, isMenuDemo);
+
+        // 7. Update Weather & Particles
+        this.updateWeatherAndParticles(dt);
+
+        // 8. Smooth Camera Tracking
+        const targetCamX = this.heli.x - this.canvas.width * 0.5 + this.heli.vx * 0.28;
+        const targetCamY = this.heli.y - this.canvas.height * 0.40 + this.heli.vy * 0.15;
+
+        this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * CONFIG.WORLD.CAMERA_LERP);
+        this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * CONFIG.WORLD.CAMERA_LERP);
+
+        this.camera.x = Math.max(0, Math.min(CONFIG.WORLD.WIDTH - this.canvas.width, this.camera.x));
+        this.camera.y = Math.max(-120, Math.min(CONFIG.WORLD.HEIGHT - this.canvas.height + 90, this.camera.y));
+
+        if (this.shakeTime > 0) {
+            this.shakeTime -= dt;
+        }
+
+        // 9. Check Mission Completion
+        if (!isMenuDemo && !this.heli.crashed) {
+            const activeRemaining = this.survivors.filter(
+                s => s.state === 'STRANDED' || s.state === 'ON_ROPE' || s.state === 'BOARDED' || s.state === 'FALLING'
+            ).length;
+
+            if (activeRemaining === 0) {
+                if (this.heli.savedCount > 0) {
+                    this.endMission(true, "ALL SURVIVORS ACCOUNTED FOR. SECTOR CLEARED.");
+                } else {
+                    this.endMission(false, "ALL SURVIVORS WERE LOST TO THE STORM.");
+                }
+            }
+        }
+    }
+
+    updateLightning(dt, isMenuDemo) {
+        if (this.lightning.flashAlpha > 0) {
+            this.lightning.flashAlpha = Math.max(0, this.lightning.flashAlpha - dt * 2.6);
+        }
+
+        if (this.lightning.warningTimer > 0) {
+            this.lightning.warningTimer -= dt;
+            // Spawn static sparks in sky above strike zone
+            if (Math.random() < 0.5) {
+                this.particles.push({
+                    x: this.lightning.warningX + (Math.random() - 0.5) * 45,
+                    y: this.camera.y + 40 + Math.random() * 60,
+                    vx: (Math.random() - 0.5) * 60,
+                    vy: 40 + Math.random() * 60,
+                    life: 0.25,
+                    maxLife: 0.25,
+                    size: 2
+                });
+            }
+
+            if (this.lightning.warningTimer <= 0) {
+                this.triggerLightningStrike(this.lightning.warningX, isMenuDemo);
+            }
+        } else {
+            this.lightning.timer -= dt;
+            if (this.lightning.timer <= 0) {
+                const [minI, maxI] = this.levelConfig.lightningInterval;
+                this.lightning.timer = minI + Math.random() * (maxI - minI);
+                this.lightning.warningX = this.camera.x + this.canvas.width * (0.15 + Math.random() * 0.7);
+                this.lightning.warningTimer = 1.35; // Telegraph strike for 1.35s
+            }
+        }
+    }
+
+    triggerLightningStrike(strikeX, isMenuDemo) {
+        this.lightning.flashAlpha = 0.85;
+        this.triggerShake(0.45, 7);
+        if (!isMenuDemo) this.sound.playThunder();
+
+        // Build jagged bolt geometry from sky to terrain
+        this.lightning.boltSegments = [];
+        let currX = strikeX;
+        let currY = this.camera.y - 40;
+        const groundY = this.getTerrainY(strikeX);
+
+        while (currY < groundY) {
+            const nextY = currY + 22 + Math.random() * 28;
+            const nextX = currX + (Math.random() - 0.5) * 48;
+            this.lightning.boltSegments.push({ x1: currX, y1: currY, x2: nextX, y2: nextY });
+            currX = nextX;
+            currY = nextY;
+        }
+
+        // Check if lightning directly hit helicopter (outside safe harbor)
+        if (!isMenuDemo && strikeX > 520 && Math.abs(this.heli.x - strikeX) < 42) {
+            this.heli.vx += (this.heli.x < strikeX ? -180 : 180);
+            this.heli.vy += 120;
+            // Jolt survivors on rope
+            this.survivors.forEach(s => {
+                if (s.state === 'ON_ROPE') s.grip -= 24;
+            });
+        }
+    }
+
+    updateHelicopter(dt, isMenuDemo) {
+        const h = this.heli;
+        h.rotorPhase += dt * 36;
+
+        if (h.crashed) return;
+
+        // Read Controls
+        let inputX = 0;
+        let inputY = 0;
+        let loweringRope = false;
+
+        if (isMenuDemo) {
+            inputX = Math.sin(performance.now() * 0.0008) * 0.25;
+            const targetY = this.getTerrainY(h.x) - 210 + Math.sin(performance.now() * 0.002) * 14;
+            inputY = h.y > targetY ? -0.55 : 0.15;
+            loweringRope = true;
+            this.searchlight.angle = Math.PI / 2 + Math.sin(performance.now() * 0.0015) * 0.45;
+        } else {
+            if (this.keys['ArrowLeft'] || this.keys['KeyA']) inputX -= 1;
+            if (this.keys['ArrowRight'] || this.keys['KeyD']) inputX += 1;
+            if (this.keys['ArrowUp'] || this.keys['KeyW']) inputY -= 1;
+            if (this.keys['ArrowDown'] || this.keys['KeyS']) inputY += 1;
+
+            if (this.touchInput.active) {
+                inputX = this.touchInput.x;
+                inputY = this.touchInput.y;
+            }
+
+            loweringRope = Boolean(
+                this.keys['Space'] ||
+                this.keys['ShiftLeft'] ||
+                this.keys['ShiftRight'] ||
+                this.touchInput.winch
+            );
+        }
+
+        const ropeClimbers = this.survivors.filter(s => s.state === 'ON_ROPE');
+        const cabinSurvivors = this.survivors.filter(s => s.state === 'BOARDED');
+        let weightedLoad = 0;
+        ropeClimbers.forEach(s => { weightedLoad += (s.typeDef ? s.typeDef.weightMult : 1); });
+        cabinSurvivors.forEach(s => { weightedLoad += (s.typeDef ? s.typeDef.weightMult : 1); });
+
+        if (!isMenuDemo) {
+            const thrustMag = Math.hypot(inputX, inputY);
+            const burn = CONFIG.HELI.FUEL_BURN_IDLE + thrustMag * CONFIG.HELI.FUEL_BURN_THRUST;
+            h.fuel = Math.max(0, h.fuel - burn * dt);
+        }
+
+        const hasFuel = h.fuel > 0;
+
+        if (hasFuel) {
+            h.vx += inputX * CONFIG.HELI.THRUST_HORIZ * dt;
+            if (inputX < -0.1) h.facing = -1;
+            if (inputX > 0.1) h.facing = 1;
+        }
+
+        const windForce = isMenuDemo ? this.wind.current * 0.2 : this.wind.current;
+        h.vx += windForce * 0.48 * dt;
+
+        const weightPenalty = weightedLoad * CONFIG.HELI.WEIGHT_PER_SURVIVOR;
+        h.vy += (CONFIG.HELI.GRAVITY + weightPenalty) * dt;
+
+        if (hasFuel) {
+            const hoverAssist = inputY === 0 ? -CONFIG.HELI.GRAVITY * 0.78 : 0;
+            if (inputY < 0) {
+                h.vy += inputY * CONFIG.HELI.THRUST_UP * dt;
+            } else if (inputY > 0) {
+                h.vy += inputY * CONFIG.HELI.THRUST_DOWN * dt;
+            } else {
+                h.vy += hoverAssist * dt;
+            }
+        }
+
+        const dampX = Math.pow(CONFIG.HELI.DRAG_X, dt * 60);
+        const dampY = Math.pow(CONFIG.HELI.DRAG_Y, dt * 60);
+        h.vx *= dampX;
+        h.vy *= dampY;
+
+        h.vx = Math.max(-CONFIG.HELI.MAX_SPEED_X, Math.min(CONFIG.HELI.MAX_SPEED_X, h.vx));
+        h.vy = Math.max(-CONFIG.HELI.MAX_SPEED_Y, Math.min(CONFIG.HELI.MAX_SPEED_Y, h.vy));
+
+        h.x += h.vx * dt;
+        h.y += h.vy * dt;
+
+        h.x = Math.max(70, Math.min(CONFIG.WORLD.WIDTH - 70, h.x));
+        if (h.y < 35) {
+            h.y = 35;
+            h.vy = Math.max(0, h.vy);
+        }
+
+        const targetAngle = (inputX * 0.22) + (h.vx / CONFIG.HELI.MAX_SPEED_X) * 0.16;
+        h.angle += (Math.max(-CONFIG.HELI.MAX_TILT, Math.min(CONFIG.HELI.MAX_TILT, targetAngle)) - h.angle) * Math.min(1, dt * 9);
+
+        if (loweringRope) {
+            this.ropeSegLen = Math.min(CONFIG.ROPE.MAX_SEG_LEN, this.ropeSegLen + CONFIG.ROPE.EXTEND_SPEED * dt);
+        } else {
+            this.ropeSegLen = Math.max(CONFIG.ROPE.MIN_SEG_LEN, this.ropeSegLen - CONFIG.ROPE.RETRACT_SPEED * dt);
+        }
+
+        this.sound.updateAmbience(
+            dt,
+            this.state === 'PLAYING',
+            inputY < 0 ? -inputY : 0.3,
+            h.angle
+        );
+
+        // Check Rescue Ship Landing Pad (Left Harbor) for Refueling & Unloading Survivors
+        const padY = this.getTerrainY(CONFIG.WORLD.PAD_X);
+        const distToPadX = Math.abs(h.x - CONFIG.WORLD.PAD_X);
+        const altAbovePad = padY - h.y;
+
+        h.refueling = false;
+        if (distToPadX < 95 && altAbovePad < 115 && altAbovePad > 12 && Math.hypot(h.vx, h.vy) < 95) {
+            h.refueling = true;
+            const fuelBefore = h.fuel;
+            h.fuel = Math.min(CONFIG.HELI.MAX_FUEL, h.fuel + Math.min(CONFIG.HELI.REFUEL_RATE * dt, this.fuelReserve == null ? Infinity : this.fuelReserve));
+            if (this.fuelReserve != null) this.fuelReserve = Math.max(0, this.fuelReserve - (h.fuel - fuelBefore));
+            h.flaresLeft = this.getUpgradeStats().maxFlares;
+
+            let unloadedAny = false;
+            let pointsEarned = 0;
+            if (h.cabinCount > 0) {
+                h.savedCount += h.cabinCount;
+                h.cabinCount = 0;
+                unloadedAny = true;
+                this.survivors.forEach(s => {
+                    if (s.state === 'BOARDED') {
+                        s.state = 'SAVED';
+                        const pts = s.typeDef ? s.typeDef.score : 500;
+                        pointsEarned += pts;
+                    }
+                });
+            }
+
+            this.survivors.forEach(s => {
+                if (s.state === 'ON_ROPE') {
+                    s.state = 'SAVED';
+                    s.ropeSlot = -1;
+                    h.savedCount++;
+                    const pts = s.typeDef ? s.typeDef.score : 500;
+                    pointsEarned += pts;
+                    unloadedAny = true;
+                }
+            });
+
+            if (unloadedAny) {
+                this.notify("UNLOADING COMPLETE +" + pointsEarned + " PTS");
+                this.score += pointsEarned;
+                this.bankPoints += pointsEarned;
+                this.sound.playBoardChime();
+                this.saveProgression();
+                const pool = RADIO_LINES.rescued;
+                this.transmitRadio(pool[Math.floor(Math.random() * pool.length)], false, true);
+            }
+        }
+
+        if (!isMenuDemo) {
+            this.checkHelicopterCollisions(padY, distToPadX);
+        }
+    }
+
+    updateFlaresAndHazards(dt, isMenuDemo) {
+        this.waveTime += dt * 3.2;
+
+        // 1. Rising Storm Surge Water & Sinking Shipwreck
+        if (!isMenuDemo) {
+            const minWaterY = 675; // Never floods the high Rescue Pad
+            if (this.waterLevel > minWaterY) {
+                this.waterLevel -= this.waterSurgeSpeed * dt;
+            }
+            if (this.waterLevel < 785 && !this.waterWarned) {
+                this.waterWarned = true;
+                const pool = RADIO_LINES.waterWarning;
+                this.transmitRadio(pool[Math.floor(Math.random() * pool.length)], false);
+            }
+        }
+
+        if (this.shipwreck) {
+            this.shipwreck.y = this.waterLevel + 4 + Math.sin(this.waveTime * 0.7) * 3 + (this.levelConfig.kind === "eye" ? this.missionTime * this.shipwreck.sinkRate : 0);
+            this.shipwreck.tilt = 0.22 + Math.sin(this.waveTime * 0.5) * 0.05;
+        }
+
+        // 2. Update Active Parachute Flares
+        for (let i = this.flares.length - 1; i >= 0; i--) {
+            const f = this.flares[i];
+            f.life -= dt;
+            if (f.life <= 0) {
+                this.flares.splice(i, 1);
+                continue;
+            }
+
+            if (!f.landed) {
+                f.vx += (this.wind.current * 0.25 - f.vx) * dt;
+                f.x += f.vx * dt;
+                f.y += f.vy * dt;
+
+                const groundY = Math.min(this.getTerrainY(f.x), this.waterLevel);
+                if (f.y >= groundY - 4) {
+                    f.y = groundY - 4;
+                    f.landed = true;
+                }
+            }
+
+            // Emit rising white flare smoke sparks
+            if (Math.random() < 0.45) {
+                this.particles.push({
+                    x: f.x + (Math.random() - 0.5) * 6,
+                    y: f.y - 2,
+                    vx: this.wind.current * 0.2 + (Math.random() - 0.5) * 18,
+                    vy: -25 - Math.random() * 25,
+                    life: 0.35,
+                    maxLife: 0.35,
+                    size: 2
+                });
+            }
+        }
+
+        // 3. Update Aerial Bird/Debris Flocks & Rotor Strikes
+        for (const haz of this.hazards) {
+            haz.wingPhase += dt * 11;
+            haz.x += (haz.vx + this.wind.current * 0.22) * dt;
+            if (haz.x < 520) {
+                haz.x = CONFIG.WORLD.WIDTH - 120;
+            } else if (haz.x > CONFIG.WORLD.WIDTH - 80) {
+                haz.x = 540;
+            }
+
+            if (!isMenuDemo && !this.heli.crashed) {
+                const dist = Math.hypot(this.heli.x - haz.x, this.heli.y - haz.y);
+                if (dist < 32) {
+                    this.handleHeliDamage("ROTOR INGESTED SEAFLOCK IN HIGH WINDS!", 95, -this.heli.vx * 0.6);
+                }
+            }
+        }
+    }
+
+    checkHelicopterCollisions(padY, distToPadX) {
+        const h = this.heli;
+        const groundY = this.getTerrainY(h.x);
+
+        // 1. Ground / Cliff Collision
+        if (h.y + 15 >= groundY) {
+            const speed = Math.hypot(h.vx, h.vy);
+            const onPad = distToPadX < 85;
+            if (onPad && speed < CONFIG.HELI.SAFE_LANDING_SPEED && Math.abs(h.angle) < 0.25) {
+                h.y = groundY - 15;
+                h.vy = 0;
+                h.vx *= 0.85;
+            } else {
+                h.y = groundY - 18;
+                this.handleHeliDamage("CHOPPER IMPACTED ROCKY TERRAIN IN ZERO VISIBILITY.", -135, 0);
+                return;
+            }
+        }
+
+        // 2. High-Voltage Radio Tower Collision
+        for (const tower of this.towers) {
+            tower.blinkTimer += 0.016;
+            if (Math.abs(h.x - tower.x) < 24 && h.y + 12 > tower.y - tower.height) {
+                const pushX = h.x < tower.x ? -130 : 130;
+                this.handleHeliDamage("COLLIDED WITH HIGH-VOLTAGE TRANSMISSION TOWER.", -110, pushX);
+                return;
+            }
+        }
+    }
+
+    // Absorbs hits if Hull Armor upgrade is unlocked
+    handleHeliDamage(reason, bounceVy = -130, bounceVx = 0) {
+        const h = this.heli;
+        if (h.invulnTimer > 0 || h.crashed) return;
+
+        if (h.armorHitsLeft > 0) {
+            h.armorHitsLeft--;
+            h.invulnTimer = 1.6;
+            h.vy = bounceVy;
+            if (bounceVx !== 0) h.vx = bounceVx;
+            this.triggerShake(0.45, 9);
+            this.sound.playWarningChirp();
+            this.transmitRadio(
+                `DISPATCH: Hull armor absorbed impact! Plates left: ${h.armorHitsLeft}`,
+                false,
+                true
+            );
+            for (let i = 0; i < 14; i++) {
+                this.particles.push({
+                    x: h.x,
+                    y: h.y,
+                    vx: (Math.random() - 0.5) * 180,
+                    vy: (Math.random() - 0.5) * 180,
+                    life: 0.4,
+                    maxLife: 0.4,
+                    size: 2
+                });
+            }
+        } else {
+            this.crashHelicopter(reason);
+        }
+    }
+
+    crashHelicopter(reason) {
+        if (this.heli.crashed) return;
+        this.heli.crashed = true;
+        this.sound.playCrash();
+        this.triggerShake(0.9, 14);
+
+        // Spawn monochrome pixel explosion debris
+        for (let i = 0; i < 45; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 40 + Math.random() * 240;
+            this.particles.push({
+                x: this.heli.x,
+                y: this.heli.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - 60,
+                life: 0.6 + Math.random() * 0.8,
+                maxLife: 1.2,
+                size: Math.random() > 0.5 ? 3 : 2
+            });
+        }
+
+        // Any survivors in cabin or on rope are lost
+        this.survivors.forEach(s => {
+            if (s.state === 'ON_ROPE' || s.state === 'BOARDED') {
+                s.state = 'LOST';
+                this.heli.lostCount++;
+            }
+        });
+
+        setTimeout(() => {
+            if (this.state === 'PLAYING') {
+                this.endMission(false, reason);
+            }
+        }, 1200);
+    }
+
+    updateRope(dt, isMenuDemo) {
+        const nodes = this.ropeNodes;
+        const numClinging = this.survivors.filter(s => s.state === 'ON_ROPE').length;
+
+        // Anchor Node 0 to bottom winch mount of helicopter
+        const anchorX = this.heli.x - Math.sin(this.heli.angle) * 12;
+        const anchorY = this.heli.y + Math.cos(this.heli.angle) * 12;
+        nodes[0].x = anchorX;
+        nodes[0].y = anchorY;
+        nodes[0].oldX = anchorX;
+        nodes[0].oldY = anchorY;
+
+        // Verlet Integration for Rope Nodes 1..N-1
+        for (let i = 1; i < nodes.length; i++) {
+            const n = nodes[i];
+            const vx = (n.x - n.oldX) * CONFIG.ROPE.DAMPING;
+            const vy = (n.y - n.oldY) * CONFIG.ROPE.DAMPING;
+
+            n.oldX = n.x;
+            n.oldY = n.y;
+
+            // Extra downward weight on bottom nodes when survivors are clinging
+            const extraWeight = (i > nodes.length - 4) ? numClinging * 115 : 0;
+            // Wind pushes rope horizontally, creating pendulum swing
+            const windFactor = (i / nodes.length) * (this.wind.current * 1.15);
+
+            n.x += vx + windFactor * dt * dt;
+            n.y += vy + (CONFIG.ROPE.GRAVITY + extraWeight) * dt * dt;
+        }
+
+        // Solve Segment Distance Constraints & Terrain Collisions
+        for (let iter = 0; iter < CONFIG.ROPE.ITERATIONS; iter++) {
+            nodes[0].x = anchorX;
+            nodes[0].y = anchorY;
+
+            for (let i = 0; i < nodes.length - 1; i++) {
+                const n1 = nodes[i];
+                const n2 = nodes[i + 1];
+                const dx = n2.x - n1.x;
+                const dy = n2.y - n1.y;
+                const dist = Math.hypot(dx, dy) || 0.0001;
+                const diff = (dist - this.ropeSegLen) / dist;
+
+                if (i === 0) {
+                    n2.x -= dx * diff;
+                    n2.y -= dy * diff;
+                } else {
+                    n1.x += dx * diff * 0.5;
+                    n1.y += dy * diff * 0.5;
+                    n2.x -= dx * diff * 0.5;
+                    n2.y -= dy * diff * 0.5;
+                }
+            }
+
+            // Keep rope nodes from sinking deep underground
+            for (let i = 1; i < nodes.length; i++) {
+                const gY = this.getTerrainY(nodes[i].x) - 3;
+                if (nodes[i].y > gY) {
+                    nodes[i].y = gY;
+                }
+            }
+        }
+
+        // Calculate rope swing angle for survivor grip tension
+        const tip = nodes[nodes.length - 1];
+        this.ropeSwingAngle = Math.atan2(tip.x - anchorX, Math.max(10, tip.y - anchorY));
+    }
+
+    updateSurvivors(dt, isMenuDemo) {
+        const tipNode = this.ropeNodes[this.ropeNodes.length - 1];
+        const ropeClimbers = this.survivors.filter(s => s.state === 'ON_ROPE');
+        let anyLowWarning = false;
+
+        this.survivors.forEach(s => {
+            s.wavePhase += dt * 7;
+
+            if (s.speechTimer > 0) {
+                s.speechTimer -= dt;
+            }
+
+            // ----------------------------------------------------------------
+            // STATE 1: STRANDED ON ROCKY HILL / LEDGE / SHIPWRECK
+            // ----------------------------------------------------------------
+            if (s.state === 'STRANDED') {
+                if (s.onShipwreck && this.shipwreck) {
+                    s.x = this.shipwreck.x + s.wreckOffsetX;
+                    s.y = this.shipwreck.y - 14;
+                }
+
+                if (!isMenuDemo) {
+                    const typeMult = s.typeDef ? s.typeDef.gripDrainMult : 1.0;
+                    // Extra grip drain if storm surge water reaches their feet
+                    const floodPenalty = (s.y >= this.waterLevel - 6) ? 4.5 : 1.0;
+                    const drain = CONFIG.SURVIVOR.GROUND_GRIP_DRAIN * this.levelConfig.gripMultiplier * typeMult * floodPenalty;
+                    s.grip -= drain * dt;
+                }
+
+                if (s.grip < 35) anyLowWarning = true;
+
+                // Trigger pixel speech bubbles matching screenshot
+                s.shoutCooldown -= dt;
+                if (s.shoutCooldown <= 0 && s.speechTimer <= 0) {
+                    s.shoutCooldown = CONFIG.SURVIVOR.SHOUT_INTERVAL_MIN +
+                        Math.random() * (CONFIG.SURVIVOR.SHOUT_INTERVAL_MAX - CONFIG.SURVIVOR.SHOUT_INTERVAL_MIN);
+
+                    const pool = s.grip < 48 ? SHOUT_PHRASES_CRITICAL : SHOUT_PHRASES_GROUND;
+                    s.speechText = pool[Math.floor(Math.random() * pool.length)];
+                    s.speechTimer = 3.4;
+                }
+
+                // Check if Winch Rope Tip (or lowest dangling survivor) is close enough to grab
+                if (
+                    !isMenuDemo &&
+                    ropeClimbers.length < CONFIG.HELI.ROPE_CAPACITY &&
+                    this.heli.cabinCount + ropeClimbers.length < CONFIG.HELI.CABIN_CAPACITY + CONFIG.HELI.ROPE_CAPACITY
+                ) {
+                    const grabTargetX = tipNode.x;
+                    const grabTargetY = tipNode.y + ropeClimbers.length * 14;
+                    const distToHook = Math.hypot(s.x - grabTargetX, (s.y - 8) - grabTargetY);
+
+                    if (distToHook < CONFIG.ROPE.GRAB_RADIUS && this.ropeSegLen > 3.2) {
+                        s.state = 'ON_ROPE';
+                        s.ropeSlot = ropeClimbers.length;
+                        ropeClimbers.push(s);
+                        s.grip = Math.min(100, s.grip + 22); // Second wind when grabbing rope
+                        s.speechText = SHOUT_PHRASES_ROPE[Math.floor(Math.random() * SHOUT_PHRASES_ROPE.length)];
+                        s.speechTimer = 3.2;
+                        this.sound.playGrabBeep();
+                    }
+                }
+
+                // Check if grip ran out on the cliff
+                if (s.grip <= 0) {
+                    this.dropSurvivor(s);
+                }
+            }
+
+            // ----------------------------------------------------------------
+            // STATE 2: DANGLING ON THE WINCH ROPE (Human Chain like Screenshot!)
+            // ----------------------------------------------------------------
+            else if (s.state === 'ON_ROPE') {
+                const nodeIdx = Math.max(2, this.ropeNodes.length - 1 - s.ropeSlot);
+                const attachNode = this.ropeNodes[nodeIdx];
+
+                // Position survivor in a dangling chain below the rope tip
+                const swingSin = Math.sin(this.ropeSwingAngle);
+                const swingCos = Math.cos(this.ropeSwingAngle);
+                const chainOffset = s.ropeSlot * 16;
+
+                s.x = attachNode.x + swingSin * chainOffset;
+                s.y = attachNode.y + swingCos * chainOffset;
+
+                if (!isMenuDemo) {
+                    // Grip drains faster when swinging wildly, in high wind, or scraping rocks
+                    const swingSeverity = Math.max(0, Math.abs(this.ropeSwingAngle) - 0.22);
+                    const windSeverity = Math.abs(this.wind.current) / 140;
+                    const groundY = this.getTerrainY(s.x);
+                    const scrapingGround = s.y + 12 >= groundY ? 1 : 0;
+                    const typeMult = s.typeDef ? s.typeDef.gripDrainMult : 1.0;
+
+                    const totalDrain = (
+                        CONFIG.SURVIVOR.ROPE_GRIP_DRAIN +
+                        swingSeverity * CONFIG.SURVIVOR.SWING_GRIP_PENALTY +
+                        windSeverity * CONFIG.SURVIVOR.WIND_GRIP_PENALTY +
+                        scrapingGround * CONFIG.SURVIVOR.SCRAPE_GRIP_PENALTY
+                    ) * this.levelConfig.gripMultiplier * typeMult;
+
+                    s.grip -= totalDrain * dt;
+                }
+
+                if (s.grip < 40) anyLowWarning = true;
+
+                // Dramatic speech bubble while dangling
+                s.shoutCooldown -= dt;
+                if (s.shoutCooldown <= 0 && s.speechTimer <= 0) {
+                    s.shoutCooldown = 2.6 + Math.random() * 3.2;
+                    const pool = s.grip < 50 ? SHOUT_PHRASES_CRITICAL : SHOUT_PHRASES_ROPE;
+                    s.speechText = pool[Math.floor(Math.random() * pool.length)];
+                    s.speechTimer = 3.0;
+                }
+
+                // Check if reeled all the way up into the Helicopter Cabin
+                if (
+                    !isMenuDemo &&
+                    this.ropeSegLen <= CONFIG.ROPE.BOARD_LEN_THRESHOLD &&
+                    this.heli.cabinCount < CONFIG.HELI.CABIN_CAPACITY
+                ) {
+                    s.state = 'BOARDED';
+                    s.ropeSlot = -1;
+                    this.heli.cabinCount++;
+                    this.notify(this.heli.cabinCount >= CONFIG.HELI.CABIN_CAPACITY ? "CABIN FULL — RETURN TO BASE" : "SURVIVOR SAFELY ABOARD");
+                    this.sound.playBoardChime();
+                    this.reindexRopeSlots();
+                }
+
+                // Check if survivor lost grip while hanging
+                if (s.grip <= 0) {
+                    this.dropSurvivor(s);
+                    this.reindexRopeSlots();
+                }
+            }
+
+            // ----------------------------------------------------------------
+            // STATE 3: FALLING INTO THE ABYSS
+            // ----------------------------------------------------------------
+            else if (s.state === 'FALLING') {
+                s.vy += 390 * dt;
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+
+                const groundY = this.getTerrainY(s.x);
+                if (s.y >= groundY + 12) {
+                    s.state = 'LOST';
+                    this.heli.lostCount++;
+                    // Splash / impact burst
+                    for (let i = 0; i < 10; i++) {
+                        this.particles.push({
+                            x: s.x,
+                            y: groundY,
+                            vx: (Math.random() - 0.5) * 90,
+                            vy: -30 - Math.random() * 80,
+                            life: 0.45,
+                            maxLife: 0.45,
+                            size: 2
+                        });
+                    }
+                }
+            }
+        });
+
+        // Subtle warning chirp if fuel or grip is critically low
+        if (!isMenuDemo && (anyLowWarning || this.heli.fuel < 22)) {
+            this.warnBeepCooldown -= dt;
+            if (this.warnBeepCooldown <= 0) {
+                this.warnBeepCooldown = 1.1;
+                this.sound.playWarningChirp();
+            }
+        }
+    }
+
+    dropSurvivor(s) {
+        s.state = 'FALLING';
+        s.ropeSlot = -1;
+        s.vx = this.heli.vx * 0.35 + this.wind.current * 0.2;
+        s.vy = 20;
+        s.speechText = "AAAHHH!!";
+        s.speechTimer = 1.4;
+        this.sound.playSadFall();
+        this.triggerRadioSurvivorLost();
+    }
+
+    reindexRopeSlots() {
+        const remaining = this.survivors.filter(s => s.state === 'ON_ROPE');
+        remaining.forEach((s, idx) => {
+            s.ropeSlot = idx;
+        });
+    }
+
+    updateWeatherAndParticles(dt) {
+        const windSkew = this.wind.current * 0.55;
+
+        // 1. Update Storm Clouds
+        for (const c of this.clouds) {
+            c.x += (c.speed + this.wind.current * 0.18) * dt;
+            if (c.x - c.rx > CONFIG.WORLD.WIDTH) c.x = -c.rx;
+            if (c.x + c.rx < 0) c.x = CONFIG.WORLD.WIDTH + c.rx;
+        }
+
+        // 2. Update Rain Streaks (Screen-space wrapped for dense 60fps coverage)
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        for (const r of this.rain) {
+            r.x += windSkew * dt;
+            r.y += r.speed * dt;
+
+            if (r.y > h + 40) {
+                r.y = -30;
+                r.x = Math.random() * w;
+
+                // Spawn occasional ground rain splash in world space
+                if (Math.random() < 0.22) {
+                    const wx = this.camera.x + r.x;
+                    const gy = this.getTerrainY(wx);
+                    if (gy > this.camera.y && gy < this.camera.y + h) {
+                        this.splashes.push({
+                            x: wx,
+                            y: gy,
+                            life: 0.16,
+                            maxLife: 0.16
+                        });
+                    }
+                }
+            }
+            if (r.x < -40) r.x = w + 30;
+            if (r.x > w + 40) r.x = -30;
+        }
+
+        // 3. Rotor Wash Droplets under Helicopter (matching screenshot's spray around survivor/chopper)
+        if (!this.heli.crashed && Math.random() < 0.75) {
+            const spread = (Math.random() - 0.5) * 44;
+            this.particles.push({
+                x: this.heli.x + spread,
+                y: this.heli.y + 12 + Math.random() * 10,
+                vx: spread * 2.4 + this.wind.current * 0.4,
+                vy: 120 + Math.random() * 90,
+                life: 0.35 + Math.random() * 0.25,
+                maxLife: 0.6,
+                size: Math.random() > 0.6 ? 2 : 1
+            });
+        }
+
+        // Extra rotor downwash spray when flying low over hills
+        const groundBelowHeli = this.getTerrainY(this.heli.x);
+        if (!this.heli.crashed && groundBelowHeli - this.heli.y < 145) {
+            for (let i = 0; i < 2; i++) {
+                const dir = Math.random() > 0.5 ? 1 : -1;
+                this.particles.push({
+                    x: this.heli.x + dir * (5 + Math.random() * 25),
+                    y: groundBelowHeli - 2,
+                    vx: dir * (70 + Math.random() * 90),
+                    vy: -15 - Math.random() * 35,
+                    life: 0.28,
+                    maxLife: 0.28,
+                    size: 2
+                });
+            }
+        }
+
+        // 4. Update Particles & Rain Splashes
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        for (let i = this.splashes.length - 1; i >= 0; i--) {
+            this.splashes[i].life -= dt;
+            if (this.splashes[i].life <= 0) this.splashes.splice(i, 1);
+        }
+    }
+
+    triggerShake(duration, magnitude) {
+        this.shakeTime = duration;
+        this.shakeMagnitude = magnitude;
+    }
+
+    endMission(victory, reasonText) {
+        this.state = 'ENDED';
+        const fuelBonus = victory ? Math.round(this.heli.fuel * 12) : 0;
+        const speedBonus = victory ? Math.max(0, Math.round((180 - this.missionTime) * 8)) : 0;
+        const totalBonus = fuelBonus + speedBonus;
+
+        this.score += totalBonus;
+        this.bankPoints += totalBonus;
+
+        if (this.score > this.highScore) {
+            this.highScore = this.score;
+        }
+        this.saveProgression();
+
+        document.getElementById('endBadge').textContent = victory
+            ? `SECTOR ${String(this.currentLevelIdx + 1).padStart(2, '0')} ACCOMPLISHED`
+            : `MISSION FAILED // SECTOR 0${this.currentLevelIdx + 1}`;
+
+        const titleEl = document.getElementById('endTitle');
+        titleEl.textContent = victory
+            ? (this.currentLevelIdx === LEVELS.length - 1 ? "CAMPAIGN COMPLETE!" : "SECTOR CLEARED")
+            : "CHOPPER DOWN";
+
+        document.getElementById('endReason').textContent = reasonText;
+        document.getElementById('statSaved').textContent = `${this.heli.savedCount} / ${this.totalMissionSurvivors}`;
+        document.getElementById('statLost').textContent = String(this.heli.lostCount);
+        document.getElementById('statFuelBonus').textContent = `+${fuelBonus}`;
+        document.getElementById('statTimeBonus').textContent = `+${speedBonus}`;
+        document.getElementById('statTotalScore').textContent = String(this.score);
+        document.getElementById('statBankScore').textContent = `${this.bankPoints} PTS`;
+        document.getElementById('statHighScore').textContent = String(this.highScore);
+
+        const nextBtn = document.getElementById('nextLevelBtn');
+        if (victory) {
+            nextBtn.style.display = 'inline-block';
+            nextBtn.textContent = this.currentLevelIdx < LEVELS.length - 1
+                ? `UPGRADE SHOP & SECTOR ${this.currentLevelIdx + 2}`
+                : "UPGRADE SHOP & REPLAY";
+        } else {
+            nextBtn.style.display = 'none';
+        }
+
+        document.getElementById('endScreen').classList.remove('hidden');
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. MONOCHROME PIXEL-ART RENDERING ENGINE
+    // ------------------------------------------------------------------------
+    render() {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+
+        // 1. Pure Black Monochrome Background (or brief white lightning flash)
+        ctx.fillStyle = CONFIG.COLORS.BG;
+        ctx.fillRect(0, 0, w, h);
+
+        if (this.lightning.flashAlpha > 0.01 && !this.comfort.flashes) {
+            ctx.fillStyle = `rgba(232, 230, 217, ${this.lightning.flashAlpha * 0.20})`;
+            ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.save();
+
+        // Apply Camera Transform & Thunder/Crash Screen Shake
+        let shakeX = 0;
+        let shakeY = 0;
+        if (this.shakeTime > 0 && !this.comfort.shake) {
+            shakeX = (Math.random() - 0.5) * this.shakeMagnitude * 2;
+            shakeY = (Math.random() - 0.5) * this.shakeMagnitude * 2;
+        }
+        ctx.translate(-Math.round(this.camera.x + shakeX), -Math.round(this.camera.y + shakeY));
+
+        // 2. Render Dithered Storm Clouds in Upper Sky
+        this.renderStormClouds(ctx);
+
+        // 3. Render Distant Horizon & Layered Dashed Terrain Hills
+        this.renderTerrain(ctx);
+
+        // 4. Render Coast Guard Rescue Ship / Landing Pad on Left
+        this.renderRescuePad(ctx);
+
+        // 5. Render Radio Towers & Warning Beacons
+        this.renderTowers(ctx);
+
+        // 5B. Render Rising Storm Surge Water, Sinking Shipwreck, Flares & Bird Flocks
+        this.renderStormWaterAndWreck(ctx);
+        this.renderFlaresAndHazards(ctx);
+
+        // 6. Render Lightning Bolt & Telegraph Warning
+        this.renderLightning(ctx);
+
+        // 7. Render Distress Platforms & Survivors (Filtered by Searchlight on Night Missions)
+        this.renderSurvivorsAndLedges(ctx);
+
+        // 8. Render Multi-Segment Winch Rope
+        this.renderRope(ctx);
+
+        // 9. Render White Pixel-Art Helicopter
+        this.renderHelicopter(ctx);
+
+        // 10. Render Rotor Wash Droplets & Rain Splashes
+        this.renderParticles(ctx);
+
+        ctx.restore();
+
+        // 11. Render Night Darkness Mask & Searchlight Cone Cutout (Levels 3-5)
+        this.renderNightSearchlightMask(ctx, w, h);
+
+        // 12. Render Screen-Space Slanted Rain Streaks
+        this.renderRain(ctx, w, h);
+
+        // 13. Render Retro Pixel HUD, Radio Chatter Box & Reticle
+        if (this.state === 'PLAYING' || this.state === 'PAUSED' || this.state === 'SHOP') {
+            this.renderHUD(ctx, w, h);
+            this.renderRadioBox(ctx, w);
+        }
+    }
+
+    renderStormClouds(ctx) {
+        ctx.save();
+        for (const c of this.clouds) {
+            if (c.x + c.rx < this.camera.x || c.x - c.rx > this.camera.x + this.canvas.width) continue;
+
+            // Dithered cloud body
+            ctx.fillStyle = this.sparsePattern;
+            ctx.beginPath();
+            ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle dashed bottom rim on storm clouds
+            ctx.strokeStyle = 'rgba(232, 230, 217, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 7]);
+            ctx.beginPath();
+            ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
+    }
+
+    renderTerrain(ctx) {
+        const viewLeft = this.camera.x - 60;
+        const viewRight = this.camera.x + this.canvas.width + 60;
+
+        // Layer 1: Distant Background Ridge (faint dotted horizon like screenshot)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232, 230, 217, 0.26)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 8]);
+        ctx.beginPath();
+        let started = false;
+        for (const pt of this.bgHills) {
+            if (pt.x < viewLeft || pt.x > viewRight) continue;
+            if (!started) {
+                ctx.moveTo(pt.x, pt.y);
+                started = true;
+            } else {
+                ctx.lineTo(pt.x, pt.y);
+            }
+        }
+        ctx.stroke();
+
+        // Layer 2: Foreground Hill Body with Subtle Stipple Dither Shading
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        started = false;
+        let firstX = 0, lastX = 0;
+        for (const pt of this.fgHills) {
+            if (pt.x < viewLeft || pt.x > viewRight) continue;
+            if (!started) {
+                firstX = pt.x;
+                ctx.moveTo(pt.x, pt.y);
+                started = true;
+            } else {
+                ctx.lineTo(pt.x, pt.y);
+            }
+            lastX = pt.x;
+        }
+        ctx.lineTo(lastX, CONFIG.WORLD.HEIGHT + 200);
+        ctx.lineTo(firstX, CONFIG.WORLD.HEIGHT + 200);
+        ctx.closePath();
+
+        // Fill black base then overlay stipple pattern near the ridge
+        ctx.fillStyle = CONFIG.COLORS.BG;
+        ctx.fill();
+        ctx.fillStyle = this.sparsePattern;
+        ctx.fill();
+
+        // Draw crisp dashed white outline along Foreground Hill Crest (signature look from screenshot)
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5, 2, 5]);
+        ctx.beginPath();
+        started = false;
+        for (const pt of this.fgHills) {
+            if (pt.x < viewLeft || pt.x > viewRight) continue;
+            if (!started) {
+                ctx.moveTo(pt.x, pt.y);
+                started = true;
+            } else {
+                ctx.lineTo(pt.x, pt.y);
+            }
+        }
+        ctx.stroke();
+
+        // Layer 3: Secondary Lower Contour Dashed Line intersecting the hills (exact match to screenshot)
+        ctx.strokeStyle = 'rgba(232, 230, 217, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        started = false;
+        for (const pt of this.midHills) {
+            if (pt.x < viewLeft || pt.x > viewRight) continue;
+            if (!started) {
+                ctx.moveTo(pt.x, pt.y);
+                started = true;
+            } else {
+                ctx.lineTo(pt.x, pt.y);
+            }
+        }
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.restore();
+    }
+
+    renderRescuePad(ctx) {
+        const px = CONFIG.WORLD.PAD_X;
+        const py = this.getTerrainY(px);
+
+        ctx.save();
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.fillStyle = CONFIG.COLORS.BG;
+        ctx.lineWidth = 2;
+
+        // Coast Guard Rescue Cutter / Helipad Structure
+        ctx.beginPath();
+        ctx.moveTo(px - 85, py - 10);
+        ctx.lineTo(px + 85, py - 10);
+        ctx.lineTo(px + 70, py + 18);
+        ctx.lineTo(px - 70, py + 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Superstructure & Radar Mast on Left of Deck
+        ctx.strokeRect(px - 68, py - 38, 36, 28);
+        ctx.beginPath();
+        ctx.moveTo(px - 50, py - 38);
+        ctx.lineTo(px - 50, py - 58);
+        ctx.moveTo(px - 58, py - 50);
+        ctx.lineTo(px - 42, py - 50);
+        ctx.stroke();
+
+        // Blinking Deck Landing Guide Beacons
+        const blink = Math.sin(performance.now() * 0.008) > 0;
+        ctx.fillStyle = blink ? CONFIG.COLORS.FG : CONFIG.COLORS.DIM;
+        ctx.fillRect(px - 22, py - 14, 6, 4);
+        ctx.fillRect(px + 72, py - 14, 6, 4);
+
+        // Label above pad
+        ctx.fillStyle = CONFIG.COLORS.FG;
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText("RESCUE PAD [H]", px + 24, py - 24);
+        if (this.heli.refueling) {
+            ctx.fillText(">> REFUELING & UNLOADING <<", px + 10, py - 40);
+        }
+        ctx.restore();
+    }
+
+    renderTowers(ctx) {
+        ctx.save();
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 1.5;
+
+        for (const t of this.towers) {
+            const topY = t.y - t.height;
+            // Lattice Pylon Legs
+            ctx.beginPath();
+            ctx.moveTo(t.x - 16, t.y);
+            ctx.lineTo(t.x - 4, topY);
+            ctx.lineTo(t.x + 4, topY);
+            ctx.lineTo(t.x + 16, t.y);
+
+            // Cross braces
+            for (let y = topY + 25; y < t.y; y += 28) {
+                const ratio = (y - topY) / t.height;
+                const halfW = 4 + ratio * 12;
+                ctx.moveTo(t.x - halfW, y);
+                ctx.lineTo(t.x + halfW, y - 18);
+                ctx.moveTo(t.x + halfW, y);
+                ctx.lineTo(t.x - halfW, y - 18);
+            }
+            ctx.stroke();
+
+            // Blinking High-Voltage Beacon at Summit
+            if (Math.sin(t.blinkTimer * 5) > 0) {
+                ctx.fillStyle = CONFIG.COLORS.FG;
+                ctx.fillRect(t.x - 3, topY - 6, 6, 6);
+                ctx.strokeRect(t.x - 7, topY - 10, 14, 14);
+            }
+        }
+        ctx.restore();
+    }
+
+    renderStormWaterAndWreck(ctx) {
+        const viewLeft = Math.max(460, this.camera.x - 40);
+        const viewRight = this.camera.x + this.canvas.width + 40;
+        if (viewRight <= 460) return;
+
+        ctx.save();
+
+        // 1. Render Sinking Shipwreck Hull & Mast on the Right Cove
+        if (this.shipwreck && this.isWorldPointLit(this.shipwreck.x, this.shipwreck.y - 18)) {
+            const sw = this.shipwreck;
+            ctx.save();
+            ctx.translate(sw.x, sw.y);
+            ctx.rotate(sw.tilt);
+
+            ctx.fillStyle = CONFIG.COLORS.BG;
+            ctx.strokeStyle = CONFIG.COLORS.FG;
+            ctx.lineWidth = 2;
+
+            // Trawler hull
+            ctx.beginPath();
+            ctx.moveTo(-48, -14);
+            ctx.lineTo(48, -14);
+            ctx.lineTo(36, 12);
+            ctx.lineTo(-40, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Wheelhouse & broken mast
+            ctx.strokeRect(-26, -30, 22, 16);
+            ctx.beginPath();
+            ctx.moveTo(10, -14);
+            ctx.lineTo(16, -48);
+            ctx.moveTo(2, -36);
+            ctx.lineTo(24, -32);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 2. Render Animated Monochrome Storm Surge Waves
+        ctx.fillStyle = this.densePattern;
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(viewLeft, CONFIG.WORLD.HEIGHT + 120);
+        for (let x = viewLeft; x <= viewRight; x += 18) {
+            const wy = this.waterLevel +
+                Math.sin(x * 0.025 + this.waveTime) * 5 +
+                Math.cos(x * 0.06 - this.waveTime * 1.4) * 3;
+            ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(viewRight, CONFIG.WORLD.HEIGHT + 120);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp white foam crest line
+        ctx.beginPath();
+        for (let x = viewLeft; x <= viewRight; x += 18) {
+            const wy = this.waterLevel +
+                Math.sin(x * 0.025 + this.waveTime) * 5 +
+                Math.cos(x * 0.06 - this.waveTime * 1.4) * 3;
+            if (x === viewLeft) ctx.moveTo(x, wy);
+            else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    renderFlaresAndHazards(ctx) {
+        ctx.save();
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.fillStyle = CONFIG.COLORS.FG;
+
+        // 1. Render Active Parachute Flares
+        for (const f of this.flares) {
+            const fx = Math.round(f.x);
+            const fy = Math.round(f.y);
+
+            // Parachute canopy while descending
+            if (!f.landed) {
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(fx, fy - 14, 9, Math.PI, 0);
+                ctx.moveTo(fx - 9, fy - 14);
+                ctx.lineTo(fx, fy - 2);
+                ctx.moveTo(fx + 9, fy - 14);
+                ctx.lineTo(fx, fy - 2);
+                ctx.stroke();
+            }
+
+            // Flickering flare core & dashed light ring
+            const flicker = 3 + Math.floor(Math.random() * 4);
+            ctx.fillRect(fx - 2, fy - 2, flicker, flicker);
+
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 6]);
+            ctx.beginPath();
+            ctx.arc(fx, fy, 18 + Math.sin(performance.now() * 0.02) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // 2. Render Aerial Bird Flocks (V-shaped pixel silhouettes)
+        ctx.lineWidth = 1.5;
+        for (const haz of this.hazards) {
+            if (!this.isWorldPointLit(haz.x, haz.y)) continue;
+            for (let b = 0; b < haz.count; b++) {
+                const bx = haz.x + (b - 1) * 14;
+                const by = haz.y + (b % 2) * 9;
+                const flap = Math.sin(haz.wingPhase + b) * 5;
+                ctx.beginPath();
+                ctx.moveTo(bx - 6, by - flap);
+                ctx.lineTo(bx, by);
+                ctx.lineTo(bx + 6, by - flap);
+                ctx.stroke();
+            }
+        }
+
+        ctx.restore();
+    }
+
+    renderLightning(ctx) {
+        ctx.save();
+        // Telegraph static column before strike
+        if (this.lightning.warningTimer > 0) {
+            const wx = this.lightning.warningX;
+            ctx.strokeStyle = 'rgba(232, 230, 217, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 8]);
+            ctx.beginPath();
+            ctx.moveTo(wx, this.camera.y);
+            ctx.lineTo(wx, this.getTerrainY(wx));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = CONFIG.COLORS.FG;
+            ctx.font = '8px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            if (Math.floor(performance.now() / 120) % 2 === 0) {
+                ctx.fillText("! STATIC SURGE !", wx, this.camera.y + 70);
+            }
+        }
+
+        // Active Jagged Bolt
+        if (this.lightning.flashAlpha > 0.1 && this.lightning.boltSegments.length > 0) {
+            ctx.strokeStyle = CONFIG.COLORS.FG;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (const seg of this.lightning.boltSegments) {
+                ctx.moveTo(seg.x1, seg.y1);
+                ctx.lineTo(seg.x2, seg.y2);
+            }
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    renderSurvivorsAndLedges(ctx) {
+        ctx.save();
+
+        // 1. Render Distress Ledges / Slanted Platforms
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 1.5;
+        for (const l of this.ledges) {
+            if (l.x + l.width < this.camera.x || l.x - l.width > this.camera.x + this.canvas.width) continue;
+            // On night missions, ledges are hidden until illuminated by searchlight or lightning
+            if (!this.isWorldPointLit(l.x, l.y)) continue;
+
+            ctx.save();
+            ctx.translate(l.x, l.y);
+            ctx.rotate(l.angle);
+
+            const hw = l.width / 2;
+            ctx.fillStyle = CONFIG.COLORS.BG;
+            ctx.fillRect(-hw, -5, l.width, 8);
+            ctx.strokeRect(-hw, -5, l.width, 8);
+
+            ctx.beginPath();
+            for (let x = -hw + 8; x < hw; x += 10) {
+                ctx.moveTo(x, -5);
+                ctx.lineTo(x - 5, 3);
+            }
+            ctx.moveTo(hw - 4, -5);
+            ctx.lineTo(hw + 2, -26);
+            ctx.moveTo(hw + 2, -26);
+            ctx.lineTo(hw + 12, -22 + Math.sin(performance.now() * 0.015) * 3);
+            ctx.lineTo(hw + 1, -18);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 2. Render Survivors (Stranded, On Rope, or Falling)
+        for (const s of this.survivors) {
+            if (s.state === 'BOARDED' || s.state === 'SAVED' || s.state === 'LOST') continue;
+
+            // On Night Missions, stranded survivors outside the searchlight beam are invisible
+            if (s.state === 'STRANDED' && !this.isWorldPointLit(s.x, s.y - 8)) {
+                continue;
+            }
+
+            const sx = Math.round(s.x);
+            const sy = Math.round(s.y);
+
+            ctx.strokeStyle = CONFIG.COLORS.FG;
+            ctx.fillStyle = CONFIG.COLORS.FG;
+            ctx.lineWidth = 2;
+
+            // Badge above special survivor types (VIP, HEAVY, INJURED)
+            if (s.typeKey && s.typeKey !== 'STANDARD') {
+                ctx.font = '7px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                const tag = s.typeKey === 'VIP' ? '★VIP' : (s.typeKey === 'HEAVY' ? 'HVY' : '+INJ');
+                ctx.fillText(tag, sx, sy - 27);
+            }
+
+            if (s.state === 'STRANDED') {
+                const headSize = s.typeKey === 'HEAVY' ? 7 : 5;
+                ctx.fillRect(sx - 2, sy - 18, headSize, 5);
+                ctx.beginPath();
+                ctx.moveTo(sx, sy - 13);
+                ctx.lineTo(sx, sy - 5);
+                ctx.moveTo(sx, sy - 5);
+                ctx.lineTo(sx - 4, sy + 2);
+                ctx.moveTo(sx, sy - 5);
+                ctx.lineTo(sx + 4, sy + 2);
+                const armY = sy - 15 - Math.sin(s.wavePhase) * 4;
+                ctx.moveTo(sx - 6, armY);
+                ctx.lineTo(sx, sy - 11);
+                ctx.lineTo(sx + 6, sy - 15 + Math.cos(s.wavePhase) * 4);
+                ctx.stroke();
+
+                if (s.grip < 75) {
+                    this.drawMiniGripBar(ctx, sx, sy - 25, s.grip / s.maxGrip);
+                }
+            } else if (s.state === 'ON_ROPE') {
+                ctx.save();
+                ctx.translate(sx, sy);
+                ctx.rotate(this.ropeSwingAngle * 0.85);
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-3, 7);
+                ctx.moveTo(0, 0);
+                ctx.lineTo(3, 7);
+                ctx.fillRect(-2, 5, 5, 5);
+                ctx.moveTo(0, 10);
+                ctx.lineTo(2, 19);
+                const kick = Math.sin(s.wavePhase * 1.4) * 3;
+                ctx.moveTo(2, 19);
+                ctx.lineTo(-2 + kick, 27);
+                ctx.moveTo(2, 19);
+                ctx.lineTo(5 - kick, 26);
+                ctx.stroke();
+                ctx.restore();
+
+                this.drawMiniGripBar(ctx, sx + 18, sy + 8, s.grip / s.maxGrip);
+            } else if (s.state === 'FALLING') {
+                ctx.save();
+                ctx.translate(sx, sy);
+                ctx.rotate(performance.now() * 0.012);
+                ctx.fillRect(-2, -2, 4, 4);
+                ctx.beginPath();
+                ctx.moveTo(-6, -6);
+                ctx.lineTo(6, 6);
+                ctx.moveTo(6, -6);
+                ctx.lineTo(-6, 6);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Render Dramatic Pixel Speech Callouts with Pointer Line
+            if (s.speechTimer > 0 && s.speechText) {
+                this.renderSpeechCallout(ctx, sx, sy, s.speechText, s.state === 'ON_ROPE');
+            }
+        }
+
+        ctx.restore();
+    }
+
+    drawMiniGripBar(ctx, x, y, ratio) {
+        const w = 20;
+        const h = 4;
+        ctx.fillStyle = CONFIG.COLORS.BG;
+        ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, h + 2);
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x - w / 2, y, w, h);
+        if (ratio > 0.3 || Math.floor(performance.now() / 100) % 2 === 0) {
+            ctx.fillStyle = CONFIG.COLORS.FG;
+            ctx.fillRect(x - w / 2 + 1, y + 1, Math.max(0, (w - 2) * ratio), h - 2);
+        }
+    }
+
+    renderSpeechCallout(ctx, sx, sy, text, isOnRope) {
+        ctx.save();
+        ctx.font = '9px "Press Start 2P", monospace';
+        const lines = text.split('\n');
+
+        // Position bubble to left or right like screenshot
+        const offsetRight = isOnRope ? 32 : -135;
+        const offsetY = isOnRope ? 24 : -42;
+        const boxX = sx + offsetRight;
+        const boxY = sy + offsetY;
+
+        let maxW = 0;
+        for (const line of lines) {
+            const m = ctx.measureText(line).width;
+            if (m > maxW) maxW = m;
+        }
+
+        const pad = 6;
+        const boxH = lines.length * 13 + pad * 2 - 3;
+
+        // Crisp dark backing box
+        ctx.fillStyle = 'rgba(5, 5, 5, 0.88)';
+        ctx.fillRect(boxX - pad, boxY - 11 - pad, maxW + pad * 2, boxH);
+
+        // Pointer line from speaker to text callout (matching screenshot)
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (isOnRope) {
+            ctx.moveTo(sx + 6, sy + 14);
+            ctx.lineTo(boxX - 8, boxY - 4);
+        } else {
+            ctx.moveTo(sx - 4, sy - 16);
+            ctx.lineTo(boxX + maxW * 0.5, boxY + boxH - 15);
+        }
+        ctx.stroke();
+
+        // Crisp off-white pixel text
+        ctx.fillStyle = CONFIG.COLORS.FG;
+        ctx.textAlign = 'left';
+        lines.forEach((line, idx) => {
+            ctx.fillText(line, boxX, boxY + idx * 13);
+        });
+
+        ctx.restore();
+    }
+
+    renderRope(ctx) {
+        if (this.heli.crashed) return;
+        ctx.save();
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(this.ropeNodes[0].x, this.ropeNodes[0].y);
+        for (let i = 1; i < this.ropeNodes.length; i++) {
+            ctx.lineTo(this.ropeNodes[i].x, this.ropeNodes[i].y);
+        }
+        ctx.stroke();
+
+        // Draw Winch Hook at the tip of the rope
+        const tip = this.ropeNodes[this.ropeNodes.length - 1];
+        ctx.beginPath();
+        ctx.arc(tip.x, tip.y + 3, 3.5, 0, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    renderHelicopter(ctx) {
+        if (this.heli.crashed) return;
+        // Blink helicopter slightly during post-armor-hit invulnerability
+        if (this.heli.invulnTimer > 0 && Math.floor(performance.now() / 60) % 2 === 0) return;
+
+        const h = this.heli;
+        ctx.save();
+        ctx.translate(Math.round(h.x), Math.round(h.y));
+        ctx.rotate(h.angle);
+        ctx.scale(h.facing, 1);
+
+        const fg = CONFIG.COLORS.FG;
+        const bg = CONFIG.COLORS.BG;
+
+        // 1. Landing Skids & Struts
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-22, 14);
+        ctx.lineTo(18, 14);
+        ctx.lineTo(23, 10);
+        ctx.moveTo(-12, 8);
+        ctx.lineTo(-14, 14);
+        ctx.moveTo(8, 8);
+        ctx.lineTo(10, 14);
+        ctx.stroke();
+
+        // 2. Tail Boom & Rear Stabilizer Fin
+        ctx.fillStyle = fg;
+        ctx.fillRect(-38, -5, 22, 5);
+        ctx.beginPath();
+        ctx.moveTo(-38, -5);
+        ctx.lineTo(-44, -14);
+        ctx.lineTo(-39, -14);
+        ctx.lineTo(-34, -5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Spinning Tail Rotor Cross
+        ctx.save();
+        ctx.translate(-42, -10);
+        ctx.rotate(h.rotorPhase * 1.4);
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.moveTo(0, -6);
+        ctx.lineTo(0, 6);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Main Fuselage / Rounded Pixel Cabin
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(-18, -9);
+        ctx.lineTo(10, -9);
+        ctx.lineTo(22, -2);
+        ctx.lineTo(22, 6);
+        ctx.lineTo(14, 9);
+        ctx.lineTo(-16, 9);
+        ctx.lineTo(-20, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dark Cockpit Windshield & Side Rescue Door Cutouts
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.moveTo(9, -6);
+        ctx.lineTo(19, -1);
+        ctx.lineTo(19, 3);
+        ctx.lineTo(9, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillRect(-3, -6, 9, 9);
+        ctx.fillRect(-13, -5, 6, 5);
+
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-4, -6, 10, 12);
+
+        // Chin Searchlight Lamp Pod
+        ctx.fillStyle = fg;
+        ctx.fillRect(10, 9, 5, 4);
+
+        // 4. Main Rotor Mast & Spinning Blade Blur
+        ctx.fillStyle = fg;
+        ctx.fillRect(-3, -14, 4, 5);
+
+        const bladeSpan = 42 * Math.abs(Math.cos(h.rotorPhase));
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-44, -14);
+        ctx.lineTo(44, -14);
+        ctx.stroke();
+
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-bladeSpan, -14);
+        ctx.lineTo(bladeSpan, -14);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    renderNightSearchlightMask(ctx, w, h) {
+        if (!this.isNightActive()) return;
+
+        const flashRelief = Math.min(1, (this.lightning.flashAlpha || 0) * 1.15);
+        const darknessAlpha = NIGHT_CONFIG.AMBIENT_DARKNESS * (1 - flashRelief);
+        if (darknessAlpha <= 0.02) return;
+
+        if (this.nightCanvas.width !== w || this.nightCanvas.height !== h) {
+            this.nightCanvas.width = w;
+            this.nightCanvas.height = h;
+        }
+
+        const nctx = this.nightCtx;
+        const stats = this.getUpgradeStats();
+        const hx = Math.round(this.heli.x - this.camera.x);
+        const hy = Math.round(this.heli.y - this.camera.y + 10);
+
+        nctx.save();
+        nctx.clearRect(0, 0, w, h);
+
+        // 1. Fill offscreen buffer with pitch-black night overlay
+        nctx.fillStyle = `rgba(5, 5, 5, ${darknessAlpha})`;
+        nctx.fillRect(0, 0, w, h);
+
+        // 2. Cut out the searchlight cone, cabin halo & rescue pad halo
+        nctx.globalCompositeOperation = 'destination-out';
+        nctx.fillStyle = 'rgba(0, 0, 0, 1)';
+
+        // Cabin halo
+        nctx.beginPath();
+        nctx.arc(hx, hy - 8, NIGHT_CONFIG.CABIN_HALO_RADIUS, 0, Math.PI * 2);
+        nctx.fill();
+
+        // Rescue Pad floodlight halo
+        const padScreenX = CONFIG.WORLD.PAD_X - this.camera.x;
+        const padScreenY = this.getTerrainY(CONFIG.WORLD.PAD_X) - this.camera.y;
+        nctx.beginPath();
+        nctx.arc(padScreenX, padScreenY - 12, NIGHT_CONFIG.PAD_HALO_RADIUS, 0, Math.PI * 2);
+        nctx.fill();
+
+        // Blinking red/white tower beacons pierce the dark slightly
+        for (const t of this.towers) {
+            const tx = t.x - this.camera.x;
+            const ty = (t.y - t.height) - this.camera.y;
+            nctx.beginPath();
+            nctx.arc(tx, ty, 20, 0, Math.PI * 2);
+            nctx.fill();
+        }
+
+        // Parachute Illumination Flares cut massive circles out of the night darkness
+        for (const f of this.flares) {
+            const fx = f.x - this.camera.x;
+            const fy = f.y - this.camera.y;
+            const rad = f.radius * Math.min(1, (f.life / f.maxLife) * 1.35);
+            nctx.beginPath();
+            nctx.arc(fx, fy, rad, 0, Math.PI * 2);
+            nctx.fill();
+        }
+
+        // Cone-shaped Searchlight Beam under Helicopter
+        if (!this.heli.crashed) {
+            const halfSpread = stats.lightSpread * 0.5;
+            nctx.beginPath();
+            nctx.moveTo(hx, hy);
+            nctx.arc(hx, hy, stats.lightRange, this.searchlight.angle - halfSpread, this.searchlight.angle + halfSpread);
+            nctx.closePath();
+            nctx.fill();
+        }
+
+        nctx.restore();
+
+        // Draw night mask onto main canvas
+        ctx.drawImage(this.nightCanvas, 0, 0);
+
+        // 3. Draw crisp 1-bit dashed searchlight beam rays
+        if (!this.heli.crashed) {
+            const halfSpread = stats.lightSpread * 0.5;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(232, 230, 217, 0.36)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(hx, hy);
+            ctx.lineTo(
+                hx + Math.cos(this.searchlight.angle - halfSpread) * stats.lightRange,
+                hy + Math.sin(this.searchlight.angle - halfSpread) * stats.lightRange
+            );
+            ctx.moveTo(hx, hy);
+            ctx.lineTo(
+                hx + Math.cos(this.searchlight.angle + halfSpread) * stats.lightRange,
+                hy + Math.sin(this.searchlight.angle + halfSpread) * stats.lightRange
+            );
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    renderParticles(ctx) {
+        ctx.save();
+        ctx.fillStyle = CONFIG.COLORS.FG;
+        for (const p of this.particles) {
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+
+        // Ground rain splashes
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 1;
+        for (const s of this.splashes) {
+            ctx.globalAlpha = (s.life / s.maxLife) * 0.7;
+            ctx.beginPath();
+            ctx.moveTo(s.x - 3, s.y - 3);
+            ctx.lineTo(s.x, s.y);
+            ctx.lineTo(s.x + 3, s.y - 3);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    renderRain(ctx, w, h) {
+        ctx.save();
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        const slantX = (this.wind.current / 160) * 8;
+
+        for (const r of this.rain) {
+            ctx.globalAlpha = r.alpha;
+            ctx.lineWidth = r.thickness;
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x + slantX, r.y + r.len);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. RETRO PIXEL HUD & INSTRUMENT OVERLAY
+    // ------------------------------------------------------------------------
+    // 8. RETRO PIXEL HUD, RADIO BOX & INSTRUMENT OVERLAY
+    // ------------------------------------------------------------------------
+    renderRadioBox(ctx, w) {
+        const r = this.radio;
+        if (r.displayTimer <= 0 && r.charIndex >= r.targetText.length && r.silenceTimer <= 0) return;
+
+        const boxW = Math.min(480, w - 140);
+        const boxH = 36;
+        const boxX = Math.round(w / 2 - boxW / 2);
+        const boxY = 58; // Positioned cleanly below the top-center radar bar
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(5, 5, 5, 0.9)';
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 2]);
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+        ctx.setLineDash([]);
+
+        // Animated audio waveform bars on left of radio box
+        ctx.fillStyle = CONFIG.COLORS.FG;
+        const isTyping = r.charIndex < r.targetText.length && r.silenceTimer <= 0;
+        for (let i = 0; i < 4; i++) {
+            const bh = isTyping ? 4 + Math.floor(Math.random() * 18) : 2;
+            ctx.fillRect(boxX + 8 + i * 4, boxY + 18 - Math.floor(bh / 2), 2, bh);
+        }
+
+        // Typewriter pixel text
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const cursor = (isTyping || Math.floor(performance.now() / 300) % 2 === 0) ? '_' : '';
+        ctx.fillText(r.currentText + cursor, boxX + 28, boxY + boxH / 2 + 1, boxW - 36);
+        ctx.restore();
+    }
+
+    renderHUD(ctx, w, h) {
+        ctx.save();
+
+        // 1. Bottom-Center Targeting / Alt Reticle Box
+        const reticleX = Math.round(w / 2);
+        const reticleY = Math.round(h - 68);
+        ctx.strokeStyle = 'rgba(232, 230, 217, 0.45)';
+        ctx.lineWidth = 1.5;
+        const rs = 10;
+        ctx.beginPath();
+        ctx.moveTo(reticleX - rs, reticleY - rs + 4);
+        ctx.lineTo(reticleX - rs, reticleY - rs);
+        ctx.lineTo(reticleX - rs + 4, reticleY - rs);
+        ctx.moveTo(reticleX + rs - 4, reticleY - rs);
+        ctx.lineTo(reticleX + rs, reticleY - rs);
+        ctx.lineTo(reticleX + rs, reticleY - rs + 4);
+        ctx.moveTo(reticleX - rs, reticleY + rs - 4);
+        ctx.lineTo(reticleX - rs, reticleY + rs);
+        ctx.lineTo(reticleX - rs + 4, reticleY + rs);
+        ctx.moveTo(reticleX + rs - 4, reticleY + rs);
+        ctx.lineTo(reticleX + rs, reticleY + rs);
+        ctx.lineTo(reticleX + rs, reticleY + rs - 4);
+        ctx.stroke();
+
+        // 2. Top-Left Instrument Panel (Fuel, Cabin, Saved, Wind, Armor)
+        const padX = 16;
+        const padY = 16;
+        ctx.fillStyle = 'rgba(5, 5, 5, 0.82)';
+        ctx.fillRect(padX, padY, 256, 110);
+        ctx.strokeStyle = CONFIG.COLORS.FG;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(padX, padY, 256, 110);
+
+        ctx.fillStyle = CONFIG.COLORS.FG;
+        ctx.font = '9px "Press Start 2P", monospace';
+        ctx.textAlign = 'left';
+
+        // Fuel Bar
+        ctx.fillText("FUEL", padX + 10, padY + 20);
+        ctx.strokeRect(padX + 62, padY + 10, 112, 11);
+        const fuelRatio = this.heli.fuel / CONFIG.HELI.MAX_FUEL;
+        if (fuelRatio > 0.22 || Math.floor(performance.now() / 150) % 2 === 0) {
+            ctx.fillRect(padX + 64, padY + 12, Math.round(108 * fuelRatio), 7);
+        }
+        ctx.fillText(`${Math.ceil(this.heli.fuel)}%`, padX + 182, padY + 20);
+
+        // Cabin & Rope Status
+        const onRope = this.survivors.filter(s => s.state === 'ON_ROPE').length;
+        ctx.fillText(
+            `CABIN:${this.heli.cabinCount}/${CONFIG.HELI.CABIN_CAPACITY}  ROPE:${onRope}/${CONFIG.HELI.ROPE_CAPACITY}`,
+            padX + 10,
+            padY + 42
+        );
+
+        // Rescued & Lost Counters
+        ctx.fillText(
+            `SAVED:${this.heli.savedCount}/${this.totalMissionSurvivors}  LOST:${this.heli.lostCount}`,
+            padX + 10,
+            padY + 62
+        );
+
+        // Wind Direction & Speed Indicator
+        const windKts = Math.round(Math.abs(this.wind.current) * 0.45);
+        const windArrow = this.wind.current > 5 ? ">>>" : (this.wind.current < -5 ? "<<<" : "---");
+        ctx.fillText(`WIND:${windKts}KT ${windArrow}`, padX + 10, padY + 82);
+
+        // Armor Plates, Flares & Credits Readout
+        ctx.fillText(
+            `ARMOR:${this.heli.armorHitsLeft} FLARE[F]:${this.heli.flaresLeft} ${this.bankPoints}P`,
+            padX + 10,
+            padY + 101
+        );
+
+        // 3. Top-Center Mini Tactical Radar Bar
+        const radarW = Math.min(280, w - 390);
+        if (radarW > 120) {
+            const rx = Math.round(w / 2 - radarW / 2);
+            const ry = 16;
+            const rh = 34;
+
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.78)';
+            ctx.fillRect(rx, ry, radarW, rh);
+            ctx.strokeStyle = CONFIG.COLORS.FG;
+            ctx.strokeRect(rx, ry, radarW, rh);
+
+            const baseNx = (CONFIG.WORLD.PAD_X / CONFIG.WORLD.WIDTH) * radarW;
+            ctx.fillStyle = CONFIG.COLORS.FG;
+            ctx.fillRect(rx + baseNx - 2, ry + rh - 10, 5, 8);
+
+            for (const s of this.survivors) {
+                if (s.state === 'STRANDED' || s.state === 'ON_ROPE') {
+                    const sx = rx + (s.x / CONFIG.WORLD.WIDTH) * radarW;
+                    if (s.grip < 40 && Math.floor(performance.now() / 120) % 2 === 0) continue;
+                    ctx.fillRect(sx - 1, ry + 14, 3, 5);
+                }
+            }
+
+            // Show active parachute flares as small crosses on radar
+            for (const f of this.flares) {
+                const fx = rx + (f.x / CONFIG.WORLD.WIDTH) * radarW;
+                ctx.fillRect(fx - 1, ry + 22, 2, 2);
+            }
+
+            const hx = rx + (this.heli.x / CONFIG.WORLD.WIDTH) * radarW;
+            ctx.strokeRect(hx - 3, ry + 6, 6, 6);
+        }
+
+        // 4. Return to Base Prompt when Cabin is Full
+        if (this.heli.cabinCount >= CONFIG.HELI.CABIN_CAPACITY) {
+            ctx.font = '10px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            if (Math.floor(performance.now() / 250) % 2 === 0) {
+                ctx.fillText("<< CABIN FULL! RETURN LEFT TO RESCUE PAD TO UNLOAD <<", w / 2, 108);
+            }
+        }
+
+        // 5. Sector Intro Banner
+        if (this.introBannerTimer > 0) {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.85)';
+            ctx.fillRect(w / 2 - 225, h * 0.22 - 24, 450, 56);
+            ctx.strokeStyle = CONFIG.COLORS.FG;
+            ctx.strokeRect(w / 2 - 225, h * 0.22 - 24, 450, 56);
+
+            ctx.fillStyle = CONFIG.COLORS.FG;
+            ctx.textAlign = 'center';
+            ctx.font = '11px "Press Start 2P", monospace';
+            ctx.fillText(this.levelConfig.name, w / 2, h * 0.22);
+            ctx.font = '8px "Press Start 2P", monospace';
+            const subHint = this.isNightActive()
+                ? "NIGHT OPS: AIM SEARCHLIGHT WITH [MOUSE] OR [Q/E] KEYS"
+                : "HOLD [SPACE] TO LOWER WINCH // DELIVER TO LEFT PAD";
+            ctx.fillText(subHint, w / 2, h * 0.22 + 18);
+        }
+
+        ctx.restore();
+    }
+}
+
+// Ten-sector campaign: the original five sectors plus five mechanically distinct rescues.
+LEVELS.push(
+ {level:6,name:'SECTOR 06 // FLOODED TOWN',kind:'town',isNight:false,survivorGroups:[2,3,2,3],rainCount:220,windBase:28,windGustMax:95,lightningInterval:[8,13],gripMultiplier:.44,towers:0,terrainRoughness:.5,brief:'Rooftops are disappearing. Fly between aerials and rescue the lowest roofs first.'},
+ {level:7,name:'SECTOR 07 // BURNING RIG',kind:'rig',isNight:true,survivorGroups:[3,2,3],rainCount:170,windBase:35,windGustMax:100,lightningInterval:[10,16],gripMultiplier:.40,towers:0,terrainRoughness:.3,brief:'Vents pulse: 3 seconds of fire, 5 seconds clear. Read the countdown before lowering the cable.'},
+ {level:8,name:'SECTOR 08 // ICEBOUND PASSAGE',kind:'ice',isNight:false,survivorGroups:[2,2,3,2],rainCount:130,windBase:40,windGustMax:110,lightningInterval:[12,18],gripMultiplier:.38,towers:0,terrainRoughness:.4,brief:'Icebergs drift beneath your hook. Base has only 100 units of reserve fuel; plan each trip.'},
+ {level:9,name:'SECTOR 09 // MOUNTAIN BLACKOUT',kind:'mountain',isNight:true,survivorGroups:[2,3,2],rainCount:190,windBase:55,windGustMax:145,lightningInterval:[9,14],gripMultiplier:.38,towers:0,terrainRoughness:1.2,brief:'Descend into narrow ravines. A stranded cable car sways above the valley; walls and crosswinds punish rushed approaches.'},
+ {level:10,name:'SECTOR 10 // EYE OF THE STORM',kind:'eye',isNight:true,survivorGroups:[3,3,3],rainCount:320,windBase:70,windGustMax:175,lightningInterval:[5,9],gripMultiplier:.34,towers:0,terrainRoughness:.3,brief:'The rescue ship is sinking. Every 24 seconds the storm eases for 8 seconds. Extract groups during the lull.'}
+);
+for (let i=5;i<10;i++) RADIO_LINES.briefings[i]='DISPATCH: '+LEVELS[i].brief;
+
+// Build sector controls before the original constructor binds their events.
+document.getElementById('sectorSelector').innerHTML=LEVELS.map((l,i)=>
+ `<button class="sector-pill ${i===0?'active':''}" data-lvl="${i}" aria-pressed="${i===0}" title="${l.name}">${String(i+1).padStart(2,'0')}${l.isNight?' · N':''}</button>`).join('');
+const P=StormWinchGame.prototype;
+P.notify=function(text) {
+ this.notice=text;this.noticeUntil=(this.missionTime||0)+3;
+ document.getElementById('flightStatus').textContent=text;
+};
+P.clearControls=function() {
+ this.keys={};this.touchInput={x:0,y:0,winch:false,active:false};
+ this.searchlight.touchActive=false;this.searchlight.useMouse=false;
+ for(const id of ['joystickKnob','lightJoystickKnob']) document.getElementById(id).style.transform='translate(0,0)';
+ document.getElementById('winchTouchBtn').classList.remove('pressed');
+};
+const originalBind=P.bindEvents;
+P.bindEvents=function() {
+ let saved={};try {saved=JSON.parse(SafeStore.getItem('stormWinch_comfort'))||{};} catch {}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ this.comfort={flashes:saved.flashes??reduce,shake:saved.shake??reduce,crt:saved.crt??false,touch:saved.touch??false};
+ originalBind.call(this);
+ const apply=()=>{
+  document.body.classList.toggle('crt-off',this.comfort.crt);
+  document.getElementById('touch-controls').classList.toggle('active-touch',this.comfort.touch||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
+  SafeStore.setItem('stormWinch_comfort',JSON.stringify(this.comfort));
+ };
+ for(const [id,key] of [['reduceFlashes','flashes'],['reduceShake','shake'],['reduceCRT','crt'],['touchMode','touch']]) {
+  const el=document.getElementById(id);el.checked=this.comfort[key];
+  el.addEventListener('change',()=>{this.comfort[key]=el.checked;apply();});
+ }
+ apply();
+ const suspend=()=>{this.clearControls();if(this.state==='PLAYING')this.togglePause(true);};
+ window.addEventListener('blur',suspend);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+ window.addEventListener('orientationchange',()=>{this.clearControls();this.resize();});
+ window.visualViewport?.addEventListener('resize',()=>this.resize());
+ document.getElementById('settingsBtn').addEventListener('click',()=>{
+  this.settingsPrevious=this.state;if(this.state==='PLAYING')this.togglePause(true);
+  this.clearControls();document.getElementById('settingsScreen').classList.remove('hidden');
+  document.getElementById('reduceFlashes').focus();
+ });
+ document.getElementById('closeSettings').addEventListener('click',()=>{
+  document.getElementById('settingsScreen').classList.add('hidden');
+  if(this.settingsPrevious==='PLAYING')this.togglePause(false);
+  document.getElementById('settingsBtn').focus();
+ });
+ // Settings consume Escape before it can resume a flight behind the dialog.
+ window.addEventListener('keydown',e=>{
+  if(!document.getElementById('settingsScreen').classList.contains('hidden')&&['Escape','KeyP','KeyF'].includes(e.code)){
+   e.stopImmediatePropagation();e.preventDefault();
+   if(e.code==='Escape')document.getElementById('closeSettings').click();
+  }
+ },true);
+ document.getElementById('fullscreenBtn').addEventListener('click',async()=>{
+  const el=document.documentElement;
+  try {if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen();
+   else this.notify('USE YOUR BROWSER FULLSCREEN OR ADD TO HOME SCREEN');
+  } catch {this.notify('FULLSCREEN UNAVAILABLE IN THIS BROWSER');}
+ });
+ for(const id of ['pauseMenuBtn','endMenuBtn'])document.getElementById(id).addEventListener('click',()=>{
+  this.clearControls();this.state='MENU';
+  for(const name of ['pauseScreen','endScreen','shopModal'])document.getElementById(name).classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  this.initLevel(this.selectedStartLevel,true);this.updateMenuScoreLabels();
+ });
+ // Native buttons provide keyboard and assistive-technology access to touch actions.
+ for(const [id,label] of [['winchTouchBtn','Hold to lower winch, release to reel'],['flareTouchBtn','Deploy illumination flare'],['joystickZone','Flight joystick'],['lightJoystickZone','Searchlight aiming joystick']]) {
+  document.getElementById(id).setAttribute('aria-label',label);
+ }
+ document.querySelectorAll('#sectorSelector button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#sectorSelector button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ }));
+};
+const originalPause=P.togglePause;
+P.togglePause=function(paused){
+ this.clearControls();originalPause.call(this,paused);
+ if(paused&&this.sound.ctx)this.sound.ctx.suspend().catch(()=>{});
+ if(!paused&&this.sound.ctx)this.sound.ctx.resume().catch(()=>{});
+};
+
+const originalTerrain=P.generateTerrain;
+P.generateTerrain=function(lvl) {
+ originalTerrain.call(this,lvl);
+ if(!lvl.kind)return;
+ for(const p of this.fgHills) {
+  if(p.x<448)p.y=740;
+  else if(lvl.kind==='mountain') p.y=730-180*Math.pow(Math.abs(Math.sin((p.x-448)/210)),10);
+  else p.y=1030; // Open sea / submerged streets, with solid rescue structures above it.
+ }
+};
+const originalInit=P.initLevel;
+P.initLevel=function(idx,preview=false) {
+ this.structures=[];
+ originalInit.call(this,idx,preview);
+ this.notice='';this.noticeUntil=0;this.structures=[];this.fuelReserve=null;
+ const lvl=this.levelConfig,kind=lvl.kind;
+ document.getElementById('sectorBrief').textContent=(lvl.brief||lvl.name.replace(/SECTOR \d+ \/\/ /,''))+(lvl.isNight?' · NIGHT OPS':' · DAY OPS');
+ document.getElementById('lightJoystickZone').style.display=lvl.isNight?'flex':'none';
+ if(!kind)return;
+ this.hazards=this.hazards.slice(0,kind==='eye'?4:2);
+ this.shipwreck=null;
+ this.survivors=this.survivors.filter(s=>!s.onShipwreck);
+ this.ledges=[];
+ this.waterSurgeSpeed=kind==='town'?.65:kind==='eye'?.18:.08;
+ this.waterLevel=kind==='mountain'?1020:kind==='town'?890:900;
+ if(kind==='ice')this.fuelReserve=100;
+ const groups=lvl.survivorGroups;
+ let cursor=0;
+ groups.forEach((n,i)=>{
+  let x=780+i*(kind==='eye'?145:650),y=kind==='town'?810-i*52:kind==='rig'?690:kind==='ice'?875:kind==='mountain'?715:815;
+  let width=kind==='eye'?110:kind==='town'?150:kind==='rig'?230:kind==='ice'?155:145;
+  const st={x,y,baseX:x,baseY:y,width,kind,phase:i*1.8,fire:false};
+  this.structures.push(st);
+  for(let j=0;j<n;j++) {
+   const s=this.survivors[cursor++];if(!s)continue;
+   s.state='STRANDED';s.ropeSlot=-1;s.platform=st;s.platformOffset=(j-(n-1)/2)*23;
+   s.x=x+s.platformOffset;s.y=y-4;s.grip=100;s.speechText='OVER HERE!';s.speechTimer=3;
+  }
+ });
+ if(kind==='eye') {
+  this.shipwreck={x:925,y:815,tilt:0,sinkRate:.5};
+  this.waterLevel=900;
+ }
+ if(kind==='mountain')this.waterSurgeSpeed=0;
+ this.totalMissionSurvivors=this.survivors.length;
+};
+const originalStart=P.startLevel;
+P.startLevel=function(i){this.clearControls();originalStart.call(this,i);document.getElementById('startBtn').blur();};
+
+P.platformTop=function(s,x) {
+ return x>=s.x-s.width/2&&x<=s.x+s.width/2;
+};
+const originalGround=P.getTerrainY;
+P.getTerrainY=function(x) {
+ let y=originalGround.call(this,x);
+ for(const st of this.structures||[])if(this.platformTop(st,x))y=Math.min(y,st.y);
+ return y;
+};
+
+P.updateSector=function(dt,demo) {
+ const kind=this.levelConfig.kind;
+ for(const st of this.structures||[]) {
+  if(kind==='ice') {st.x=st.baseX+Math.sin(this.missionTime*.11+st.phase)*130;st.y=st.baseY+Math.sin(this.waveTime*.5+st.phase)*5;}
+  if(kind==='mountain'&&st===this.structures[1]) {st.x=st.baseX+Math.sin(this.missionTime*.6)*28;st.y=st.baseY+Math.sin(this.missionTime*.9)*9;}
+  if(kind==='eye')st.y=st.baseY+this.missionTime*.5;
+  if(kind==='rig') {
+   const phase=(this.missionTime+st.phase)%8;st.fire=phase<3;st.countdown=Math.ceil(st.fire?3-phase:8-phase);
+   if(!demo&&st.fire&&Math.abs(this.heli.x-(st.x+st.width/2-20))<40&&this.heli.y>st.y-165&&this.heli.y<st.y+10)
+    this.handleHeliDamage('ROTOR CAUGHT IN RIG FIRE. APPROACH DURING CLEAR WINDOW.',-150,-90);
+   if(!demo&&st.fire)for(const s of this.survivors)if(s.state==='ON_ROPE'&&Math.abs(s.x-(st.x+st.width/2-20))<35&&s.y>st.y-150)s.grip-=dt*18;
+  }
+  for(const s of this.survivors)if(s.platform===st&&s.state==='STRANDED'){s.x=st.x+s.platformOffset;s.y=st.y-4;}
+ }
+ if(kind==='eye') {
+  this.calm=this.missionTime%24<8;
+  if(this.calm){this.wind.target=12;this.wind.current*=Math.pow(.12,dt);}
+  if(this.shipwreck)this.shipwreck.x=925;
+ }
+ if(!demo&&kind&&this.heli.x>460&&this.heli.y+12>=this.waterLevel)
+  this.handleHeliDamage('HELICOPTER DITCHED IN STORM WATER.',-160,0);
+ if(!demo&&kind==='eye')for(const s of this.survivors)if(s.state==='STRANDED'&&s.y>this.waterLevel+14)this.dropSurvivor(s);
+ if(!demo&&kind==='town')for(const st of this.structures) {
+  const ax=st.x-st.width/2+18;
+  if(Math.abs(this.heli.x-ax)<18&&this.heli.y+12>st.y-75&&this.heli.y<st.y)this.handleHeliDamage('ROTOR STRUCK A ROOFTOP AERIAL.',-120,80);
+ }
+};
+const originalUpdate=P.update;
+P.update=function(dt,demo) {
+ // Platforms move before the survivor/rope solver so rescues follow their current positions.
+ this.updateSector(dt,demo);
+ originalUpdate.call(this,dt,demo);
+ document.body.classList.toggle('in-flight',this.state==='PLAYING');
+ // Additional return fuel estimate is deliberately conservative and only advisory.
+ this.returnFuel=Math.ceil(Math.abs(this.heli.x-CONFIG.WORLD.PAD_X)/150*(CONFIG.HELI.FUEL_BURN_IDLE+CONFIG.HELI.FUEL_BURN_THRUST));
+};
+
+P.renderSector=function(ctx) {
+ const kind=this.levelConfig.kind;
+ ctx.save();ctx.strokeStyle=CONFIG.COLORS.FG;ctx.fillStyle=CONFIG.COLORS.BG;ctx.lineWidth=2;
+ for(const st of this.structures||[]) {
+  const x=Math.round(st.x-st.width/2),y=Math.round(st.y),w=st.width;
+  if(kind==='town') {
+   ctx.fillRect(x,y,w,230);ctx.strokeRect(x,y,w,230);ctx.fillStyle=this.densePattern;ctx.fillRect(x,y+3,w,225);ctx.fillStyle=CONFIG.COLORS.FG;
+   for(let wx=x+14;wx<x+w-10;wx+=28)for(let wy=y+25;wy<y+180;wy+=32)ctx.fillRect(wx,wy,9,12);
+   ctx.beginPath();ctx.moveTo(x+18,y);ctx.lineTo(x+18,y-74);ctx.moveTo(x+3,y-56);ctx.lineTo(x+33,y-56);ctx.stroke();
+  } else if(kind==='rig') {
+   ctx.fillRect(x,y,w,16);ctx.strokeRect(x,y,w,16);
+   for(let lx=x+20;lx<x+w;lx+=65){ctx.strokeRect(lx,y+16,12,250);ctx.beginPath();ctx.moveTo(lx,y+24);ctx.lineTo(lx+65,y+160);ctx.stroke();}
+   const vent=x+w-20;ctx.strokeRect(vent-10,y-30,20,30);
+   ctx.font='16px monospace';ctx.fillStyle=CONFIG.COLORS.FG;ctx.fillText((st.fire?'FIRE ':'CLEAR ')+st.countdown+'s',x+5,y-60);
+   if(st.fire)for(let j=0;j<10;j++){const fy=y-35-j*13;ctx.fillRect(vent-12+Math.sin(this.waveTime*5+j)*9,fy,24-j,10);}
+   // Smoke drifts above the vent, with sparse pixels preserving visibility.
+   ctx.globalAlpha=.35;
+   for(let j=0;j<24;j++){const t=(this.waveTime*10+j*13)%180;ctx.fillRect(vent+t*.35,y-100-t,9+(j%4)*4,8);}
+   ctx.globalAlpha=1;
+  } else if(kind==='ice') {
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+20,y-8);ctx.lineTo(x+w-20,y-8);ctx.lineTo(x+w,y);ctx.lineTo(x+w*.7,y+55);ctx.lineTo(x+24,y+26);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+35,y+4);ctx.lineTo(x+55,y+20);ctx.lineTo(x+70,y+8);ctx.stroke();
+  } else if(kind==='mountain') {
+   if(st===this.structures[1]) {
+    ctx.beginPath();ctx.moveTo(x-140,y-150);ctx.lineTo(x+w+140,y-150);ctx.moveTo(st.x,y-150);ctx.lineTo(st.x,y-28);ctx.stroke();
+   ctx.fillRect(x,y,w,28);ctx.strokeRect(x,y,w,28);
+   } else {ctx.fillRect(x,y,w,18);ctx.strokeRect(x,y,w,18);}
+  } else if(kind==='eye') {
+   ctx.fillRect(x,y,w,60);ctx.strokeRect(x,y,w,60);ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x+w,y-8);ctx.stroke();
+   for(let wx=x+10;wx<x+w;wx+=25)ctx.strokeRect(wx,y+16,12,12);
+  }
+  ctx.fillStyle=CONFIG.COLORS.FG;ctx.fillRect(x,y,w,3);ctx.fillStyle=CONFIG.COLORS.BG;
+ }
+ ctx.restore();
+};
+const originalWater=P.renderStormWaterAndWreck;
+P.renderStormWaterAndWreck=function(ctx){originalWater.call(this,ctx);this.renderSector(ctx);};
+
+// The entire HUD uses screen-space coordinates and reserved regions for phone controls.
+P.renderHUD=function(ctx,w,h) {
+ const small=w<650, compact=h<450, left=12, top=12, panelW=Math.min(small?w-154:290,290);
+ ctx.save();ctx.font='bold '+(w<370?11:13)+'px monospace';ctx.textBaseline='top';ctx.fillStyle='rgba(5,5,5,.90)';ctx.fillRect(left,top,panelW,compact?64:82);
+ ctx.strokeStyle=CONFIG.COLORS.FG;ctx.strokeRect(left,top,panelW,compact?64:82);ctx.fillStyle=CONFIG.COLORS.FG;
+ ctx.fillText('FUEL '+Math.ceil(this.heli.fuel)+'%  SAVED '+this.heli.savedCount+'/'+this.totalMissionSurvivors,left+8,top+8);
+ ctx.fillText('CABIN '+this.heli.cabinCount+'/'+CONFIG.HELI.CABIN_CAPACITY+'  ROPE '+this.survivors.filter(s=>s.state==='ON_ROPE').length,left+8,top+27);
+ ctx.fillText('SECTOR '+this.levelConfig.level+'  WIND '+Math.round(Math.abs(this.wind.current)*.45)+'KT',left+8,top+46);
+ if(!compact)ctx.fillText('ARMOR '+this.heli.armorHitsLeft+'  FLARES '+this.heli.flaresLeft+'  LOST '+this.heli.lostCount,left+8,top+63);
+ // Always-visible world overview, laid below the instruments on narrow displays.
+ const rw=small?w-24:Math.min(320,w-490),rx=small?12:Math.max(318,Math.round(w/2-rw/2)),ry=small?(compact?84:102):16;
+ if(rw>80) {
+  ctx.fillStyle='rgba(5,5,5,.88)';ctx.fillRect(rx,ry,rw,22);ctx.strokeRect(rx,ry,rw,22);ctx.fillStyle=CONFIG.COLORS.FG;
+  ctx.fillRect(rx+CONFIG.WORLD.PAD_X/CONFIG.WORLD.WIDTH*rw,ry+10,5,8);
+  for(const s of this.survivors)if(['STRANDED','ON_ROPE'].includes(s.state))ctx.fillRect(rx+s.x/CONFIG.WORLD.WIDTH*rw,ry+10,3,5);
+  ctx.strokeRect(rx+this.heli.x/CONFIG.WORLD.WIDTH*rw-3,ry+4,6,6);
+ }
+ let status='';
+ if(this.heli.cabinCount>=CONFIG.HELI.CABIN_CAPACITY)status='CABIN FULL · RETURN LEFT TO BASE';
+ else if(this.heli.fuel<Math.max(22,this.returnFuel||0))status='LOW FUEL · RETURN LEFT TO BASE';
+ else if(this.heli.refueling)status=this.fuelReserve===0?'BASE RESERVE EMPTY':'BASE · REFUEL / REARM';
+ else if(this.levelConfig.kind==='eye')status=this.calm?'STORM LULL · EXTRACT NOW':'SEVERE WINDS · NEXT LULL '+Math.ceil(24-this.missionTime%24)+'s';
+ else if(this.fuelReserve!=null)status='BASE FUEL RESERVE: '+Math.floor(this.fuelReserve);
+ if(this.noticeUntil>this.missionTime)status=this.notice;
+ const sy=small?ry+28:108;
+ if(status)this.drawFitText(ctx,status,12,sy,w-24,15,true);
+ if(this.introBannerTimer>0) {
+  this.drawFitText(ctx,this.levelConfig.name,12,sy+26,w-24,small?13:17,true);
+ }
+ // Guidance sits beside the hook, away from the bottom touch controls.
+ const tip=this.ropeNodes.at(-1);
+ if(tip&&!this.heli.crashed) {
+  const near=this.survivors.find(s=>s.state==='STRANDED'&&Math.hypot(s.x-tip.x,s.y-8-tip.y)<75);
+  if(near) {
+   const x=tip.x-this.camera.x,y=tip.y-this.camera.y;
+   ctx.strokeStyle='#fff';ctx.strokeRect(x-12,y-12,24,24);
+   this.drawFitText(ctx,this.ropeSegLen>3.2?'HOOK ALIGNED':'HOLD WINCH',Math.max(8,Math.min(w-140,x-60)),Math.max(150,Math.min(h-170,y+18)),130,12,true);
+  }
+ }
+ ctx.restore();
+};
+P.drawFitText=function(ctx,text,x,y,maxW,size=14,backing=false) {
+ ctx.save();ctx.font='bold '+size+'px monospace';ctx.textBaseline='top';
+ // Wrap text instead of compressing glyphs to unreadable widths.
+ const words=text.split(' ');let line='',lines=[];
+ for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>maxW&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
+ if(backing){ctx.fillStyle='rgba(5,5,5,.92)';ctx.fillRect(x-3,y-3,maxW+6,lines.length*(size+4)+6);}
+ ctx.fillStyle=CONFIG.COLORS.FG;lines.forEach((l,i)=>ctx.fillText(l,x,y+i*(size+4)));ctx.restore();
+};
+P.renderSpeechCallout=function(ctx,x,y,text,onRope) {
+ const width=Math.min(210,this.canvas.width-32);
+ const bx=Math.max(this.camera.x+12,Math.min(this.camera.x+this.canvas.width-width-12,x-width/2));
+ const by=Math.max(this.camera.y+150,Math.min(this.camera.y+this.canvas.height-160,y-(onRope?48:66)));
+ this.drawFitText(ctx,text.replaceAll('\n',' '),bx,by,width,12,true);
+ ctx.save();ctx.strokeStyle=CONFIG.COLORS.FG;ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(Math.max(bx,Math.min(bx+width,x)),by+32);ctx.stroke();ctx.restore();
+};
+P.renderRadioBox=function(ctx,w) {
+ if(!this.radio.currentText)return;
+ const mobile=w<650, y=mobile?(this.canvas.height<450?184:210):168;
+ if(this.introBannerTimer>0||this.canvas.height<410)return;
+ this.drawFitText(ctx,this.radio.currentText,14,y,w-28,13,true);
+};
+const originalRender=P.render;
+P.render=function(){
+ document.body.classList.toggle('in-flight',this.state==='PLAYING'&&!document.hidden);
+ if(this.sound.ctx&&this.state==='PLAYING'&&this.sound.ctx.state==='suspended')this.sound.ctx.resume().catch(()=>{});
+ originalRender.call(this);
+};
+// Keep bolts and strike telegraphs, but remove the full-screen bright night-mask pulse.
+const originalNight=P.renderNightSearchlightMask;
+P.renderNightSearchlightMask=function(ctx,w,h){
+ const flash=this.lightning.flashAlpha;if(this.comfort.flashes)this.lightning.flashAlpha=0;
+ originalNight.call(this,ctx,w,h);this.lightning.flashAlpha=flash;
+};
+
+// Start the game once DOM is ready
+window.addEventListener('load', () => {
+    window.stormGame = new StormWinchGame();
+});
+</script>
+</body>
+</html>
