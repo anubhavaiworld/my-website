@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags for Google -->
+  <title>Anubhav — Fashion Designer & AI Video Director</title>
+  <meta name="description" content="Portfolio of Anubhav: avant-garde fashion designer and AI video director fusing traditional garment construction with generative latent visual physics.">
+  <meta name="keywords" content="Anubhav, Fashion Designer, AI Videos, AI Runway, Virtual Fashion, Digital Haute Couture">
+  <meta name="author" content="Anubhav">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anubhav — Fashion Designer & AI Video Director">
+  <meta property="og:description" content="Sculpting digital haute couture, synthetic silk physics, and generative runway cinema.">
+  <meta property="og:image" content="/images/hero-fashion.svg">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/style.css">
+
+  <!-- Local Preview Fallback Script (ensures links and assets resolve seamlessly on local file:// previews) -->
+  <script>
+    if (window.location.protocol === 'file:') {
+      window.addEventListener('DOMContentLoaded', () => {
+        const currentPath = window.location.pathname.replace(/\\/g, '/');
+        const rootMatch = currentPath.match(/^(.*\/my website\/)/i);
+        if (rootMatch) {
+          const projectRoot = rootMatch[1];
+          document.querySelectorAll('link[href^="/"], a[href^="/"], img[src^="/"]').forEach(el => {
+            const attr = el.hasAttribute('href') ? 'href' : 'src';
+            const val = el.getAttribute(attr);
+            if (val.startsWith('/')) {
+              el.setAttribute(attr, projectRoot + val.slice(1) + (val.endsWith('/') ? 'index.html' : ''));
+            }
+          });
+        }
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Floating Island Header Menu -->
+  <header class="site-header">
+    <nav class="nav-island" aria-label="Main Navigation">
+      <a href="/" class="brand-logo">
+        <span class="brand-dot"></span>
+        ANUBHAV
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link active">Home</a></li>
+        <li><a href="/works/" class="nav-link">Works</a></li>
+        <li><a href="/about/" class="nav-link">About</a></li>
+        <li><a href="/contact/" class="nav-link">Contact</a></li>
+      </ul>
+
+      <a href="/contact/" class="nav-cta">
+        Initiate Project
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Fullscreen Mobile Drawer Menu -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <ul class="mobile-drawer-links">
+      <li><a href="/" class="mobile-drawer-link active">Home</a></li>
+      <li><a href="/works/" class="mobile-drawer-link">Works</a></li>
+      <li><a href="/about/" class="mobile-drawer-link">About</a></li>
+      <li><a href="/contact/" class="mobile-drawer-link">Contact</a></li>
+    </ul>
+    <div class="mobile-drawer-socials">
+      <a href="/contact/" class="btn btn-primary">
+        <span>Get in Touch</span>
+        <div class="btn-icon-wrapper">↗</div>
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-layout">
+          <!-- Left: Narrative Hero -->
+          <div class="hero-content">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              Fashion Designer &bull; AI Video &bull; Concept Direction
+            </div>
+
+            <h1 class="headline-hero">
+              Synthetic <span class="glow-text">Drapery.</span><br>
+              Haute Couture In The Latent Realm.
+            </h1>
+
+            <p class="lead-text">
+              I am Anubhav, a fashion designer sculpting the frontiers of apparel by harmonizing bespoke physical tailoring with generative AI video physics and virtual runway motion.
+            </p>
+
+            <div class="btn-group">
+              <a href="/works/" class="btn btn-primary">
+                <span>Explore Works</span>
+                <div class="btn-icon-wrapper">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.5 11.5L11.5 2.5M11.5 2.5H4M11.5 2.5V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </a>
+
+              <a href="/contact/" class="btn btn-secondary">
+                <span>Contact Studio</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Hero Visual Frame (Double-Bezel Architecture) -->
+          <div class="hero-editorial-card">
+            <div class="double-bezel">
+              <div class="double-bezel-inner">
+                <div class="hero-media-wrapper">
+                  <img src="/images/hero-fashion.svg" alt="Editorial AI Fashion and Textile drape by Anubhav" id="heroImagePlaceholder">
+                </div>
+                <div class="media-tag-floating">
+                  <div>
+                    <div class="media-tag-title">Atelier Specimen 01</div>
+                    <div class="media-tag-sub">NEURAL SILK / RUNWAY '27</div>
+                  </div>
+                  <span class="status-beacon"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Ticker Strip -->
+        <div class="stats-ticker">
+          <div class="stat-item">
+            <div class="stat-number">30<span>+</span></div>
+            <div class="stat-label">AI Runway Films</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">03<span></span></div>
+            <div class="stat-label">Signature Collections</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">100<span>%</span></div>
+            <div class="stat-label">Tailored Latent Physics</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">4K<span></span></div>
+            <div class="stat-label">Cinematic Virtual Master</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED WORKS SECTION -->
+    <section class="section-spacing">
+      <div class="container">
+        <div class="section-header flex-between">
+          <div>
+            <div class="eyebrow">Selected Archives</div>
+            <h2 class="headline-section">Featured Works</h2>
+          </div>
+          <a href="/works/" class="btn btn-secondary">
+            <span>View All Works (3)</span>
+          </a>
+        </div>
+
+        <!-- Asymmetrical Bento Grid -->
+        <div class="bento-grid">
+          <!-- Featured Card: Work 1 -->
+          <div class="bento-item-featured">
+            <a href="/works/cyber-drapery/" class="work-card-link">
+              <div class="double-bezel">
+                <div class="double-bezel-inner">
+                  <div class="work-thumb-wrapper aspect-cinematic">
+                    <img src="/images/work-1-preview.svg" alt="Cyber-Drapery 2027 by Anubhav">
+                    <div class="work-badge-overlay">01 // AI Runway Film</div>
+                  </div>
+                  <div class="work-content">
+                    <div class="work-meta-row">
+                      <span class="work-index">[ 01 ]</span>
+                      <span class="work-category">Haute Couture &bull; Generative Motion &bull; 2027</span>
+                    </div>
+                    <h3 class="work-title">Cyber-Drapery 2027</h3>
+                    <p class="work-desc">
+                      AI-generated haute couture film exploring synthetic silk physics and virtual runway motion in zero-gravity cinematic space.
+                    </p>
+                    <div class="work-card-footer">
+                      <span class="work-action-text">Explore Film & Editorial Case Study</span>
+                      <div class="work-arrow-circle">↗</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Secondary Card: Work 2 -->
+          <div class="bento-item-half">
+            <a href="/works/neo-silk-road/" class="work-card-link">
+              <div class="double-bezel">
+                <div class="double-bezel-inner">
+                  <div class="work-thumb-wrapper aspect-editorial">
+                    <img src="/images/work-2-preview.svg" alt="Neo-Silk Road by Anubhav">
+                    <div class="work-badge-overlay">02 // Hybrid Capsule</div>
+                  </div>
+                  <div class="work-content">
+                    <div class="work-meta-row">
+                      <span class="work-index">[ 02 ]</span>
+                      <span class="work-category">Menswear &bull; Physical + Digital</span>
+                    </div>
+                    <h3 class="work-title">Neo-Silk Road</h3>
+                    <p class="work-desc">
+                      Physical-digital hybrid menswear capsule collection generated with latent diffusion and tailored by hand with artisanal raw fabrics.
+                    </p>
+                    <div class="work-card-footer">
+                      <span class="work-action-text">View Collection</span>
+                      <div class="work-arrow-circle">↗</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Secondary Card: Work 3 -->
+          <div class="bento-item-half">
+            <a href="/works/aura-lumina/" class="work-card-link">
+              <div class="double-bezel">
+                <div class="double-bezel-inner">
+                  <div class="work-thumb-wrapper aspect-editorial">
+                    <img src="/images/work-3-preview.svg" alt="Aura Lumina by Anubhav">
+                    <div class="work-badge-overlay">03 // Avatar Editorial</div>
+                  </div>
+                  <div class="work-content">
+                    <div class="work-meta-row">
+                      <span class="work-index">[ 03 ]</span>
+                      <span class="work-category">Digital Avatar &bull; Volumetric Lighting</span>
+                    </div>
+                    <h3 class="work-title">Aura Lumina</h3>
+                    <p class="work-desc">
+                      Speculative digital avatar fashion editorial with volumetric lighting and reactive textile simulations engineered for luxury virtual universes.
+                    </p>
+                    <div class="work-card-footer">
+                      <span class="work-action-text">View Editorial</span>
+                      <div class="work-arrow-circle">↗</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHILOSOPHY / DESIGN MANIFESTO -->
+    <section class="section-spacing">
+      <div class="container">
+        <div class="philosophy-grid">
+          <div class="statement-box">
+            <div class="eyebrow">Creative Direction</div>
+            <h2 class="statement-title">
+              Where Pattern Drafting Meets Latent Flow.
+            </h2>
+            <p class="statement-body">
+              Traditional fashion design relies on millimeter precision, grain lines, and seam allowances. AI video synthesis introduces fluid motion, temporal shifts, and non-Euclidean draping.
+            </p>
+            <p class="statement-body">
+              I synthesize both worlds. Every AI visual I direct is anchored in genuine garment construction theory, transforming speculative digital aesthetics into tangible runway resonance.
+            </p>
+            <a href="/about/" class="btn btn-secondary">
+              <span>Read Studio Story</span>
+            </a>
+          </div>
+
+          <div class="double-bezel">
+            <div class="double-bezel-inner">
+              <div class="work-thumb-wrapper aspect-editorial">
+                <img src="/images/atelier-philosophy.svg" alt="Fashion Design process at Anubhav Atelier">
+                <div class="work-badge-overlay">Digital Atelier Studio</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="section-spacing">
+      <div class="container">
+        <div class="double-bezel">
+          <div class="double-bezel-inner" style="padding: 60px 40px; text-align: center; background: radial-gradient(circle at 50% 20%, rgba(168,127,251,0.12), transparent 70%), var(--bg-card-inner);">
+            <div class="eyebrow" style="margin-left: auto; margin-right: auto;">Commission & Inquiries</div>
+            <h2 class="headline-section" style="max-width: 720px; margin: 0 auto 18px;">
+              Ready to engineer your next campaign or virtual collection?
+            </h2>
+            <p class="lead-text" style="margin: 0 auto 36px; text-align: center;">
+              Available for brand campaigns, AI runway film direction, speculative garments, and creative consulting worldwide.
+            </p>
+            <div class="btn-group" style="justify-content: center;">
+              <a href="/contact/" class="btn btn-primary">
+                <span>Start a Conversation</span>
+                <div class="btn-icon-wrapper">↗</div>
+              </a>
+              <a href="mailto:anubhavai4440@gmail.com" class="btn btn-secondary">
+                <span>anubhavai4440@gmail.com</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-manifesto">
+          <h3>ANUBHAV // STUDIO</h3>
+          <p>
+            Avant-garde fashion designer and AI video director fusing traditional haute couture draping with generative digital runway kinematics.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Navigation</div>
+          <ul class="footer-nav-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/works/">Works Archive</a></li>
+            <li><a href="/about/">About Designer</a></li>
+            <li><a href="/contact/">Contact Studio</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Direct Connections</div>
+          <ul class="footer-nav-list">
+            <li><a href="mailto:anubhavai4440@gmail.com">Email Direct</a></li>
+            <li><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://wa.me" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; <span id="currentYear">2026</span> Anubhav. All rights reserved. Built for GitHub &amp; Vercel.
+        </div>
+        <div class="status-badge">
+          <span class="status-beacon"></span>
+          Available for Global Commissions &bull; Fashion &amp; AI
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vanilla Interaction Script -->
+  <script>
+    // Set dynamic copyright year
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Mobile Hamburger Drawer Toggle
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+
+    if (mobileToggle && mobileDrawer) {
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileToggle.classList.toggle('is-open');
+        mobileDrawer.classList.toggle('is-active', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      });
+
+      // Close drawer on link click
+      mobileDrawer.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileToggle.classList.remove('is-open');
+          mobileDrawer.classList.remove('is-active');
+          document.body.style.overflow = '';
+        });
+      });
+    }
+  </script>
+</body>
+</html>
