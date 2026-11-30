@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ec"><title>Type Garden — Botanical Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:ital,wght@0,500;1,500&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Lora:ital,wght@0,500;1,500&family=Playfair+Display:ital,wght@0,500;1,500&family=Spectral:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg-color:#f6f3ec;--ink-color:#1e1e1c;--ui-border:#d7d5ca;--accent:#3d6346;--panel:#fffdf7}
+*{box-sizing:border-box}body{margin:0;color:var(--ink-color);background:var(--bg-color);font:14px/1.5 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--ui-border);background:transparent;border-radius:7px;padding:8px 12px;min-height:40px}button:hover{background:color-mix(in srgb,var(--ink-color) 6%,transparent)}button[aria-pressed=true]{background:var(--ink-color);color:var(--bg-color)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #a96529;outline-offset:3px}input,select,textarea{border:1px solid var(--ui-border);border-radius:6px;background:var(--bg-color);padding:8px}input[type=range]{width:100%;padding:0;accent-color:var(--accent);min-height:32px}input[type=checkbox]{accent-color:var(--accent)}textarea{resize:vertical;width:100%;min-height:70px;font-size:16px}label{display:block;margin:0 0 5px;font-size:12px;font-weight:600}h1,h2,p{margin:0}h1{font:500 25px 'Playfair Display',Georgia,serif}h2{font:500 19px 'Playfair Display',Georgia,serif;margin-bottom:12px}.eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase}.muted{opacity:.75;font-size:12px}.skip{position:absolute;top:-100px;z-index:100;background:var(--panel);padding:12px}.skip:focus{top:0}header{padding:15px 24px;border-bottom:1px solid var(--ui-border);display:flex;align-items:center;justify-content:space-between;gap:12px}header .brand{display:flex;align-items:center;gap:12px}.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}.actions,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.primary{background:var(--ink-color);color:var(--bg-color)}.primary:hover{background:var(--accent);color:#fff}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:calc(100dvh - 82px)}.stage-column{min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px}.stage-label{display:flex;justify-content:space-between;gap:10px;align-items:center}.canvas-area{position:relative;flex:1;min-height:360px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--ui-border);border-radius:3px;background:var(--bg-color)}#garden-canvas{display:block;width:100%;height:100%;min-height:360px;touch-action:none;cursor:text}.editor{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}.editor-tools{display:flex;flex-direction:column;gap:8px}.sidebar{border-left:1px solid var(--ui-border);padding:24px 20px;background:color-mix(in srgb,var(--bg-color) 96%,var(--ink-color));min-width:0}.section{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--ui-border)}.field{margin-top:14px}.field select{width:100%}.field-head{display:flex;justify-content:space-between;align-items:center}.field-head output{font:11px ui-monospace,monospace}.swatches{display:flex;gap:7px}.swatch{flex:1;min-width:0;height:38px;padding:4px}.swatch[aria-pressed=true]{outline:2px solid var(--ink-color);outline-offset:2px;background:transparent}.swatch span{display:inline-block;width:9px;height:9px;border-radius:50%}.emoji-row{display:flex;gap:4px;flex-wrap:wrap}.emoji-row button{font-size:21px;padding:4px 7px}.presets button{padding:5px 10px;font-family:Georgia,serif}.help{font-size:12px;opacity:.8;margin-top:7px}.selection-box{margin-top:12px}.move-controls{display:flex;gap:5px;flex-wrap:wrap}.move-controls button{min-width:40px}.checks{display:flex;align-items:center;gap:8px;margin-top:10px}.checks label{margin:0}.export-box{position:relative}.export-panel{position:absolute;right:0;top:48px;width:min(290px,calc(100vw - 32px));background:var(--bg-color);border:1px solid var(--ui-border);box-shadow:0 12px 32px #0002;padding:16px;z-index:20;border-radius:10px}.export-panel button{width:100%;margin-top:8px}.export-panel select{width:100%}[hidden]{display:none!important}#status{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink-color);color:var(--bg-color);padding:9px 18px;border-radius:8px;z-index:50;max-width:90vw;pointer-events:none}#status:empty{display:none}.mobile-garden{display:none}footer{padding:12px 24px;border-top:1px solid var(--ui-border);font-size:11px;display:flex;justify-content:space-between;gap:12px}a{color:inherit}.empty-tip{position:absolute;bottom:18px;left:18px;pointer-events:none;font-size:12px;opacity:.65}.draft-actions button{padding:6px 8px;font-size:12px}
+@media(min-width:901px){.canvas-area{height:calc(100dvh - 290px);max-height:1000px}.sidebar{max-height:calc(100dvh - 82px);overflow-y:auto}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.sidebar{border-left:0;border-top:1px solid var(--ui-border);display:grid;grid-template-columns:1fr 1fr;gap:20px}.sidebar .section{margin:0}.stage-column{padding:16px}.canvas-area{height:52dvh;flex:none}.mobile-garden{display:inline-block}header{padding:12px 16px}.brand .eyebrow{display:none}.sidebar.mobile-closed{display:none}}
+@media(max-width:520px){header{align-items:flex-start}h1{font-size:22px}.actions{gap:5px}header button{padding:6px 9px;font-size:12px}.sidebar{grid-template-columns:1fr}.editor{grid-template-columns:1fr}.editor-tools{flex-direction:row;flex-wrap:wrap}.stage-label{align-items:flex-start;font-size:11px}.canvas-area,#garden-canvas{min-height:300px}.row{gap:6px}footer{padding:12px 16px}.stage-column{padding:12px}.export-panel{top:43px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+fieldset{border:0;margin:0;padding:0;min-inline-size:0}fieldset:disabled{opacity:.55}fieldset select,#brush-inspector select{width:100%}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.split-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.split-fields input[type=color]{width:100%;height:40px;padding:4px}.canvas-tools{gap:8px}.canvas-tools button{min-height:40px}.canvas-tools .help{margin:0}.flower-move{margin-top:10px}.flower-move button{min-width:42px}.export-panel{max-height:calc(100dvh - 100px);overflow-y:auto}.canvas-area.transparency-preview{background-color:#f5f5f2;background-image:linear-gradient(45deg,#deded8 25%,transparent 25%),linear-gradient(-45deg,#deded8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#deded8 75%),linear-gradient(-45deg,transparent 75%,#deded8 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+@media(max-width:900px){#word-inspector,#brush-inspector{grid-column:1/-1}.field select,input[type=color]{font-size:16px}.canvas-tools{align-items:stretch}.canvas-tools .help{flex-basis:100%}}
+
+
+.text-controls{display:contents}.mobile-dock{display:none}.mobile-sheet:not([open]){display:none}.mobile-sheet{color:var(--ink-color);background:var(--bg-color);border:0;padding:0}.mobile-sheet::backdrop{background:rgba(18,28,20,.22)}
+@media(max-width:900px){
+  html,body{height:100%;min-height:0}body{height:100svh;display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;min-height:64px;padding:10px 14px;align-items:center;gap:8px;border-bottom:1px solid var(--ui-border)}
+  header .brand{gap:8px;min-width:0}header h1{font-size:23px;white-space:nowrap}header .brand-dot{width:7px;height:7px;flex:none}header .actions{flex-wrap:nowrap;gap:6px}
+  header button{min-height:42px;padding:7px 10px;font-size:12px}#garden-toggle{display:none}
+  .workspace{display:block;flex:1;min-height:0;min-block-size:0;overflow:hidden}
+  .stage-column{height:100%;min-height:0;padding:10px 12px 8px;gap:8px}
+  .stage-label{flex:none;display:block}.stage-label>.eyebrow{display:none}.stage-label>.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .stage-label button{width:100%;min-height:40px;padding:6px 4px;font-size:12px;border-radius:8px}
+  .canvas-tools{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.canvas-tools button{min-height:40px;padding:6px 4px;font-size:12px;border-radius:8px}.canvas-tools #tool-hint{display:none}
+  .canvas-area{flex:1;min-height:0;height:auto;max-height:none;border-radius:14px;border:1px solid var(--ui-border)}
+  #garden-canvas{min-height:0!important;max-height:100%;max-width:100%;touch-action:pinch-zoom}
+  .empty-tip{left:12px;right:12px;bottom:12px;font-size:11px;text-align:center;line-height:1.4}
+  #garden-panel{display:none!important}footer{display:none}
+  .mobile-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;gap:6px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:var(--bg-color);border-top:1px solid var(--ui-border)}
+  .mobile-dock button{border:0;min-height:58px;padding:5px 2px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:11px;line-height:1.15;border-radius:10px}
+  .mobile-dock button[aria-expanded=true]{background:var(--ink-color);color:var(--bg-color)}.dock-mark{height:23px;font-size:22px;line-height:23px}.dock-serif{font-family:Georgia,serif}.text-caret{font:18px system-ui}.mobile-dock svg{height:23px;width:23px}
+  .mobile-sheet[open]{position:fixed;inset:auto 0 var(--phone-keyboard-inset,0px);width:100%;max-width:100%;margin:0;max-height:min(79svh,calc(var(--phone-viewport-height,100dvh) - 16px));border-radius:22px 22px 0 0;box-shadow:0 -12px 50px #0002;display:flex;flex-direction:column;overflow:hidden;padding:0 0 env(safe-area-inset-bottom,0px)}
+  .sheet-grip{width:34px;height:4px;border-radius:8px;margin:9px auto 4px;background:var(--ui-border);flex:none}
+  .sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 12px;flex:none}.sheet-heading .eyebrow{font-size:9px;margin-bottom:2px;opacity:.65}.sheet-heading h2{font-size:22px;margin:0}.sheet-heading button{min-height:44px;min-width:62px;font-size:13px}
+  #mobile-status{flex:none;font-size:12px;line-height:1.45;padding:9px 12px;margin:0 14px 10px;background:var(--ink-color);color:var(--bg-color);border-radius:8px}#mobile-status:empty{display:none}
+  .sheet-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 14px 12px;gap:5px;flex:none;border-bottom:1px solid var(--ui-border)}.sheet-tabs button{min-height:40px;padding:7px 3px;font-size:12px;border-radius:8px}
+  .sheet-body{padding:0 18px 20px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;scroll-padding-block:12px}
+  .mobile-pane{min-width:0;padding-top:16px}.mobile-pane .section{border:0;padding:0;margin:0}.mobile-pane .section>h2{display:none}.mobile-pane .help{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.mobile-pane label{font-size:12px}.mobile-pane select,.mobile-pane textarea,.mobile-pane input:not([type=range]):not([type=checkbox]):not([type=color]){font-size:16px;width:100%}.mobile-pane select{min-height:46px;min-width:0;max-width:100%}.mobile-pane button{min-height:44px}.mobile-pane input[type=range]{min-height:44px}.mobile-pane .field{margin-top:16px}.mobile-pane .field-head{gap:10px}.mobile-pane .split-fields{gap:12px}.mobile-pane .checks{min-height:38px;align-items:center}.mobile-pane input[type=checkbox]{width:19px;height:19px;flex:none}
+  .mobile-pane #text-controls{display:block}.mobile-pane .editor{display:block}.mobile-pane textarea{min-height:116px;max-height:220px;resize:vertical;line-height:1.5}.mobile-pane .editor-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mobile-pane .editor-tools button{font-size:12px;padding-inline:6px}.mobile-pane #word-list{margin-top:16px;gap:7px}.mobile-pane #word-list button{font-size:14px;max-width:100%;overflow-wrap:anywhere}
+  .mobile-selection{margin:0 0 16px!important}.mobile-pane #word-inspector-name{margin-bottom:10px}.mobile-pane #reset-word-style,.mobile-pane #resprout-btn{width:100%}
+  .mobile-pane details{border-bottom:1px solid var(--ui-border);padding:0 0 14px;margin-bottom:14px}.mobile-pane summary{cursor:pointer;min-height:44px;font:18px Georgia,serif;line-height:44px}.mobile-pane details .section{padding:8px 0 4px}.mobile-pane #brush-help{margin-top:0}.mobile-pane .emoji-row{gap:8px}.mobile-pane .emoji-row button{min-width:44px}
+  .mobile-pane #export-panel{position:static;inset:auto;width:100%;max-width:none;max-height:none;box-shadow:none;border:0;border-radius:0;padding:0;overflow:visible}.mobile-pane #export-panel>h2{display:none}.mobile-pane #export-panel button{margin-top:10px;min-height:46px}.mobile-pane #export-panel>label{margin-top:0}
+  #status{bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:12px;z-index:100;max-width:calc(100vw - 24px);width:max-content;padding:9px 14px}
+  body.sheet-open #status{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:350px){header{padding-inline:10px}header h1{font-size:21px}header button{padding-inline:8px}.stage-column{padding-inline:9px}.mobile-dock{padding-inline:8px}.sheet-heading{padding-inline:14px}.sheet-body{padding-inline:14px}}
+@media(max-width:900px) and (max-height:500px){header{min-height:48px;padding-block:4px}.stage-column{padding-block:5px;gap:5px}.stage-label button,.canvas-tools button{min-height:32px;padding-block:3px}.mobile-dock{padding-block:3px}.mobile-dock button{min-height:42px;flex-direction:row;gap:6px}.mobile-dock svg,.dock-mark{height:19px;width:19px;font-size:18px;line-height:19px}.mobile-sheet[open]{max-height:94svh}.empty-tip{display:none}}
+
+</style>
+</head><body>
+<a class="skip" href="#word-editor">Skip to text editor</a>
+<header><div class="brand"><span class="brand-dot" aria-hidden="true"></span><div><h1>Type Garden</h1><p class="eyebrow">A living letterpress</p></div></div><div class="actions"><button class="mobile-garden" id="garden-toggle" aria-expanded="false" aria-controls="garden-panel">Garden</button><button id="pause-btn" aria-pressed="false">Pause</button><div class="export-box"><button id="export-btn" class="primary" aria-expanded="false" aria-controls="export-panel">Export ↓</button><span id="slot-export" hidden></span><div id="export-panel" class="export-panel" hidden><h2>Keep your garden</h2><label for="export-size">Image resolution</label><select id="export-size"><option value="1600">1600 px long edge</option><option value="2400" selected>2400 px long edge</option><option value="3600">3600 px long edge</option></select><div class="checks"><input type="checkbox" id="transparent-check"><label for="transparent-check">Transparent background</label></div><p class="help">Transparency applies to PNG and SVG. The poster frame is included when enabled.</p><button id="png-btn">Download PNG</button><button id="svg-btn">Download SVG</button><button id="gif-bg-btn">Download GIF · with background</button><button id="gif-alpha-btn">Download GIF · without background</button><button id="mp4-bg-btn">Download MP4 · with background</button><button id="webm-alpha-btn">Download WebM · without background</button><p class="help">Animation downloads are 4 seconds. GIF: 480 px; video: up to 1280 px. Transparent video uses WebM.</p><button id="copy-btn">Copy SVG code</button><p class="help">SVG keeps plants as vectors and embeds text and emoji as images for font-independent appearance.</p><button id="save-btn">Save editable garden (.json)</button><button id="load-btn">Open saved garden</button><input id="load-file" type="file" accept=".json,application/json" hidden></div></div></div></header>
+<main class="workspace"><section class="stage-column" aria-label="Composition workspace"><div class="stage-label"><span class="eyebrow" id="scene-label">Specimen 042 · live canvas</span><div class="row"><button id="undo-btn" disabled>Undo</button><button id="redo-btn" disabled>Redo</button><button id="fit-btn">Fit artwork</button><button id="clear-btn">Clear</button></div></div><div class="row canvas-tools" role="group" aria-label="Canvas tool"><button id="select-tool" aria-pressed="true">Select &amp; move</button><button id="brush-tool" aria-pressed="false">Flower brush</button><button id="replay-btn">Replay growth ↻</button><span id="tool-hint" class="help">Select a word to style it.</span></div><div class="canvas-area" id="canvas-wrapper"><canvas id="garden-canvas" tabindex="0" aria-label="Botanical composition. Use the text editor to edit words. Arrow keys move the selected word; Shift moves in larger steps." aria-describedby="canvas-help"></canvas><p class="empty-tip" id="demo-tip">A sample garden. Type below to plant your own.</p></div><span id="slot-words" hidden></span><div id="text-controls" class="text-controls"><div class="editor"><div><label for="word-editor">Your words <span class="muted" id="selected-label">· whole garden</span></label><textarea id="word-editor" rows="2" placeholder="Write something worth growing…" aria-describedby="canvas-help"></textarea><p class="help" id="canvas-help">Space or Enter starts a new word. Backspace withers a letter. Select a word on the canvas or below to edit or move it.</p></div><div class="editor-tools"><button id="all-words-btn">Edit whole garden</button><button id="new-word-btn">Plant a new word</button></div></div><div class="row" id="word-list" aria-label="Words in your composition"></div></div></section>
+<aside class="sidebar mobile-closed" id="garden-panel" aria-label="Garden controls"><span id="slot-word-inspector" hidden></span><section class="section" id="word-inspector">
+  <h2>Selected word</h2>
+  <p class="help" id="word-inspector-name">Select a word on the canvas or below the editor.</p>
+  <fieldset id="word-style-fields" disabled>
+    <legend class="sr-only">Style the selected word</legend>
+    <div class="field"><label for="word-font">Font</label><select id="word-font"><option value="inherit">Garden default</option></select></div>
+    <div class="field"><div class="field-head"><label for="word-size">Word size</label><output id="word-size-value">100%</output></div><input id="word-size" type="range" min="0.5" max="2" step="0.05" value="1"></div>
+    <div class="field split-fields"><div><label for="word-ink">Letter color</label><input type="color" id="word-ink" value="#1e1e1c"></div><div><label for="word-italic">Letter style</label><select id="word-italic"><option value="inherit">Default</option><option value="regular">Regular</option><option value="italic">Italic</option></select></div></div>
+    <div class="field"><label for="word-flower">Flower collection</label><select id="word-flower"><option value="inherit">Garden default</option></select></div>
+    <div class="field"><label for="word-curve">Text shape</label><select id="word-curve"><option value="straight">Straight</option><option value="arch">Arch up</option><option value="valley">Arch down</option><option value="circle">Circle</option><option value="wave">Wave</option></select></div>
+    <div class="field"><div class="field-head"><label for="curve-amount" id="curve-amount-label">Curve depth</label><output id="curve-amount-value">50%</output></div><input id="curve-amount" type="range" min="0" max="1" step="0.05" value="0.5"></div>
+    <div class="field"><button id="reset-word-style">Use garden defaults</button></div>
+  </fieldset>
+</section>
+<span id="slot-brush-inspector" hidden></span><section class="section" id="brush-inspector">
+  <h2>Flower brush</h2>
+  <p class="help" id="brush-help">Choose a flower, then use the brush on the canvas. Drag to plant a trail.</p>
+  <div class="field"><label for="brush-species">Flower</label><select id="brush-species"></select></div>
+  <div class="field"><div class="field-head"><label for="brush-size">Flower size</label><output id="brush-size-value">64 px</output></div><input id="brush-size" type="range" min="24" max="160" step="2" value="64"></div>
+  <div class="field"><div class="field-head"><label for="brush-rotation">Rotation</label><output id="brush-rotation-value">0°</output></div><input id="brush-rotation" type="range" min="-180" max="180" step="5" value="0"></div>
+  <div class="row field"><button id="plant-center">Plant at center</button><button id="remove-flower" disabled>Remove flower</button></div>
+  <div class="field"><label for="flower-object-select">Select a planted flower</label><select id="flower-object-select"><option value="">No flower selected</option></select></div>
+  <div class="flower-move row" role="group" aria-label="Move selected flower"><button data-flower-move="-10,0" aria-label="Move flower left">←</button><button data-flower-move="0,-10" aria-label="Move flower up">↑</button><button data-flower-move="0,10" aria-label="Move flower down">↓</button><button data-flower-move="10,0" aria-label="Move flower right">→</button></div>
+  <p class="help">Select &amp; move lets you drag planted flowers. Arrow keys move the selection; Delete removes a selected flower.</p>
+</section>
+<span id="slot-garden-defaults" hidden></span><section class="section" id="garden-defaults"><h2>Garden defaults</h2><label>Season &amp; palette</label><div class="swatches" id="palette-buttons"></div><p class="help" id="palette-name-label">Classic Botanical</p><div class="field"><label for="font-select">Letterform</label><select id="font-select"><option value="playfair">Playfair Display · editorial</option><option value="cormorant">Cormorant Garamond · delicate</option><option value="lora">Lora · literary</option><option value="spectral">Spectral · graceful</option><option value="baskerville">Libre Baskerville · classic</option><option value="dm">DM Sans · modern</option><option value="georgia">Georgia · offline serif</option><option value="mono">Monospace · structured</option></select><div class="checks"><input type="checkbox" id="italic-check"><label for="italic-check">Italic letters</label></div></div><div class="field"><label for="flower-select">Flower collection</label><select id="flower-select"><option value="mixed">Wild meadow · mixed</option><option value="rose">Garden rose</option><option value="peony">Layered peony</option><option value="dahlia">Dahlia</option><option value="sakura">Cherry blossom</option><option value="sunflower">Sunflower</option><option value="daisy">Daisy</option><option value="tulip">Tulip</option><option value="lotus">Lotus</option><option value="poppy">Poppy</option><option value="lavender">Lavender</option></select></div><div class="field"><label for="bloom-animation">Bloom movement</label><select id="bloom-animation"><option value="species">Species bloom · natural opening</option><option value="unfurl">Petal unfurl</option><option value="spiral">Spiral blossom</option><option value="breath">Gentle breathing</option><option value="still">Still bloom</option></select></div><div class="field"><div class="field-head"><label for="slider-density">Vine density</label><output id="val-density">100%</output></div><input id="slider-density" type="range" min="0.3" max="2" step="0.1" value="1"></div><div class="field"><div class="field-head"><label for="slider-bloom">Flower abundance</label><output id="val-bloom">100%</output></div><input id="slider-bloom" type="range" min="0.2" max="2.2" step="0.1" value="1"></div><div class="field"><div class="field-head"><label for="slider-coverage">Flowers on letters</label><output id="val-coverage">65%</output></div><input id="slider-coverage" type="range" min="0" max="1.5" step="0.05" value="0.65"></div><div class="field"><div class="field-head"><label for="slider-length">Vine length</label><output id="val-length">100%</output></div><input id="slider-length" type="range" min="0.3" max="1.4" step="0.05" value="1"></div><div class="field"><div class="field-head"><label for="slider-scale">Letter size</label><output id="val-scale">100%</output></div><input id="slider-scale" type="range" min="0.6" max="1.6" step="0.05" value="1"></div><div class="field"><button id="resprout-btn">Re-sprout flowers ↻</button><p class="help">Style adjustments keep each letter’s seed. Re-sprout grows a new variation.</p></div></section>
+<span id="slot-small-wonders" hidden></span><section class="section" id="small-wonders"><h2>Small wonders</h2><label>Plant an emoji</label><div class="emoji-row" id="emoji-buttons"></div><p class="help">Paste any emoji into your words. Appearance follows your device’s emoji font.</p><div class="field"><div class="field-head"><label for="slider-critters">Butterflies &amp; bees</label><output id="val-critters">7</output></div><input id="slider-critters" type="range" min="0" max="18" step="1" value="7"></div><div class="checks"><input type="checkbox" id="sound-check"><label for="sound-check">Soft botanical chimes</label></div></section>
+<span id="slot-poster-controls" hidden></span><section class="section" id="poster-controls"><h2>Herbarium poster</h2><div class="checks"><input type="checkbox" id="poster-check"><label for="poster-check">Show specimen frame</label></div><div class="field"><label for="format-select">Canvas format</label><select id="format-select"><option value="free">Free canvas</option><option value="portrait">Portrait · 3:4</option><option value="square">Square · 1:1</option><option value="landscape">Landscape · 4:3</option></select></div><div class="checks"><input type="checkbox" id="guides-check"><label for="guides-check">Alignment &amp; safe-area guides</label></div><div class="selection-box"><label>Move selected word</label><div class="move-controls"><button data-move="-10,0" aria-label="Move word left">←</button><button data-move="0,-10" aria-label="Move word up">↑</button><button data-move="0,10" aria-label="Move word down">↓</button><button data-move="10,0" aria-label="Move word right">→</button><button id="center-btn">Center</button></div><p class="help">On the canvas: arrow keys move; Shift + arrows moves 10×.</p></div></section>
+<span id="slot-preset-controls" hidden></span><section class="section" id="preset-controls"><h2>Seed specimens</h2><div class="row presets"><button data-preset="bloom">bloom</button><button data-preset="botanica">botanica</button><button data-preset="wildflower">wildflower</button><button data-preset="flourish">flourish</button></div><div class="row draft-actions field"><button id="restore-btn">Restore last garden</button><span class="help" id="save-status">Saved on this device as you work.</span></div></section></aside></main>
+<nav class="mobile-dock" id="mobile-dock" aria-label="Editing tools">
+  <button id="mobile-write" aria-controls="mobile-sheet" aria-expanded="false"><span class="dock-mark" aria-hidden="true">T<span class="text-caret">|</span></span><span>Write</span></button>
+  <button id="mobile-style" aria-controls="mobile-sheet" aria-expanded="false"><span class="dock-mark dock-serif" aria-hidden="true">Aa</span><span>Style</span></button>
+  <button id="mobile-flowers" aria-controls="mobile-sheet" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 12C4 12 6 3 10 5c0-6 8-3 5 2 6-3 9 4 3 6 5 4-1 9-5 4-2 6-9 2-6-3-6 0-5-7 0-6"/><circle cx="12" cy="12" r="2"/></svg><span>Flowers</span></button>
+  <button id="mobile-garden" aria-controls="mobile-sheet" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 20C3 12 7 5 20 4c0 12-8 17-14 16Z"/><path d="m5 21 10-11"/></svg><span>Garden</span></button>
+</nav>
+<dialog id="mobile-sheet" class="mobile-sheet" aria-labelledby="mobile-sheet-title">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-heading"><div><p class="eyebrow">Type Garden</p><h2 id="mobile-sheet-title">Your words</h2></div><button id="mobile-sheet-close">Done</button></div>
+  <div id="mobile-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="sheet-tabs" id="mobile-sheet-tabs" role="group" aria-label="Settings category"><button id="sheet-write" aria-pressed="false">Write</button><button id="sheet-style" aria-pressed="false">Style</button><button id="sheet-flowers" aria-pressed="false">Flowers</button><button id="sheet-garden" aria-pressed="false">Garden</button></div>
+  <div class="sheet-body" id="mobile-sheet-body">
+    <div class="mobile-pane" id="mobile-pane-words" hidden></div>
+    <div class="mobile-pane" id="mobile-pane-style" hidden><div class="field mobile-selection"><label for="mobile-word-select">Choose a word</label><select id="mobile-word-select"><option value="">Select a word</option></select></div></div>
+    <div class="mobile-pane" id="mobile-pane-flowers" hidden></div>
+    <div class="mobile-pane" id="mobile-pane-garden" hidden></div>
+    <div class="mobile-pane" id="mobile-pane-export" hidden></div>
+  </div>
+</dialog>
+
+<footer><span>Made to grow slowly.</span><span>Original concept by <a href="https://aksingh4440.myportfolio.com/" target="_blank" rel="noopener noreferrer">anubhav</a></span></footer><div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+<script>
+        const PALETTES = {
+            classic: {
+                id: 'classic',
+                name: 'Classic Botanical',
+                bg: '#f6f3ec',
+                ink: '#1e1e1c',
+                stems: ['#3b5e42', '#4c7048', '#2f4b34', '#5c7c54', '#687d52'],
+                leaves: ['#4c7048', '#688b58', '#3b5e42', '#7a9a68', '#8aa372', '#526e48'],
+                flowers: [
+                    { main: '#e26d5c', center: '#f6bd60', dark: '#b84a39' }, // Terracotta Coral
+                    { main: '#f4a261', center: '#5c3d2e', dark: '#d67b38' }, // Marigold
+                    { main: '#e899a8', center: '#f6bd60', dark: '#c76d7e' }, // Blossom Rose
+                    { main: '#8196c4', center: '#f4d35e', dark: '#5b709e' }, // Periwinkle
+                    { main: '#f6bd60', center: '#6b4226', dark: '#d99b38' }, // Buttercup
+                    { main: '#f2e8dc', center: '#e26d5c', dark: '#d5c5b3' }  // Cream Jasmine
+                ],
+                witherStem: '#8c6d53',
+                witherLeaf: '#a67b5b'
+            },
+            midnight: {
+                id: 'midnight',
+                name: 'Midnight Herbarium',
+                bg: '#131815',
+                ink: '#f0ece1',
+                stems: ['#528265', '#6b9e78', '#3e6b52', '#7fb088'],
+                leaves: ['#528265', '#76a884', '#447257', '#94bfa0', '#608c6c'],
+                flowers: [
+                    { main: '#f28482', center: '#f6bd60', dark: '#c95b59' },
+                    { main: '#f6bd60', center: '#3d2618', dark: '#cfa93a' },
+                    { main: '#b8b8ff', center: '#ffe66d', dark: '#8383d1' },
+                    { main: '#ffcad4', center: '#e26d5c', dark: '#d496a2' },
+                    { main: '#95d5b2', center: '#f6bd60', dark: '#67a684' }
+                ],
+                witherStem: '#6e5a48',
+                witherLeaf: '#856b54'
+            },
+            autumn: {
+                id: 'autumn',
+                name: 'Autumn Harvest',
+                bg: '#f4ede2',
+                ink: '#2b211c',
+                stems: ['#6b533b', '#7d5a3c', '#544a32', '#8c6239'],
+                leaves: ['#bc6c25', '#dda15e', '#8c4a27', '#606c38', '#9e582f', '#c97d32'],
+                flowers: [
+                    { main: '#bc4749', center: '#f2cc8f', dark: '#8c2d2f' },
+                    { main: '#e07a5f', center: '#3d405b', dark: '#b3563d' },
+                    { main: '#f2cc8f', center: '#6b3e26', dark: '#cca262' },
+                    { main: '#d4a373', center: '#4a2c1d', dark: '#a8794c' }
+                ],
+                witherStem: '#5c4636',
+                witherLeaf: '#7a5942'
+            },
+            sakura: {
+                id: 'sakura',
+                name: 'Sakura Spring',
+                bg: '#faf5f5',
+                ink: '#281e22',
+                stems: ['#4f6b56', '#5e4b52', '#647d68', '#485e4d'],
+                leaves: ['#749c75', '#8fb58d', '#5c8260', '#a3c49d'],
+                flowers: [
+                    { main: '#ffb7c5', center: '#e05780', dark: '#e68fa0' },
+                    { main: '#ffcad4', center: '#f4a261', dark: '#dfa0ac' },
+                    { main: '#f4978e', center: '#fff1e6', dark: '#cc6e66' },
+                    { main: '#ffffff', center: '#ffb7c5', dark: '#e6d8dc' }
+                ],
+                witherStem: '#8a6f74',
+                witherLeaf: '#b08d93'
+            },
+            swiss: {
+                id: 'swiss',
+                name: 'Swiss Botanical Poster',
+                bg: '#efece6',
+                ink: '#141413',
+                stems: ['#1f4e3d', '#2b6650', '#183b2e'],
+                leaves: ['#2b6650', '#3d8569', '#1f4e3d', '#57a184'],
+                flowers: [
+                    { main: '#e63946', center: '#ffb703', dark: '#b5222e' },
+                    { main: '#ffb703', center: '#141413', dark: '#d49600' },
+                    { main: '#219ebc', center: '#ffb703', dark: '#15748c' },
+                    { main: '#fb8500', center: '#141413', dark: '#c76900' }
+                ],
+                witherStem: '#70665c',
+                witherLeaf: '#8a7e72'
+            }
+        };
+
+        const STATE = {
+            palette: PALETTES.classic,
+            posterMode: false,
+            italicMode: false,
+            soundEnabled: false,
+            vineDensity: 1.0,
+            bloomRate: 1.0,
+            fontScale: 1.0,
+            critterTargetCount: 7,
+            words: [],          // Active word clusters on canvas
+            witheringItems: [], // Letters & vines currently withering away
+            particles: [],      // Falling petals, pollen, snip sparks
+            critters: [],       // Interactive Butterflies & Honeybees
+            cursorPos: { x: -999, y: -999 },
+            draggingWord: null,
+            dragOffset: { x: 0, y: 0 },
+            hasUserTyped: false,
+            specimenNumber: 42
+        };
+
+        const BUTTERFLY_SPECIES = [
+            { name: 'Monarch', primary: '#e87a3c', secondary: '#f6bd60', vein: '#221c18', spots: '#faf6f0' },
+            { name: 'Morpho', primary: '#4a88c7', secondary: '#80b6e8', vein: '#1b2838', spots: '#e8f4fc' },
+            { name: 'Swallowtail', primary: '#f3c846', secondary: '#fae28c', vein: '#242016', spots: '#d9534f' },
+            { name: 'Rosy Maple', primary: '#e88da2', secondary: '#f7d69c', vein: '#59333e', spots: '#fff5f7' },
+            { name: 'Emerald', primary: '#529975', secondary: '#98d4b2', vein: '#1b3629', spots: '#f4fce3' }
+        ];
+
+        /* ==========================================================================
+           2. CANVAS & PIXEL SAMPLING SETUP
+           ========================================================================== */
+        const canvas = document.getElementById('garden-canvas');
+        const ctx = canvas.getContext('2d');
+        
+
+        // Offscreen canvas for sampling actual pixel strokes of Playfair Display glyphs
+        const sampleCanvas = document.createElement('canvas');
+        const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+        sampleCanvas.width = 240;
+        sampleCanvas.height = 240;
+
+        let dpr = window.devicePixelRatio || 1;
+        let viewWidth = window.innerWidth;
+        let viewHeight = window.innerHeight;
+
+        function resizeCanvasBase() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            const rect = canvas.getBoundingClientRect();
+            viewWidth = rect.width;
+            viewHeight = rect.height;
+            canvas.width = viewWidth * dpr;
+            canvas.height = viewHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        
+
+        /* ==========================================================================
+           3. ORGANIC ACOUSTIC SOUND SYNTHESIS (TONE.JS)
+           ========================================================================== */
+        let polySynth = null;
+        const PENTATONIC_NOTES = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'];
+
+        function initAudio() {
+            if (polySynth) return;
+            try {
+                polySynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: {
+                        attack: 0.015,
+                        decay: 0.3,
+                        sustain: 0.05,
+                        release: 1.2
+                    }
+                }).toDestination();
+                polySynth.volume.value = -16;
+            } catch (e) {
+                console.warn('Audio init skipped:', e);
+            }
+        }
+
+        function playBotanicalSound(type = 'grow', charCode = 65) {
+            if (!STATE.soundEnabled) return;
+            initAudio();
+            if (!polySynth) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.context.resume();
+                }
+                if (type === 'grow') {
+                    const note = PENTATONIC_NOTES[charCode % PENTATONIC_NOTES.length];
+                    polySynth.triggerAttackRelease(note, '8n');
+                } else if (type === 'cut') {
+                    polySynth.triggerAttackRelease(['E5', 'A5'], '16n');
+                } else if (type === 'wither') {
+                    polySynth.triggerAttackRelease('C3', '8n');
+                } else if (type === 'clear') {
+                    polySynth.triggerAttackRelease(['C4', 'E4', 'G4', 'B4'], '4n');
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            STATE.soundEnabled = !STATE.soundEnabled;
+            document.getElementById('sound-icon-off').classList.toggle('hidden', STATE.soundEnabled);
+            document.getElementById('sound-icon-on').classList.toggle('hidden', !STATE.soundEnabled);
+            if (STATE.soundEnabled) {
+                initAudio();
+                playBotanicalSound('grow', 68);
+                showToast('Botanical soundscapes enabled');
+            } else {
+                showToast('Sound muted');
+            }
+        }
+
+        /* ==========================================================================
+           4. PROCEDURAL BOTANICAL GENERATOR (GLYPH SAMPLING, VINES, LEAVES, FLOWERS)
+           ========================================================================== */
+        function randomRange(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        function randomChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function getBaseFontSize() {
+            const base = viewWidth < 640 ? 64 : viewWidth < 1024 ? 88 : 108;
+            return Math.round(base * STATE.fontScale);
+        }
+
+        function getFontString(fontSize) {
+            const style = STATE.italicMode ? 'italic ' : '';
+            return `${style}500 ${fontSize}px ${STATE.fontFamily || "'Playfair Display', Georgia, serif"}`;
+        }
+
+        /**
+         * Samples actual filled pixels of a character rendered in Playfair Display
+         * so vines, leaves, and flowers sprout directly from the letter's serifs and stems!
+         */
+        function sampleGlyphPoints(char, fontSize) {
+            sampleCtx.clearRect(0, 0, sampleCanvas.width, sampleCanvas.height);
+            sampleCtx.font = getFontString(fontSize);
+            sampleCtx.textBaseline = 'alphabetic';
+            sampleCtx.fillStyle = '#000';
+
+            const metrics = sampleCtx.measureText(char);
+            const width = Math.max(metrics.width, fontSize * 0.3);
+            const drawX = 40;
+            const drawY = 160;
+
+            sampleCtx.fillText(char, drawX, drawY);
+
+            const imgData = sampleCtx.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
+            const points = [];
+            const step = 4;
+
+            for (let y = 20; y < sampleCanvas.height - 20; y += step) {
+                for (let x = 20; x < sampleCanvas.width - 20; x += step) {
+                    const alpha = imgData[(y * sampleCanvas.width + x) * 4 + 3];
+                    if (alpha > 140) {
+                        points.push({
+                            x: x - drawX,
+                            y: y - drawY
+                        });
+                    }
+                }
+            }
+
+            // Fallback if character is whitespace or very thin
+            if (points.length === 0) {
+                points.push({ x: width * 0.5, y: -fontSize * 0.3 });
+            }
+
+            return { points, width };
+        }
+
+        /**
+         * Generates organic cubic bezier vines, curling tendrils, leaves, and multi-petal flowers
+         * anchored to a specific letter glyph.
+         */
+        function generateBotanicalAttachments(char, fontSize, prevLetterEnd = null) {
+            const { points, width } = sampleGlyphPoints(char, fontSize);
+            const palette = STATE.palette;
+            const vines = [];
+            const surfaceFlowers = [];
+
+            // Number of vines scales with slider
+            const numVines = Math.max(1, Math.round(randomRange(2.2, 4.2) * STATE.vineDensity));
+
+            for (let i = 0; i < numVines; i++) {
+                const anchor = randomChoice(points);
+                // Prefer sprouting upwards and outwards like sun-seeking shoots
+                const baseAngle = randomRange(-Math.PI * 0.95, -Math.PI * 0.05) + (Math.random() < 0.3 ? randomRange(0.2, Math.PI * 0.8) : 0);
+                const length = randomRange(fontSize * 0.42, fontSize * 0.98) * (STATE.vineLength || 1) * (0.75 + STATE.vineDensity * 0.25);
+
+                const p0 = { x: anchor.x, y: anchor.y };
+                const ctrlAngle1 = baseAngle + randomRange(-0.8, 0.8);
+                const ctrlAngle2 = baseAngle + randomRange(-1.1, 1.1);
+
+                const p1 = {
+                    x: p0.x + Math.cos(ctrlAngle1) * (length * 0.38),
+                    y: p0.y + Math.sin(ctrlAngle1) * (length * 0.38)
+                };
+                const p2 = {
+                    x: p0.x + Math.cos(ctrlAngle2) * (length * 0.72),
+                    y: p0.y + Math.sin(ctrlAngle2) * (length * 0.72)
+                };
+                const p3 = {
+                    x: p0.x + Math.cos(baseAngle) * length,
+                    y: p0.y + Math.sin(baseAngle) * length
+                };
+
+                // Generate leaves along the stem
+                const leaves = [];
+                const leafCount = Math.floor(randomRange(2, 5) * STATE.vineDensity);
+                for (let l = 0; l < leafCount; l++) {
+                    const t = randomRange(0.22, 0.86);
+                    const side = l % 2 === 0 ? 1 : -1;
+                    leaves.push({
+                        t,
+                        side,
+                        angleOffset: side * randomRange(0.45, 1.05),
+                        size: randomRange(7, 15) * Math.sqrt(STATE.fontScale),
+                        color: randomChoice(palette.leaves),
+                        type: Math.random() > 0.35 ? 'pointed' : 'round'
+                    });
+                }
+
+                // Generate curling tendril at tip or mid-branch
+                const hasTendril = Math.random() < 0.65;
+                const tendrilDir = Math.random() < 0.5 ? 1 : -1;
+
+                // Decide if this vine tips with a flower or berry cluster
+                let tipFlower = null;
+                if (Math.random() < 0.55 * STATE.bloomRate) {
+                    tipFlower = createFlowerSpec(0, 0, fontSize, 0.72);
+                }
+
+                vines.push({
+                    p0, p1, p2, p3,
+                    color: randomChoice(palette.stems),
+                    thickness: randomRange(1.4, 2.5) * Math.sqrt(STATE.fontScale),
+                    leaves,
+                    hasTendril,
+                    tendrilDir,
+                    tipFlower,
+                    delay: i * 0.08
+                });
+            }
+
+            // Generate 1-3 flowers blooming directly on the letter stroke junctions
+            const directFlowerCount = Math.round(randomRange(0.6, 2.2) * STATE.bloomRate * (STATE.coverage ?? 0.65));
+            for (let f = 0; f < directFlowerCount; f++) {
+                const anchor = randomChoice(points);
+                surfaceFlowers.push({
+                    ...createFlowerSpec(anchor.x, anchor.y, fontSize, randomRange(0.75, 1.15)),
+                    delay: randomRange(0.12, 0.38)
+                });
+            }
+
+            // Optional connecting bridge vine from previous letter in the same word
+            let connectorVine = null;
+            if (prevLetterEnd && points.length > 0) {
+                const rightAnchor = points.reduce((minP, p) => (p.x < minP.x ? p : minP), points[0]);
+                const p0 = { x: prevLetterEnd.x, y: prevLetterEnd.y };
+                const p3 = { x: rightAnchor.x, y: rightAnchor.y };
+                const midX = (p0.x + p3.x) * 0.5;
+                const sag = randomRange(12, 32);
+                connectorVine = {
+                    p0,
+                    p1: { x: midX - 10, y: Math.min(p0.y, p3.y) + sag },
+                    p2: { x: midX + 10, y: Math.max(p0.y, p3.y) - sag * 0.6 },
+                    p3,
+                    color: randomChoice(palette.stems),
+                    thickness: 1.5 * Math.sqrt(STATE.fontScale),
+                    leaves: [
+                        {
+                            t: 0.5,
+                            side: 1,
+                            angleOffset: 0.7,
+                            size: 9 * Math.sqrt(STATE.fontScale),
+                            color: randomChoice(palette.leaves),
+                            type: 'pointed'
+                        }
+                    ]
+                };
+            }
+
+            // Find a rightmost point for the next letter's connector vine
+            const rightmostPoint = points.reduce((maxP, p) => (p.x > maxP.x ? p : maxP), points[0]);
+
+            return {
+                width,
+                vines,
+                surfaceFlowers,
+                connectorVine,
+                rightmostPoint
+            };
+        }
+
+        function createFlowerSpec(x, y, fontSize, scaleMult = 1) {
+            const swatch = randomChoice(STATE.palette.flowers);
+            const speciesRoll = Math.random();
+            let species = 'cosmos'; // multi-petal daisy/cosmos
+            if (speciesRoll < 0.25) species = 'poppy';
+            else if (speciesRoll < 0.45) species = 'rosette';
+            else if (speciesRoll < 0.60) species = 'berries';
+
+            return {
+                x,
+                y,
+                species,
+                petalCount: species === 'poppy' ? 5 : species === 'rosette' ? 8 : Math.floor(randomRange(6, 10)),
+                radius: randomRange(8, 16) * Math.sqrt(STATE.fontScale) * scaleMult,
+                rotation: randomRange(0, Math.PI * 2),
+                rotSpeed: randomRange(-0.003, 0.003),
+                swatch
+            };
+        }
+
+        /* ==========================================================================
+           5. WORD & LETTER MANAGEMENT
+           ========================================================================== */
+        function createNewWord(x, y) {
+            const word = {
+                id: Date.now() + Math.random(),
+                x: x !== undefined ? x : viewWidth * 0.5,
+                y: y !== undefined ? y : viewHeight * 0.54,
+                letters: [],
+                isCut: false // becomes true when spacebar snips the word
+            };
+            STATE.words.push(word);
+            return word;
+        }
+
+        function getActiveWord() {
+            if (STATE.words.length === 0) {
+                return createNewWord();
+            }
+            const lastWord = STATE.words[STATE.words.length - 1];
+            if (lastWord.isCut) {
+                // Position new word organically after or below previous word
+                const lastBounds = getWordWidth(lastWord);
+                let nextX = lastWord.x + lastBounds * 0.5 + getBaseFontSize() * 0.65;
+                let nextY = lastWord.y + randomRange(-12, 12);
+
+                const margin = viewWidth < 640 ? 60 : 140;
+                if (nextX > viewWidth - margin) {
+                    nextX = Math.max(margin + 60, viewWidth * randomRange(0.28, 0.45));
+                    nextY = lastWord.y + getBaseFontSize() * 1.25;
+                    if (nextY > viewHeight - 110) {
+                        nextY = randomRange(140, viewHeight * 0.45);
+                    }
+                }
+                return createNewWord(nextX, nextY);
+            }
+            return lastWord;
+        }
+
+        function getWordWidth(word) {
+            return word.letters.reduce((sum, l) => sum + l.width + l.kerning, 0);
+        }
+
+        function recalculateWordLayout(word, centerAdjust = false) {
+            const totalW = getWordWidth(word);
+            let curX = -totalW * 0.5;
+            word.letters.forEach((letter) => {
+                letter.localX = curX;
+                curX += letter.width + letter.kerning;
+            });
+        }
+
+        function legacyAddCharacter(char) {
+            const fontSize = getBaseFontSize();
+            const word = getActiveWord();
+
+            let prevEnd = null;
+            if (word.letters.length > 0) {
+                const prev = word.letters[word.letters.length - 1];
+                prevEnd = {
+                    x: -prev.width + prev.rightmostPoint.x,
+                    y: prev.rightmostPoint.y
+                };
+            }
+
+            const attachments = generateBotanicalAttachments(char, fontSize, prevEnd);
+
+            const letterObj = {
+                char,
+                fontSize,
+                width: attachments.width,
+                kerning: fontSize * 0.02,
+                localX: 0,
+                localY: 0,
+                spawnTime: performance.now(),
+                growth: 0, // animates 0 -> 1
+                vines: attachments.vines,
+                surfaceFlowers: attachments.surfaceFlowers,
+                connectorVine: attachments.connectorVine,
+                rightmostPoint: attachments.rightmostPoint,
+                swayPhase: Math.random() * Math.PI * 2
+            };
+
+            word.letters.push(letterObj);
+            recalculateWordLayout(word);
+
+            // Spawn subtle pollen particles around new letter
+            const worldX = word.x + letterObj.localX + letterObj.width * 0.5;
+            const worldY = word.y;
+            spawnPollenBurst(worldX, worldY - fontSize * 0.35, 5);
+            playBotanicalSound('grow', char.charCodeAt(0));
+        }
+
+        /**
+         * Spacebar action: "space cuts" — snips the vine and starts a fresh word group
+         */
+        function cutActiveWord() {
+            if (STATE.words.length === 0) return;
+            const lastWord = STATE.words[STATE.words.length - 1];
+            if (lastWord.letters.length === 0) return;
+
+            lastWord.isCut = true;
+            const lastLetter = lastWord.letters[lastWord.letters.length - 1];
+            const snipX = lastWord.x + lastLetter.localX + lastLetter.width + 12;
+            const snipY = lastWord.y - lastLetter.fontSize * 0.3;
+
+            // Visual snip effect (tiny falling leaf cuttings)
+            for (let i = 0; i < 7; i++) {
+                STATE.particles.push({
+                    type: 'snip',
+                    x: snipX,
+                    y: snipY,
+                    vx: randomRange(-2.2, 2.5),
+                    vy: randomRange(-3.0, -0.5),
+                    size: randomRange(4, 8),
+                    rotation: randomRange(0, Math.PI * 2),
+                    vRot: randomRange(-0.12, 0.12),
+                    color: randomChoice(STATE.palette.leaves),
+                    alpha: 1,
+                    life: 1
+                });
+            }
+            playBotanicalSound('cut');
+        }
+
+        /**
+         * Backspace action: "backspace withers" — turns the most recent letter & its vines
+         * autumn-brown, shrinks them, and drops falling petals.
+         */
+        function witherLastCharacter() {
+            // Find last non-empty word
+            while (STATE.words.length > 0 && STATE.words[STATE.words.length - 1].letters.length === 0) {
+                STATE.words.pop();
+            }
+            if (STATE.words.length === 0) return;
+
+            const word = STATE.words[STATE.words.length - 1];
+            const popped = word.letters.pop();
+            if (!popped) return;
+
+            const worldX = word.x + popped.localX;
+            const worldY = word.y + popped.localY;
+
+            recalculateWordLayout(word);
+            if (word.letters.length === 0) {
+                STATE.words.pop();
+            } else {
+                word.isCut = false;
+            }
+
+            // Add to withering queue for smooth autumn-decay animation
+            STATE.witheringItems.push({
+                ...popped,
+                worldX,
+                worldY,
+                witherProgress: 0
+            });
+
+            // Drop petals from its flowers
+            popped.surfaceFlowers.forEach(f => {
+                spawnFallingPetals(worldX + f.x, worldY + f.y, f.swatch.main, 4);
+            });
+            popped.vines.forEach(v => {
+                if (v.tipFlower) {
+                    spawnFallingPetals(worldX + v.p3.x, worldY + v.p3.y, v.tipFlower.swatch.main, 3);
+                }
+            });
+
+            playBotanicalSound('wither');
+        }
+
+        /**
+         * Enter action: "enter clears" — scatters all words & petals gracefully across the breeze
+         */
+        function clearEntireGarden() {
+            if (STATE.words.length === 0) return;
+
+            STATE.words.forEach(word => {
+                word.letters.forEach(letter => {
+                    const wx = word.x + letter.localX;
+                    const wy = word.y + letter.localY;
+                    STATE.witheringItems.push({
+                        ...letter,
+                        worldX: wx,
+                        worldY: wy,
+                        witherProgress: 0,
+                        windBlown: true
+                    });
+                    letter.surfaceFlowers.forEach(f => {
+                        spawnFallingPetals(wx + f.x, wy + f.y, f.swatch.main, 3);
+                    });
+                });
+            });
+
+            STATE.words = [];
+            scareAllCritters();
+            playBotanicalSound('clear');
+        }
+
+        function spawnPollenBurst(x, y, count = 5) {
+            const flowerColors = STATE.palette.flowers.map(f => f.main);
+            for (let i = 0; i < count; i++) {
+                STATE.particles.push({
+                    type: 'pollen',
+                    x: x + randomRange(-15, 15),
+                    y: y + randomRange(-15, 15),
+                    vx: randomRange(-0.8, 0.8),
+                    vy: randomRange(-1.6, -0.4),
+                    size: randomRange(2, 4.5),
+                    color: randomChoice(flowerColors),
+                    alpha: 0.9,
+                    life: 1
+                });
+            }
+        }
+
+        function spawnFallingPetals(x, y, color, count = 4) {
+            for (let i = 0; i < count; i++) {
+                STATE.particles.push({
+                    type: 'petal',
+                    x: x + randomRange(-8, 8),
+                    y: y + randomRange(-8, 8),
+                    vx: randomRange(-1.5, 2.2),
+                    vy: randomRange(-1.2, 1.5),
+                    size: randomRange(5, 9),
+                    rotation: randomRange(0, Math.PI * 2),
+                    vRot: randomRange(-0.08, 0.08),
+                    color,
+                    alpha: 1,
+                    life: 1
+                });
+            }
+        }
+
+        /* ==========================================================================
+           6. BEZIER MATH & BOTANICAL RENDERING ENGINE
+           ========================================================================== */
+        function getCubicBezierPoint(t, p0, p1, p2, p3) {
+            const u = 1 - t;
+            const tt = t * t;
+            const uu = u * u;
+            const uuu = uu * u;
+            const ttt = tt * t;
+
+            return {
+                x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+                y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+            };
+        }
+
+        function getCubicBezierTangent(t, p0, p1, p2, p3) {
+            const u = 1 - t;
+            const dx = 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x);
+            const dy = 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y);
+            return Math.atan2(dy, dx);
+        }
+
+        function easeOutBack(x) {
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+        }
+
+        function easeOutCubic(x) {
+            return 1 - Math.pow(1 - x, 3);
+        }
+
+        function drawPartialCubicBezier(context, p0, p1, p2, p3, progress, swayX = 0, swayY = 0) {
+            if (progress <= 0.01) return;
+            const steps = Math.max(4, Math.floor(progress * 20));
+            context.beginPath();
+            context.moveTo(p0.x, p0.y);
+            for (let i = 1; i <= steps; i++) {
+                const t = (i / steps) * progress;
+                const pt = getCubicBezierPoint(t, p0, p1, p2, p3);
+                context.lineTo(pt.x + swayX * t, pt.y + swayY * t);
+            }
+            context.stroke();
+        }
+
+        function drawLeaf(context, x, y, angle, size, color, type = 'pointed') {
+            if (size <= 0.5) return;
+            context.save();
+            context.translate(x, y);
+            context.rotate(angle);
+            context.fillStyle = color;
+
+            context.beginPath();
+            if (type === 'round') {
+                context.moveTo(0, 0);
+                context.bezierCurveTo(size * 0.3, -size * 0.55, size * 0.85, -size * 0.45, size, 0);
+                context.bezierCurveTo(size * 0.85, size * 0.45, size * 0.3, size * 0.55, 0, 0);
+            } else {
+                context.moveTo(0, 0);
+                context.bezierCurveTo(size * 0.35, -size * 0.42, size * 0.8, -size * 0.25, size, 0);
+                context.bezierCurveTo(size * 0.8, size * 0.25, size * 0.35, size * 0.42, 0, 0);
+            }
+            context.closePath();
+            context.fill();
+
+            // Subtle leaf center midrib vein
+            context.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+            context.lineWidth = 0.7;
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.lineTo(size * 0.75, 0);
+            context.stroke();
+
+            context.restore();
+        }
+
+        function drawTendrilSpiral(context, startX, startY, baseAngle, dir, progress, color, thickness) {
+            if (progress <= 0.05) return;
+            context.save();
+            context.strokeStyle = color;
+            context.lineWidth = Math.max(0.7, thickness * 0.65);
+            context.lineCap = 'round';
+            context.beginPath();
+            context.moveTo(startX, startY);
+
+            const maxLoops = 2.1 * progress;
+            const steps = 18;
+            let cx = startX;
+            let cy = startY;
+            for (let i = 1; i <= steps; i++) {
+                const f = i / steps;
+                const theta = baseAngle + dir * f * maxLoops * Math.PI * 2;
+                const r = (1 - f * 0.65) * 2.2;
+                cx += Math.cos(theta) * r;
+                cy += Math.sin(theta) * r;
+                context.lineTo(cx, cy);
+            }
+            context.stroke();
+            context.restore();
+        }
+
+        function drawFlower(context, flower, x, y, scale, time) {
+            if (scale <= 0.02) return;
+            const r = flower.radius * scale;
+            const rot = flower.rotation + time * flower.rotSpeed;
+
+            context.save();
+            context.translate(x, y);
+            context.rotate(rot);
+
+            if (flower.species === 'berries') {
+                const offsets = [
+                    { dx: 0, dy: -r * 0.42 },
+                    { dx: -r * 0.4, dy: r * 0.3 },
+                    { dx: r * 0.4, dy: r * 0.3 }
+                ];
+                offsets.forEach(off => {
+                    context.fillStyle = flower.swatch.main;
+                    context.beginPath();
+                    context.arc(off.dx, off.dy, r * 0.38, 0, Math.PI * 2);
+                    context.fill();
+
+                    context.fillStyle = 'rgba(255,255,255,0.35)';
+                    context.beginPath();
+                    context.arc(off.dx - r * 0.1, off.dy - r * 0.1, r * 0.1, 0, Math.PI * 2);
+                    context.fill();
+                });
+                context.restore();
+                return;
+            }
+
+            // Draw multi-layered petals
+            const count = flower.petalCount;
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                context.save();
+                context.rotate(angle);
+
+                context.fillStyle = flower.swatch.main;
+                context.beginPath();
+                if (flower.species === 'poppy') {
+                    context.moveTo(0, 0);
+                    context.bezierCurveTo(r * 0.35, -r * 0.65, r * 0.95, -r * 0.55, r, 0);
+                    context.bezierCurveTo(r * 0.95, r * 0.55, r * 0.35, r * 0.65, 0, 0);
+                } else {
+                    context.moveTo(0, 0);
+                    context.bezierCurveTo(r * 0.35, -r * 0.36, r * 0.92, -r * 0.28, r * 1.05, 0);
+                    context.bezierCurveTo(r * 0.92, r * 0.28, r * 0.35, r * 0.36, 0, 0);
+                }
+                context.closePath();
+                context.fill();
+
+                // Subtle petal crease line
+                context.strokeStyle = flower.swatch.dark || 'rgba(0,0,0,0.12)';
+                context.globalAlpha = 0.25;
+                context.lineWidth = 0.7;
+                context.beginPath();
+                context.moveTo(r * 0.15, 0);
+                context.lineTo(r * 0.72, 0);
+                context.stroke();
+
+                context.restore();
+            }
+
+            // Flower Pistil / Stamen Center
+            context.fillStyle = flower.swatch.center;
+            context.beginPath();
+            context.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+            context.fill();
+
+            // Delicate pollen dots ring
+            context.fillStyle = flower.swatch.dark || STATE.palette.ink;
+            context.globalAlpha = 0.45;
+            for (let d = 0; d < 6; d++) {
+                const da = (d / 6) * Math.PI * 2;
+                context.beginPath();
+                context.arc(Math.cos(da) * r * 0.36, Math.sin(da) * r * 0.36, Math.max(0.8, r * 0.06), 0, Math.PI * 2);
+                context.fill();
+            }
+
+            context.restore();
+        }
+
+        function renderBotanicalLetter(context, letter, worldX, worldY, time, isWithering = false) {
+            const elapsed = STATE.still ? 10 : Math.max(0, (time - letter.spawnTime) * 0.001);
+            letter.growth = isWithering ? (1 - letter.witherProgress) : Math.min(1, elapsed / 0.85);
+
+            const charScale = isWithering
+                ? Math.max(0, 1 - letter.witherProgress * 0.65)
+                : easeOutCubic(Math.min(1, elapsed / 0.42));
+
+            const breeze = STATE.still ? 0 : Math.sin(time * 0.0018 + letter.swayPhase) * 1.2;
+            const pal = STATE.palette;
+
+            context.save();
+            context.translate(worldX, worldY);
+
+            if (isWithering) {
+                context.globalAlpha = Math.max(0, 1 - letter.witherProgress);
+                if (letter.windBlown) {
+                    context.translate(letter.witherProgress * 48, -letter.witherProgress * 22);
+                    context.rotate(letter.witherProgress * 0.25);
+                } else {
+                    context.translate(0, letter.witherProgress * 18);
+                }
+            }
+
+            // 1. Draw Connecting Bridge Vine between letters
+            if (letter.connectorVine) {
+                const cv = letter.connectorVine;
+                const connProg = isWithering ? (1 - letter.witherProgress) : Math.min(1, Math.max(0, (elapsed - 0.08) / 0.55));
+                context.strokeStyle = isWithering ? pal.witherStem : cv.color;
+                context.lineWidth = cv.thickness;
+                context.lineCap = 'round';
+                drawPartialCubicBezier(context, cv.p0, cv.p1, cv.p2, cv.p3, easeOutCubic(connProg), breeze * 0.4, 0);
+
+                if (connProg > 0.5 && cv.leaves) {
+                    cv.leaves.forEach(lf => {
+                        const pt = getCubicBezierPoint(lf.t, cv.p0, cv.p1, cv.p2, cv.p3);
+                        const tan = getCubicBezierTangent(lf.t, cv.p0, cv.p1, cv.p2, cv.p3);
+                        const lScale = easeOutBack(Math.min(1, (connProg - 0.5) * 2));
+                        drawLeaf(context, pt.x, pt.y, tan + lf.angleOffset, lf.size * lScale, isWithering ? pal.witherLeaf : lf.color, lf.type);
+                    });
+                }
+            }
+
+            // 2. Draw Playfair Display Serif Character
+            context.save();
+            context.scale(charScale, charScale);
+            context.font = getFontString(letter.fontSize);
+            context.textBaseline = 'alphabetic';
+            context.fillStyle = isWithering ? pal.witherStem : pal.ink;
+            context.fillText(letter.char, 0, 0);
+            context.restore();
+
+            // 3. Draw Sprouting Vines, Leaves, Tendrils & Tip Flowers
+            letter.vines.forEach(vine => {
+                const rawProg = isWithering
+                    ? Math.max(0, 1 - letter.witherProgress * 1.1)
+                    : Math.min(1, Math.max(0, (elapsed - vine.delay) / 0.65));
+                if (rawProg <= 0.01) return;
+
+                const vineProg = easeOutCubic(rawProg);
+                context.strokeStyle = isWithering ? pal.witherStem : vine.color;
+                context.lineWidth = vine.thickness;
+                context.lineCap = 'round';
+
+                drawPartialCubicBezier(context, vine.p0, vine.p1, vine.p2, vine.p3, vineProg, breeze, breeze * 0.5);
+
+                // Leaves along the vine
+                vine.leaves.forEach(lf => {
+                    if (vineProg > lf.t) {
+                        const leafGrow = easeOutBack(Math.min(1, (vineProg - lf.t) / (1 - lf.t + 0.15)));
+                        const pt = getCubicBezierPoint(lf.t, vine.p0, vine.p1, vine.p2, vine.p3);
+                        const tan = getCubicBezierTangent(lf.t, vine.p0, vine.p1, vine.p2, vine.p3);
+                        const lx = pt.x + breeze * lf.t;
+                        const ly = pt.y + breeze * 0.5 * lf.t;
+                        drawLeaf(
+                            context,
+                            lx,
+                            ly,
+                            tan + lf.angleOffset + (STATE.still ? 0 : Math.sin(time * 0.0025 + lf.t * 4) * 0.04),
+                            lf.size * leafGrow,
+                            isWithering ? pal.witherLeaf : lf.color,
+                            lf.type
+                        );
+                    }
+                });
+
+                // Curling Tendril at Vine Tip
+                const tipX = vine.p3.x + breeze;
+                const tipY = vine.p3.y + breeze * 0.5;
+                const tipTan = getCubicBezierTangent(0.98, vine.p0, vine.p1, vine.p2, vine.p3);
+
+                if (vine.hasTendril && vineProg > 0.72) {
+                    const tProg = Math.min(1, (vineProg - 0.72) / 0.28);
+                    drawTendrilSpiral(
+                        context,
+                        tipX,
+                        tipY,
+                        tipTan,
+                        vine.tendrilDir,
+                        tProg,
+                        isWithering ? pal.witherStem : vine.color,
+                        vine.thickness
+                    );
+                }
+
+                // Tip Flower
+                if (vine.tipFlower && vineProg > 0.78 && !isWithering) {
+                    const fScale = STATE.still ? 1 : Math.min(1, Math.max(0, (elapsed - vine.delay - 0.55) / (vine.tipFlower.bloomDuration || 1.4)));
+                    drawFlower(context, vine.tipFlower, tipX, tipY, fScale, time);
+                }
+            });
+
+            // 4. Draw Surface Flowers directly on the letter strokes
+            if (!isWithering) {
+                letter.surfaceFlowers.forEach(flower => {
+                    const rawF = Math.min(1, Math.max(0, (elapsed - flower.delay) / (flower.bloomDuration || 1.4)));
+                    if (rawF > 0.01) {
+                        const fScale = rawF;
+                        drawFlower(
+                            context,
+                            flower,
+                            flower.x + breeze * 0.25,
+                            flower.y + breeze * 0.15,
+                            fScale,
+                            time
+                        );
+                    }
+                });
+            }
+
+            context.restore();
+        }
+
+        function updateAndRenderWitheringAndParticles(context, time) {
+            // 1. Update & Render Withering Letters
+            for (let i = STATE.witheringItems.length - 1; i >= 0; i--) {
+                const item = STATE.witheringItems[i];
+                item.witherProgress += item.windBlown ? 0.024 : 0.032;
+                if (item.witherProgress >= 1) {
+                    STATE.witheringItems.splice(i, 1);
+                } else {
+                    renderBotanicalLetter(context, item, item.worldX, item.worldY, time, true);
+                }
+            }
+
+            // 2. Update & Render Pollen, Falling Petals, and Snip Cuttings
+            for (let i = STATE.particles.length - 1; i >= 0; i--) {
+                const p = STATE.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.018;
+
+                if (p.type === 'petal' || p.type === 'snip') {
+                    p.vy += 0.045; // gentle gravity
+                    p.vx += Math.sin(time * 0.005 + i) * 0.03; // breeze flutter
+                    p.rotation += p.vRot;
+                }
+
+                if (p.life <= 0) {
+                    STATE.particles.splice(i, 1);
+                    continue;
+                }
+
+                context.save();
+                context.globalAlpha = Math.max(0, p.life * p.alpha);
+                context.translate(p.x, p.y);
+                if (p.rotation) context.rotate(p.rotation);
+
+                context.fillStyle = p.color;
+                if (p.type === 'pollen') {
+                    context.beginPath();
+                    context.arc(0, 0, p.size, 0, Math.PI * 2);
+                    context.fill();
+                } else {
+                    context.beginPath();
+                    context.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                    context.fill();
+                }
+                context.restore();
+            }
+        }
+
+        /* ==========================================================================
+           4B. BUTTERFLIES & HONEYBEES SIMULATION ENGINE
+           ========================================================================== */
+        function createCritter(forcedType = null, spawnAtEdge = false) {
+            const isButterfly = forcedType ? forcedType === 'butterfly' : Math.random() < 0.58;
+            let x = randomRange(viewWidth * 0.15, viewWidth * 0.85);
+            let y = randomRange(viewHeight * 0.18, viewHeight * 0.82);
+
+            if (spawnAtEdge) {
+                const edge = Math.floor(Math.random() * 4);
+                if (edge === 0) { x = -30; y = randomRange(60, viewHeight - 60); }
+                else if (edge === 1) { x = viewWidth + 30; y = randomRange(60, viewHeight - 60); }
+                else if (edge === 2) { x = randomRange(60, viewWidth - 60); y = -30; }
+                else { x = randomRange(60, viewWidth - 60); y = viewHeight + 30; }
+            }
+
+            const angle = randomRange(0, Math.PI * 2);
+            const paletteFlower = randomChoice(STATE.palette.flowers);
+            const species = Math.random() < 0.45
+                ? {
+                    name: 'Seasonal',
+                    primary: paletteFlower.main,
+                    secondary: paletteFlower.center,
+                    vein: STATE.palette.ink,
+                    spots: '#ffffff'
+                }
+                : randomChoice(BUTTERFLY_SPECIES);
+
+            return {
+                id: Math.random(),
+                type: isButterfly ? 'butterfly' : 'bee',
+                x,
+                y,
+                vx: Math.cos(angle) * (isButterfly ? 1.4 : 2.2),
+                vy: Math.sin(angle) * (isButterfly ? 1.4 : 2.2),
+                heading: angle,
+                baseSpeed: isButterfly ? randomRange(1.25, 1.95) : randomRange(2.1, 3.0),
+                size: isButterfly ? randomRange(11, 16) : randomRange(6.5, 8.5),
+                wingPhase: Math.random() * Math.PI * 2,
+                wanderAngle: angle,
+                state: 'wandering', // 'wandering' | 'approaching' | 'perched'
+                targetFlower: null,
+                stateTimer: randomRange(90, 260),
+                species,
+                hoverOffset: Math.random() * Math.PI * 2
+            };
+        }
+
+        function syncCritterPopulation() {
+            while (STATE.critters.length < STATE.critterTargetCount) {
+                STATE.critters.push(createCritter(null, STATE.critters.length > 0));
+            }
+            while (STATE.critters.length > STATE.critterTargetCount) {
+                STATE.critters.pop();
+            }
+        }
+
+        function updateCritterCount(val) {
+            const count = parseInt(val, 10);
+            STATE.critterTargetCount = count;
+            document.getElementById('val-critters').textContent = count;
+            syncCritterPopulation();
+        }
+
+        function spawnExtraCritter(type) {
+            STATE.critterTargetCount = Math.min(24, STATE.critterTargetCount + 1);
+            const slider = document.getElementById('slider-critters');
+            if (slider) slider.value = STATE.critterTargetCount;
+            document.getElementById('val-critters').textContent = STATE.critterTargetCount;
+
+            const c = createCritter(type, false);
+            c.x = viewWidth * 0.5 + randomRange(-120, 120);
+            c.y = viewHeight * 0.35 + randomRange(-60, 60);
+            STATE.critters.push(c);
+            spawnPollenBurst(c.x, c.y, 4);
+            showToast(type === 'butterfly' ? 'A butterfly joined the garden' : 'A honeybee joined the garden');
+        }
+
+        function scareAllCritters() {
+            STATE.critters.forEach(c => {
+                c.state = 'wandering';
+                c.targetFlower = null;
+                c.stateTimer = randomRange(80, 200);
+                const awayAngle = randomRange(0, Math.PI * 2);
+                c.vx = Math.cos(awayAngle) * c.baseSpeed * 1.8;
+                c.vy = Math.sin(awayAngle) * c.baseSpeed * 1.8;
+            });
+        }
+
+        /**
+         * Collects world coordinates of all currently bloomed flowers on letters & vine tips
+         */
+        function getAllBloomedFlowerTargets(time) {
+            const targets = [];
+            STATE.words.forEach(word => {
+                word.letters.forEach(letter => {
+                    if (letter.growth < 0.65) return;
+                    const breeze = Math.sin(time * 0.0018 + letter.swayPhase) * 2.2;
+                    const lx = word.x + letter.localX;
+                    const ly = word.y + letter.localY;
+
+                    letter.surfaceFlowers.forEach(f => {
+                        if (f.species !== 'berries') {
+                            targets.push({
+                                word,
+                                letter,
+                                flower: f,
+                                isTip: false,
+                                x: lx + f.x + breeze * 0.25,
+                                y: ly + f.y + breeze * 0.15
+                            });
+                        }
+                    });
+
+                    letter.vines.forEach(v => {
+                        if (v.tipFlower && v.tipFlower.species !== 'berries') {
+                            targets.push({
+                                word,
+                                letter,
+                                vine: v,
+                                flower: v.tipFlower,
+                                isTip: true,
+                                x: lx + v.p3.x + breeze,
+                                y: ly + v.p3.y + breeze * 0.5
+                            });
+                        }
+                    });
+                });
+            });
+            return targets;
+        }
+
+        function getDynamicFlowerPosition(target, time) {
+            if (!target || ! STATE.words.includes(target.word) || !target.word.letters.includes(target.letter)) {
+                return null;
+            }
+            const breeze = Math.sin(time * 0.0018 + target.letter.swayPhase) * 2.2;
+            const lx = target.word.x + target.letter.localX;
+            const ly = target.word.y + target.letter.localY;
+            if (target.isTip && target.vine) {
+                return {
+                    x: lx + target.vine.p3.x + breeze,
+                    y: ly + target.vine.p3.y + breeze * 0.5
+                };
+            }
+            return {
+                x: lx + target.flower.x + breeze * 0.25,
+                y: ly + target.flower.y + breeze * 0.15
+            };
+        }
+
+        function updateAndRenderCritters(context, time) {
+            const flowerTargets = getAllBloomedFlowerTargets(time);
+
+            STATE.critters.forEach(c => {
+                c.stateTimer--;
+
+                // Check cursor proximity — gently scatter if cursor gets close
+                const distCursor = Math.hypot(c.x - STATE.cursorPos.x, c.y - STATE.cursorPos.y);
+                if (distCursor < 72 && STATE.draggingWord === null) {
+                    c.state = 'wandering';
+                    c.targetFlower = null;
+                    c.stateTimer = randomRange(70, 150);
+                    const fleeAngle = Math.atan2(c.y - STATE.cursorPos.y, c.x - STATE.cursorPos.x);
+                    c.vx += Math.cos(fleeAngle) * 0.85;
+                    c.vy += Math.sin(fleeAngle) * 0.85;
+                }
+
+                if (c.state === 'wandering') {
+                    // Smooth Perlin-like wandering steering
+                    c.wanderAngle += randomRange(-0.22, 0.22);
+                    const desiredVx = Math.cos(c.wanderAngle) * c.baseSpeed;
+                    const desiredVy = Math.sin(c.wanderAngle) * c.baseSpeed;
+
+                    c.vx += (desiredVx - c.vx) * 0.06;
+                    c.vy += (desiredVy - c.vy) * 0.06;
+
+                    // Soft boundary steering to keep critters inside canvas
+                    const pad = 65;
+                    if (c.x < pad) { c.vx += 0.18; c.wanderAngle = 0; }
+                    if (c.x > viewWidth - pad) { c.vx -= 0.18; c.wanderAngle = Math.PI; }
+                    if (c.y < pad) { c.vy += 0.18; c.wanderAngle = Math.PI * 0.5; }
+                    if (c.y > viewHeight - pad) { c.vy -= 0.18; c.wanderAngle = -Math.PI * 0.5; }
+
+                    // Periodically seek a bloomed flower on the letters
+                    if (c.stateTimer <= 0 && flowerTargets.length > 0 && Math.random() < 0.78) {
+                        c.targetFlower = randomChoice(flowerTargets);
+                        c.state = 'approaching';
+                        c.stateTimer = randomRange(180, 320);
+                    } else if (c.stateTimer <= 0) {
+                        c.stateTimer = randomRange(90, 200);
+                    }
+                } else if (c.state === 'approaching') {
+                    const pos = getDynamicFlowerPosition(c.targetFlower, time);
+                    if (!pos || c.stateTimer <= 0) {
+                        c.state = 'wandering';
+                        c.targetFlower = null;
+                        c.stateTimer = randomRange(80, 180);
+                    } else {
+                        const dx = pos.x - c.x;
+                        const dy = pos.y - c.y;
+                        const dist = Math.hypot(dx, dy);
+
+                        if (dist < 10) {
+                            c.state = 'perched';
+                            c.stateTimer = c.type === 'butterfly' ? randomRange(140, 280) : randomRange(75, 150);
+                            if (Math.random() < 0.6) {
+                                spawnPollenBurst(pos.x, pos.y, 2);
+                            }
+                        } else {
+                            const speed = Math.min(c.baseSpeed * 1.15, Math.max(0.65, dist * 0.045));
+                            const targetVx = (dx / dist) * speed;
+                            const targetVy = (dy / dist) * speed;
+                            c.vx += (targetVx - c.vx) * 0.1;
+                            c.vy += (targetVy - c.vy) * 0.1;
+                        }
+                    }
+                } else if (c.state === 'perched') {
+                    const pos = getDynamicFlowerPosition(c.targetFlower, time);
+                    if (!pos || c.stateTimer <= 0 || STATE.draggingWord === c.targetFlower.word) {
+                        c.state = 'wandering';
+                        c.targetFlower = null;
+                        c.stateTimer = randomRange(100, 220);
+                        const takeoffAngle = randomRange(-Math.PI * 0.85, -Math.PI * 0.15);
+                        c.vx = Math.cos(takeoffAngle) * c.baseSpeed;
+                        c.vy = Math.sin(takeoffAngle) * c.baseSpeed;
+                    } else {
+                        if (c.type === 'butterfly') {
+                            // Rest gracefully on the flower
+                            c.x += (pos.x - c.x) * 0.25;
+                            c.y += (pos.y - c.y) * 0.25;
+                            c.vx *= 0.7;
+                            c.vy *= 0.7;
+                        } else {
+                            // Bees hover & bob right around the flower center collecting nectar
+                            const bobX = Math.cos(time * 0.008 + c.hoverOffset) * 5.5;
+                            const bobY = Math.sin(time * 0.012 + c.hoverOffset) * 4.5 - 4;
+                            c.x += (pos.x + bobX - c.x) * 0.2;
+                            c.y += (pos.y + bobY - c.y) * 0.2;
+                            c.vx *= 0.6;
+                            c.vy *= 0.6;
+                        }
+                    }
+                }
+
+                // Integrate position when not perched
+                if (c.state !== 'perched') {
+                    c.x += c.vx;
+                    c.y += c.vy;
+
+                    // Add delicate vertical flutter for butterflies
+                    if (c.type === 'butterfly') {
+                        c.x += Math.sin(time * 0.012 + c.hoverOffset) * 0.35;
+                        c.y += Math.cos(time * 0.015 + c.hoverOffset) * 0.35;
+                    }
+                }
+
+                // Smoothly orient heading toward velocity vector
+                const speedSq = c.vx * c.vx + c.vy * c.vy;
+                if (speedSq > 0.08 && c.state !== 'perched') {
+                    const targetHeading = Math.atan2(c.vy, c.vx);
+                    let diff = targetHeading - c.heading;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    c.heading += diff * 0.14;
+                }
+
+                // Advance wing animation phase
+                if (c.type === 'butterfly') {
+                    const flapRate = c.state === 'perched' ? 0.045 : 0.22;
+                    c.wingPhase += flapRate;
+                    drawButterfly(context, c, time);
+                } else {
+                    c.wingPhase += 0.65;
+                    // Subtle bee pollen trail
+                    if (c.state !== 'perched' && Math.random() < 0.14) {
+                        STATE.particles.push({
+                            type: 'pollen',
+                            x: c.x - Math.cos(c.heading) * 6 + randomRange(-2, 2),
+                            y: c.y - Math.sin(c.heading) * 6 + randomRange(-2, 2),
+                            vx: randomRange(-0.15, 0.15),
+                            vy: randomRange(-0.1, 0.25),
+                            size: randomRange(1.2, 2.2),
+                            color: '#e9c46a',
+                            alpha: 0.55,
+                            life: 0.65
+                        });
+                    }
+                    drawHoneybee(context, c, time);
+                }
+            });
+        }
+
+        /**
+         * Renders a botanical Butterfly with 3D sinusoidal wing perspective, forewings, hindwings, spots & antennae
+         */
+        function drawButterfly(context, b, time) {
+            const s = b.size * Math.sqrt(STATE.fontScale);
+            const wingSpread = b.state === 'perched'
+                ? 0.22 + (Math.sin(b.wingPhase) * 0.5 + 0.5) * 0.58
+                : 0.25 + Math.abs(Math.sin(b.wingPhase)) * 0.85;
+
+            context.save();
+            context.translate(b.x, b.y);
+            context.rotate(b.heading + Math.PI * 0.5);
+
+            // Soft ground/petal drop shadow
+            context.save();
+            context.translate(2, 4);
+            context.scale(wingSpread * 0.85, 1);
+            context.fillStyle = 'rgba(0,0,0,0.08)';
+            context.beginPath();
+            context.arc(0, 0, s * 0.9, 0, Math.PI * 2);
+            context.fill();
+            context.restore();
+
+            // Draw Left (-1) and Right (+1) Wings
+            [-1, 1].forEach(side => {
+                context.save();
+                context.scale(side * wingSpread, 1);
+
+                // Hindwing (Lower wing)
+                context.fillStyle = b.species.secondary;
+                context.strokeStyle = b.species.vein;
+                context.lineWidth = 0.85;
+                context.beginPath();
+                context.moveTo(0, s * 0.05);
+                context.bezierCurveTo(s * 0.95, s * 0.1, s * 1.15, s * 0.95, s * 0.35, s * 1.15);
+                context.bezierCurveTo(s * 0.1, s * 0.95, 0, s * 0.55, 0, s * 0.2);
+                context.closePath();
+                context.fill();
+                context.stroke();
+
+                // Forewing (Upper larger wing)
+                context.fillStyle = b.species.primary;
+                context.beginPath();
+                context.moveTo(0, -s * 0.2);
+                context.bezierCurveTo(s * 1.1, -s * 1.25, s * 1.65, -s * 0.35, s * 0.95, s * 0.25);
+                context.bezierCurveTo(s * 0.5, s * 0.38, s * 0.15, s * 0.2, 0, s * 0.05);
+                context.closePath();
+                context.fill();
+                context.stroke();
+
+                // Delicate inner wing spots
+                context.fillStyle = b.species.spots;
+                context.globalAlpha = 0.85;
+                context.beginPath();
+                context.arc(s * 0.82, -s * 0.42, s * 0.13, 0, Math.PI * 2);
+                context.arc(s * 0.98, -s * 0.14, s * 0.08, 0, Math.PI * 2);
+                context.arc(s * 0.55, s * 0.72, s * 0.09, 0, Math.PI * 2);
+                context.fill();
+
+                context.restore();
+            });
+
+            // Thorax & Abdomen Body
+            context.fillStyle = b.species.vein;
+            context.beginPath();
+            context.ellipse(0, s * 0.1, s * 0.11, s * 0.52, 0, 0, Math.PI * 2);
+            context.fill();
+
+            // Delicate Curling Antennae
+            context.strokeStyle = b.species.vein;
+            context.lineWidth = 0.75;
+            [-1, 1].forEach(side => {
+                context.beginPath();
+                context.moveTo(0, -s * 0.38);
+                context.quadraticCurveTo(side * s * 0.28, -s * 0.75, side * s * 0.42, -s * 0.68);
+                context.stroke();
+            });
+
+            context.restore();
+        }
+
+        /**
+         * Renders a cute, detailed botanical Honeybee with amber & charcoal stripes and rapid translucent wings
+         */
+        function drawHoneybee(context, bee, time) {
+            const s = bee.size * Math.sqrt(STATE.fontScale);
+            const wingFlutter = Math.sin(bee.wingPhase) * 0.48;
+
+            context.save();
+            context.translate(bee.x, bee.y);
+            context.rotate(bee.heading);
+
+            // Soft drop shadow
+            context.fillStyle = 'rgba(0,0,0,0.09)';
+            context.beginPath();
+            context.ellipse(-1, 3, s * 0.85, s * 0.55, 0, 0, Math.PI * 2);
+            context.fill();
+
+            // Golden Amber Abdomen Base
+            context.save();
+            context.beginPath();
+            context.ellipse(0, 0, s * 0.95, s * 0.68, 0, 0, Math.PI * 2);
+            context.fillStyle = '#f4b942';
+            context.fill();
+            context.clip();
+
+            // Charcoal Botanical Stripes
+            context.fillStyle = '#24201d';
+            context.fillRect(-s * 0.95, -s, s * 0.35, s * 2);
+            context.fillRect(-s * 0.32, -s, s * 0.26, s * 2);
+            context.fillRect(s * 0.18, -s, s * 0.26, s * 2);
+            context.restore();
+
+            // Subtle Body Outline
+            context.strokeStyle = '#24201d';
+            context.lineWidth = 0.9;
+            context.beginPath();
+            context.ellipse(0, 0, s * 0.95, s * 0.68, 0, 0, Math.PI * 2);
+            context.stroke();
+
+            // Tiny Antennae
+            context.beginPath();
+            context.moveTo(s * 0.85, -s * 0.2);
+            context.lineTo(s * 1.18, -s * 0.42);
+            context.moveTo(s * 0.85, s * 0.2);
+            context.lineTo(s * 1.18, s * 0.42);
+            context.stroke();
+
+            // Translucent Fluttering Wings (Left & Right)
+            [-1, 1].forEach(side => {
+                context.save();
+                context.translate(s * 0.1, side * s * 0.25);
+                context.rotate(side * (0.65 + wingFlutter));
+                context.fillStyle = 'rgba(255, 255, 255, 0.78)';
+                context.strokeStyle = 'rgba(36, 32, 29, 0.35)';
+                context.lineWidth = 0.7;
+                context.beginPath();
+                context.ellipse(0, side * s * 0.65, s * 0.42, s * 0.78, 0, 0, Math.PI * 2);
+                context.fill();
+                context.stroke();
+                context.restore();
+            });
+
+            context.restore();
+        }
+
+        /* ==========================================================================
+           5. WORD & LETTER MANAGEMENT
+           ========================================================================== */
+        function renderPosterFrame(context) {
+            if (!STATE.posterMode) return;
+
+            const pad = viewWidth < 640 ? 18 : 36;
+            const x = pad;
+            const y = pad;
+            const w = viewWidth - pad * 2;
+            const h = viewHeight - pad * 2;
+
+            context.save();
+            context.strokeStyle = STATE.palette.ink;
+            context.fillStyle = STATE.palette.ink;
+
+            // Outer editorial double border
+            context.globalAlpha = 0.22;
+            context.lineWidth = 1.2;
+            context.strokeRect(x, y, w, h);
+
+            context.globalAlpha = 0.1;
+            context.strokeRect(x + 6, y + 6, w - 12, h - 12);
+
+            // Top Poster Header Metadata
+            context.globalAlpha = 0.55;
+            context.font = `500 10px 'JetBrains Mono', monospace`;
+            context.textBaseline = 'top';
+            context.fillText(`FIG. 0${STATE.specimenNumber} — FLORA TYPOGRAPHICA`, x + 18, y + 16);
+
+            const rightText = `${STATE.palette.name.toUpperCase()} // 2026`;
+            const rtWidth = context.measureText(rightText).width;
+            context.fillText(rightText, x + w - rtWidth - 18, y + 16);
+
+            // Bottom Poster Caption Bar
+            const allText = STATE.words.map(w => w.letters.map(l => l.char).join('')).join(' ').trim() || 'UNNAMED SPECIMEN';
+            context.textBaseline = 'bottom';
+            context.font = `italic 13px 'Playfair Display', Georgia, serif`;
+            context.fillText(`“${allText.slice(0, 38)}”`, x + 18, y + h - 14);
+
+            context.font = `400 10px 'JetBrains Mono', monospace`;
+            const sig = 'TYPE GARDEN HERBARIUM ARCHIVE';
+            const sigW = context.measureText(sig).width;
+            context.fillText(sig, x + w - sigW - 18, y + h - 15);
+
+            context.restore();
+        }
+
+        /* ==========================================================================
+           8. MAIN ANIMATION LOOP (60FPS)
+           ========================================================================== */
+
+
+// Studio controls use native form elements. The artwork remains a canvas; its
+// editable text and word positions are also available through ordinary controls.
+const $ = id => document.getElementById(id);
+const FONTS = {
+    playfair: "'Playfair Display', Georgia, serif", cormorant: "'Cormorant Garamond', Georgia, serif",
+    lora: "'Lora', Georgia, serif", spectral: "'Spectral', Georgia, serif",
+    baskerville: "'Libre Baskerville', Georgia, serif", dm: "'DM Sans', Arial, sans-serif",
+    georgia: 'Georgia, serif', mono: 'monospace'
+};
+const FLOWERS = ['rose','peony','dahlia','sakura','sunflower','daisy','tulip','lotus','poppy','lavender'];
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+Object.assign(STATE, {fontKey:'playfair',fontFamily:FONTS.playfair,flowerType:'mixed',bloomAnimation:'unfurl',coverage:.65,vineLength:1,format:'free',guides:false,still:false,selectedId:null,demo:true,paused:false,clock:0});
+const editor = $('word-editor');
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined,{granularity:'grapheme'}) : null;
+const graphemes = text => segmenter ? Array.from(segmenter.segment(text), x=>x.segment) : Array.from(text);
+const emojiPattern = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u;
+const MAX_CHARACTERS = 240;
+let history = [], future = [], raf = 0, previousFrame = 0, saveTimer = 0, toastTimer = 0, pendingFont = 0, composing = false, restoring = false, editBefore = null, dragBefore = null;
+let savedDraft = null;
+const STORAGE_KEY = 'type-garden-studio-v2';
+try { savedDraft = localStorage.getItem(STORAGE_KEY); } catch { $('save-status').textContent='Device storage unavailable. Save an editable file instead.'; }
+
+function showToastBase(message) {
+    $('status').textContent=message; clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>{$('status').textContent='';},3500);
+}
+function rng(seed) { let n=seed>>>0; return ()=>{n+=0x6D2B79F5;let t=n;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;}; }
+function withSeed(seed, fn) { const original=Math.random;Math.random=rng(seed);try{return fn();}finally{Math.random=original;} }
+const randomSeed = ()=>Math.floor(Math.random()*0xffffffff);
+const originalGenerate = generateBotanicalAttachments;
+const originalAdd = legacyAddCharacter;
+function generateForLetter(char, size, previous, seed) { return withSeed(seed,()=>originalGenerate(char,size,previous)); }
+
+function sampleGlyphPoints(char, fontSize) {
+    const margin=Math.ceil(fontSize*.4), base=Math.ceil(fontSize*1.3);
+    sampleCanvas.width=Math.ceil(fontSize*3);sampleCanvas.height=Math.ceil(fontSize*2);
+    sampleCtx.font=getFontString(fontSize);sampleCtx.textBaseline='alphabetic';sampleCtx.fillStyle='#000';
+    const metrics=sampleCtx.measureText(char), width=Math.max(metrics.width,fontSize*.3);
+    sampleCtx.fillText(char,margin,base);
+    const pixels=sampleCtx.getImageData(0,0,sampleCanvas.width,sampleCanvas.height).data,points=[];
+    for(let y=0;y<sampleCanvas.height;y+=4)for(let x=0;x<sampleCanvas.width;x+=4)if(pixels[(y*sampleCanvas.width+x)*4+3]>140)points.push({x:x-margin,y:y-base});
+    if(!points.length)points.push({x:width*.5,y:-fontSize*.3});
+    return {points,width};
+}
+function createFlowerSpec(x,y,fontSize,scaleMult=1) {
+    const species=STATE.flowerType==='mixed'?randomChoice(FLOWERS):STATE.flowerType;
+    let swatch={...randomChoice(STATE.palette.flowers)};
+    if(species==='sunflower')swatch={main:'#eebc38',center:'#65462d',dark:'#a57222'};
+    if(species==='lavender')swatch={main:'#a392c8',center:'#e1d9f0',dark:'#675480'};
+    if(species==='daisy')swatch={main:'#fff9e9',center:'#e4b534',dark:'#c5bba5'};
+    if(species==='sakura')swatch={main:'#f3b6c8',center:'#bc5b7e',dark:'#cb7e98'};
+    return {x,y,species,petalCount:species==='dahlia'?14:species==='sunflower'?16:species==='sakura'?5:species==='daisy'?12:species==='poppy'?5:8,
+        radius:randomRange(9,17)*Math.sqrt(STATE.fontScale)*scaleMult,rotation:randomRange(0,Math.PI*2),rotSpeed:0,swatch};
+}
+
+// Layered, curved petals provide distinct silhouettes. Scale-based staggering
+// follows the letter's growth envelope, so paused/reduced-motion exports settle.
+function drawFlower(context,flower,x,y,scale,time) {
+    if(scale<=.02)return;
+    const p=Math.min(1,Math.max(0,scale)), r=flower.radius;
+    const animated=!STATE.still&&STATE.bloomAnimation!=='still';
+    const breathe=animated&&STATE.bloomAnimation==='breath' ? 1+Math.sin(time*.0015+flower.rotation)*.035:1;
+    context.save();context.translate(x,y);context.rotate(flower.rotation+(animated&&STATE.bloomAnimation==='spiral'?(1-p)*1.8:0));context.scale(breathe,breathe);
+    const colors=flower.swatch;
+    if(flower.species==='lavender') {
+        context.strokeStyle=colors.dark;context.lineWidth=.85;context.beginPath();context.moveTo(0,r*.7);context.lineTo(0,-r*1.6*p);context.stroke();
+        for(let j=0;j<6;j++)for(const side of [-1,1]){const k=STATE.still?1:Math.max(0,Math.min(1,p*1.5-j*.09));context.fillStyle=j%2?colors.dark:colors.main;context.beginPath();context.ellipse(side*r*.2,-j*r*.25,r*.26*k,r*.19*k,side*.5,0,Math.PI*2);context.fill();}
+    } else if(flower.species==='tulip') {
+        for(const side of [-1,1,0]){context.save();context.rotate(side*.28*(.4+p*.6));context.fillStyle=side===0?colors.main:colors.dark;context.beginPath();context.moveTo(0,r*.5*p);context.bezierCurveTo(-r*.65*p,0,-r*.6*p,-r*.8*p,-r*.35*p,-r*1.1*p);context.quadraticCurveTo(0,-r*.5*p,r*.35*p,-r*1.1*p);context.bezierCurveTo(r*.6*p,-r*.8*p,r*.65*p,0,0,r*.5*p);context.fill();context.restore();}
+    } else {
+        const layers=flower.species==='rose'?4:flower.species==='peony'?3:flower.species==='dahlia'?3:flower.species==='lotus'?2:1;
+        for(let layer=0;layer<layers;layer++) {
+            const count=flower.species==='rose'?6+layer:flower.petalCount;
+            const radius=r*(1-layer*.2);
+            for(let i=0;i<count;i++) {
+                let growth=STATE.still||STATE.bloomAnimation==='still'?1:Math.max(0,Math.min(1,p*1.35-i/count*.22-layer*.04));
+                const pr=radius*growth;if(pr<.05)continue;
+                const broad=['rose','peony','poppy','sakura'].includes(flower.species);
+                const width=pr*(broad?.58:flower.species==='lotus'?.4:.22);
+                context.save();context.rotate(i/count*Math.PI*2+layer*.38);
+                context.fillStyle=layer%2?colors.dark:colors.main;
+                context.beginPath();context.moveTo(pr*.06,0);
+                if(flower.species==='sakura') {
+                    context.bezierCurveTo(pr*.45,-width,pr*1.08,-width,pr, -pr*.12);context.lineTo(pr*.86,0);context.lineTo(pr,pr*.12);context.bezierCurveTo(pr*1.08,width,pr*.45,width,pr*.06,0);
+                } else {
+                    context.bezierCurveTo(pr*.32,-width,pr*.94,-width,pr*1.05,0);context.bezierCurveTo(pr*.94,width,pr*.32,width,pr*.06,0);
+                }
+                context.closePath();context.fill();
+                context.globalAlpha=.24;context.strokeStyle=layer%2?colors.main:colors.dark;context.lineWidth=.55;context.beginPath();context.moveTo(pr*.25,0);context.quadraticCurveTo(pr*.55,-width*.2,pr*.88,0);context.stroke();context.restore();
+            }
+        }
+        const center=r*(flower.species==='sunflower'?.37:flower.species==='rose'?.12:.2)*p;
+        context.fillStyle=colors.center;context.beginPath();context.arc(0,0,center,0,Math.PI*2);context.fill();
+        const dots=flower.species==='sunflower'?18:7;
+        context.fillStyle=colors.dark;
+        for(let i=0;i<dots;i++){const a=i*2.39996, rr=center*Math.sqrt((i+.5)/dots)*.8;context.beginPath();context.arc(Math.cos(a)*rr,Math.sin(a)*rr,Math.max(.45,r*.035*p),0,Math.PI*2);context.fill();}
+    }
+    context.restore();
+}
+
+function selectedWord(){return STATE.words.find(w=>w.id===STATE.selectedId)||null;}
+function findWordAtPosition(x,y){for(let i=STATE.words.length-1;i>=0;i--){const w=STATE.words[i];if(!w.letters.length)continue;const size=w.letters[0].fontSize,width=getWordWidth(w);if(x>=w.x-width*.5-20&&x<=w.x+width*.5+20&&y>=w.y-size&&y<=w.y+size*.35)return w;}return null;}
+function getActiveWord(){const selected=selectedWord();if(selected&&!selected.isCut)return selected;const last=STATE.words.at(-1);if(last&&!last.isCut)return last;return createNewWord(viewWidth*.5,Math.min(viewHeight-70,(last?.y||viewHeight*.38)+getBaseFontSize()*1.2));}
+function addCharacter(char,seed=randomSeed()) {
+    if(STATE.words.reduce((n,w)=>n+w.letters.length,0)>=MAX_CHARACTERS)return;
+    withSeed(seed,()=>originalAdd(char));
+    const word=getActiveWord(), letter=word.letters.at(-1);
+    letter.seed=seed;letter.spawnTime=STATE.clock;STATE.hasUserTyped=true;
+}
+function regrowAll(animateGrowth=false) {
+    const size=getBaseFontSize();
+    for(const word of STATE.words){let previous=null;for(const letter of word.letters){letter.seed??=randomSeed();const a=generateForLetter(letter.char,size,previous,letter.seed);Object.assign(letter,a,{fontSize:size,kerning:size*.02});if(animateGrowth)letter.spawnTime=STATE.clock;previous={x:-letter.width+letter.rightmostPoint.x,y:letter.rightmostPoint.y};}recalculateWordLayout(word);}
+    wake();
+}
+function allText(){return STATE.words.map(w=>w.letters.map(l=>l.char).join('')).join(' ');}
+function snapshot(){return {version:2,width:viewWidth,height:viewHeight,settings:{palette:STATE.palette.id,fontKey:STATE.fontKey,italicMode:STATE.italicMode,flowerType:STATE.flowerType,bloomAnimation:STATE.bloomAnimation,vineDensity:STATE.vineDensity,bloomRate:STATE.bloomRate,coverage:STATE.coverage,vineLength:STATE.vineLength,fontScale:STATE.fontScale,posterMode:STATE.posterMode,format:STATE.format,critterTargetCount:STATE.critterTargetCount,specimenNumber:STATE.specimenNumber},words:STATE.words.map(w=>({id:w.id,x:w.x,y:w.y,isCut:w.isCut,letters:w.letters.map(l=>({char:l.char,seed:l.seed}))}))};}
+function pushHistory(before){history.push(before);if(history.length>45)history.shift();future=[];updateHistory();}
+function updateHistory(){$('undo-btn').disabled=!history.length;$('redo-btn').disabled=!future.length;}
+function action(fn){const before=snapshot();fn();pushHistory(before);changed();}
+function changed(){syncEditor();renderWordList();saveSoon();wake();}
+function saveSoon(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{savedDraft=JSON.stringify(snapshot());localStorage.setItem(STORAGE_KEY,savedDraft);$('restore-btn').disabled=false;$('save-status').textContent='Garden saved on this device.';}catch{$('save-status').textContent='Save an editable file to keep this garden.';}},450);}
+function validateGarden(data) {
+    if(!data||data.version!==2||!Array.isArray(data.words)||data.words.length>240||!Number.isFinite(data.width)||data.width<1||!Number.isFinite(data.height)||data.height<1)throw Error('This is not a valid Type Garden file.');
+    const s=data.settings;if(!s||!PALETTES[s.palette]||!FONTS[s.fontKey]||!['free','portrait','square','landscape'].includes(s.format)||!['mixed',...FLOWERS].includes(s.flowerType)||!['unfurl','spiral','breath','still'].includes(s.bloomAnimation))throw Error('Garden settings are invalid.');
+    for(const [key,min,max] of [['vineDensity',.3,2],['bloomRate',.2,2.2],['coverage',0,1.5],['vineLength',.3,1.4],['fontScale',.6,1.6],['critterTargetCount',0,18],['specimenNumber',0,999]])if(!Number.isFinite(s[key])||s[key]<min||s[key]>max)throw Error('Garden settings are out of range.');
+    let count=0;for(const w of data.words){if(!Number.isFinite(w.x)||!Number.isFinite(w.y)||Math.abs(w.x)>1e6||Math.abs(w.y)>1e6||!Array.isArray(w.letters))throw Error('Word position is invalid.');for(const l of w.letters){count++;if(typeof l.char!=='string'||l.char.length>50||graphemes(l.char).length!==1||/\s/u.test(l.char)||!Number.isInteger(l.seed)||l.seed<0||l.seed>0xffffffff)throw Error('Garden text is invalid.');}}
+    if(count>MAX_CHARACTERS)throw Error('This garden contains too many letters.');return data;
+}
+function restore(data) {
+    validateGarden(data);restoring=true;
+    const s=data.settings;Object.assign(STATE,s,{palette:PALETTES[s.palette],fontFamily:FONTS[s.fontKey],selectedId:null,demo:false});
+    setPaletteUI();layoutCanvas();STATE.words=[];STATE.witheringItems=[];STATE.particles=[];
+    for(const saved of data.words){const w=createNewWord(saved.x/data.width*viewWidth,saved.y/data.height*viewHeight);for(const l of saved.letters)addCharacter(l.char,l.seed);w.isCut=saved.isCut===true;}
+    STATE.words.forEach(w=>w.letters.forEach(l=>l.spawnTime=STATE.clock-10000));syncControls();syncCritterPopulation();restoring=false;changed();loadFont();
+}
+function undo(){if(!history.length)return;future.push(snapshot());restore(history.pop());updateHistory();showToast('Previous garden restored.');}
+function redo(){if(!future.length)return;history.push(snapshot());restore(future.pop());updateHistory();}
+function syncEditor(){if(composing)return;const w=selectedWord();editor.value=STATE.demo?'':allText();$('selected-label').textContent=w?'· word selected for positioning':'· whole garden';$('demo-tip').hidden=!STATE.demo;}
+function renderBaseWordList(){const list=$('word-list');list.replaceChildren();for(const w of STATE.words){if(!w.letters.length)continue;const b=document.createElement('button');b.type='button';b.textContent=w.letters.map(l=>l.char).join('');b.setAttribute('aria-pressed',String(w.id===STATE.selectedId));b.addEventListener('click',()=>{selectWord(w.id);editor.focus();});list.append(b);}document.querySelectorAll('[data-move]').forEach(b=>b.disabled=!selectedWord());$('center-btn').disabled=!selectedWord();}
+function selectWord(id){STATE.selectedId=id;const w=selectedWord();STATE.demo=false;syncEditor();if(w){let start=0;for(const candidate of STATE.words){if(candidate.id===id)break;start+=candidate.letters.map(l=>l.char).join('').length+1;}editor.setSelectionRange(start,start+w.letters.map(l=>l.char).join('').length);}renderWordList();wake();}
+function replaceWordText(word,text){const chars=graphemes(text.replace(/\s+/gu,''));const old=word.letters;let same=0;while(same<chars.length&&same<old.length&&chars[same]===old[same].char)same++;if(chars.length<old.length){for(const l of old.slice(chars.length))spawnFallingPetals(word.x+l.localX,word.y-l.fontSize*.3,STATE.palette.flowers[0].main,3);}word.letters=old.slice(0,same);word.isCut=false;const active=STATE.selectedId;STATE.selectedId=word.id;for(const ch of chars.slice(same))addCharacter(ch);STATE.selectedId=active;recalculateWordLayout(word);}
+function applyEditorText(text) {
+    if(graphemes(text.replace(/\s/gu,'')).length>MAX_CHARACTERS){showToast('Keep your garden within 240 characters.');syncEditor();return;}
+    const texts=text.trim().split(/\s+/u).filter(Boolean),old=STATE.demo?[]:STATE.words.slice(),oldTexts=old.map(w=>w.letters.map(l=>l.char).join(''));
+    // Align unchanged words before reconciling edits. Inserting a word retains
+    // the positions and letter seeds of the words following it.
+    const lengths=Array.from({length:old.length+1},()=>new Uint16Array(texts.length+1));
+    for(let i=old.length-1;i>=0;i--)for(let j=texts.length-1;j>=0;j--)lengths[i][j]=oldTexts[i]===texts[j]?1+lengths[i+1][j+1]:Math.max(lengths[i+1][j],lengths[i][j+1]);
+    const matches=[];let a=0,b=0;while(a<old.length&&b<texts.length){if(oldTexts[a]===texts[b]){matches.push([a,b]);a++;b++;}else if(lengths[a+1][b]>=lengths[a][b+1])a++;else b++;}
+    const mapped=new Map(matches.map(([i,j])=>[j,old[i]]));
+    let oldStart=0,newStart=0;for(const [i,j] of [...matches,[old.length,texts.length]]){for(let k=0;k<Math.min(i-oldStart,j-newStart);k++)mapped.set(newStart+k,old[oldStart+k]);oldStart=i+1;newStart=j+1;}
+    const selected=STATE.selectedId;STATE.words=[];STATE.demo=false;STATE.selectedId=null;
+    for(let i=0;i<texts.length;i++){let word=mapped.get(i),newWord=!word;if(newWord){const prior=STATE.words.at(-1);word=createNewWord(prior?prior.x: viewWidth*.5,prior?Math.min(viewHeight-50,prior.y+getBaseFontSize()*1.1):viewHeight*.5);}else STATE.words.push(word);replaceWordText(word,texts[i]);word.isCut=true;}
+    if(STATE.words.length)STATE.words.at(-1).isCut=false;STATE.selectedId=STATE.words.some(w=>w.id===selected)?selected:null;
+}
+editor.addEventListener('compositionstart',()=>{composing=true;editBefore=snapshot();});
+editor.addEventListener('compositionend',()=>{composing=false;const before=editBefore||snapshot();applyEditorText(editor.value);pushHistory(before);editBefore=null;changed();});
+editor.addEventListener('beforeinput',e=>{if(!composing&&!e.isComposing)editBefore=snapshot();});
+editor.addEventListener('input',e=>{if(composing||e.isComposing)return;const text=editor.value,selection=editor.selectionStart,before=editBefore||snapshot();applyEditorText(text);pushHistory(before);editBefore=null;renderWordList();$('demo-tip').hidden=true;saveSoon();wake();editor.setSelectionRange(Math.min(selection,editor.value.length),Math.min(selection,editor.value.length));});
+editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}});
+
+function seedPresetWord(text,record=true) {const before=snapshot();STATE.words=[];STATE.selectedId=null;STATE.witheringItems=[];STATE.particles=[];const word=createNewWord(viewWidth*.5,viewHeight*.55);graphemes(text).forEach((ch,i)=>{addCharacter(ch);word.letters.at(-1).spawnTime=STATE.clock+i*95;});STATE.demo=!record;if(record){pushHistory(before);changed();}else {syncEditor();renderWordList();wake();}}
+function moveSelected(dx,dy){const w=selectedWord();if(!w)return;action(()=>{w.x=Math.max(20,Math.min(viewWidth-20,w.x+dx));w.y=Math.max(30,Math.min(viewHeight-20,w.y+dy));});}
+function layoutCanvas(){const area=$('canvas-wrapper'),rect=area.getBoundingClientRect(),ratio={portrait:.75,square:1,landscape:4/3}[STATE.format];let w=rect.width-2,h=rect.height-2;if(ratio){w=Math.min(w,h*ratio);h=w/ratio;}const oldW=viewWidth,oldH=viewHeight;canvas.style.width=`${Math.floor(w)}px`;canvas.style.height=`${Math.floor(h)}px`;canvas.style.minHeight='0';resizeCanvas();if(oldW&&oldH)for(const word of STATE.words){word.x=word.x/oldW*viewWidth;word.y=word.y/oldH*viewHeight;}regrowAll();wake();}
+function fitArtwork(){if(!STATE.words.some(w=>w.letters.length))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const w of STATE.words)for(const l of w.letters){const x=w.x+l.localX,y=w.y+l.localY,pad=l.fontSize*.16;left=Math.min(left,x-pad);right=Math.max(right,x+l.width+pad);top=Math.min(top,y-l.fontSize);bottom=Math.max(bottom,y+l.fontSize*.2);for(const v of l.vines)for(const p of [v.p0,v.p1,v.p2,v.p3]){left=Math.min(left,x+p.x-pad);right=Math.max(right,x+p.x+pad);top=Math.min(top,y+p.y-pad);bottom=Math.max(bottom,y+p.y+pad);}}
+    const margin=STATE.posterMode?Math.min(65,viewWidth*.17):28;const availableW=Math.max(40,viewWidth-margin*2),availableH=Math.max(40,viewHeight-margin*2);const factor=Math.min(1,availableW/(right-left),availableH/(bottom-top));const cx=(left+right)/2,cy=(top+bottom)/2;
+    for(const w of STATE.words){w.x=viewWidth*.5+(w.x-cx)*factor;w.y=viewHeight*.5+(w.y-cy)*factor;}
+    STATE.fontScale=Math.max(.6,STATE.fontScale*factor);regrowAll();syncControls();if(factor<1&&STATE.fontScale===.6)showToast('Minimum letter size reached. Shorten the text or use a wider format.');}
+
+function setPaletteUI(){const pal=STATE.palette,dark=pal.id==='midnight';document.documentElement.style.setProperty('--bg-color',pal.bg);document.documentElement.style.setProperty('--ink-color',pal.ink);document.documentElement.style.setProperty('--ui-border',dark?'#506052':'#ccc7bc');document.documentElement.style.setProperty('--accent',dark?'#94bfa0':'#3d6346');$('palette-name-label').textContent=pal.name;renderPaletteButtons();}
+function renderPaletteButtons(){const container=$('palette-buttons');container.replaceChildren();for(const pal of Object.values(PALETTES)){const b=document.createElement('button');b.className='swatch';b.style.background=pal.bg;b.setAttribute('aria-label',pal.name);b.setAttribute('aria-pressed',String(pal.id===STATE.palette.id));for(const color of [pal.stems[0],pal.flowers[0].main]){const dot=document.createElement('span');dot.style.background=color;dot.setAttribute('aria-hidden','true');b.append(dot);}b.addEventListener('click',()=>action(()=>{STATE.palette=pal;setPaletteUI();regrowAll();}));container.append(b);}}
+function syncBaseControls(){const map={density:'vineDensity',bloom:'bloomRate',coverage:'coverage',length:'vineLength',scale:'fontScale',critters:'critterTargetCount'};for(const [id,key] of Object.entries(map)){$('slider-'+id).value=STATE[key];$('val-'+id).value=id==='critters'?STATE[key]:Math.round(STATE[key]*100)+'%';}for(const [id,key] of [['font-select','fontKey'],['flower-select','flowerType'],['bloom-animation','bloomAnimation'],['format-select','format']])$(id).value=STATE[key];$('italic-check').checked=STATE.italicMode;$('poster-check').checked=STATE.posterMode;$('guides-check').checked=STATE.guides;updatePauseButton();$('scene-label').textContent=`Specimen ${String(STATE.specimenNumber).padStart(3,'0')} · ${STATE.posterMode?'herbarium poster':'live canvas'}`;}
+async function loadFont(){const token=++pendingFont;try{if(document.fonts){await document.fonts.load(getFontString(100),'Bloom');if(token!==pendingFont)return;regrowAll();}}catch{showToast('Using your device’s fallback font.');}}
+for(const [id,key] of Object.entries({density:'vineDensity',bloom:'bloomRate',coverage:'coverage',length:'vineLength',scale:'fontScale',critters:'critterTargetCount'})){const slider=$('slider-'+id);let before=null;slider.addEventListener('pointerdown',()=>before=snapshot());slider.addEventListener('keydown',()=>before??=snapshot());slider.addEventListener('input',()=>{before??=snapshot();STATE[key]=Number(slider.value);$('val-'+id).value=id==='critters'?slider.value:Math.round(STATE[key]*100)+'%';if(id==='critters')syncCritterPopulation();else regrowAll();wake();});slider.addEventListener('change',()=>{if(before)pushHistory(before);before=null;changed();});}
+for(const [id,key] of [['flower-select','flowerType'],['bloom-animation','bloomAnimation'],['font-select','fontKey'],['format-select','format']])$(id).addEventListener('change',()=>action(()=>{STATE[key]=$(id).value;if(key==='fontKey'){STATE.fontFamily=FONTS[STATE.fontKey];regrowAll();loadFont();}else if(key==='format'){layoutCanvas();fitArtwork();}else regrowAll(true);}));
+$('italic-check').addEventListener('change',()=>action(()=>{STATE.italicMode=$('italic-check').checked;regrowAll();loadFont();}));
+$('poster-check').addEventListener('change',()=>action(()=>{STATE.posterMode=$('poster-check').checked;syncControls();fitArtwork();}));
+$('guides-check').addEventListener('change',()=>{STATE.guides=$('guides-check').checked;wake();});
+$('resprout-btn').addEventListener('click',()=>action(()=>{for(const w of STATE.words)for(const l of w.letters)l.seed=randomSeed();regrowAll(true);}));
+$('fit-btn').addEventListener('click',()=>action(fitArtwork));$('undo-btn').addEventListener('click',undo);$('redo-btn').addEventListener('click',redo);
+$('clear-btn').addEventListener('click',()=>action(()=>{STATE.words=[];STATE.stamps=[];STATE.selectedStampId=null;STATE.selectedId=null;STATE.demo=false;STATE.particles=[];STATE.witheringItems=[];showToast('Garden cleared. Undo brings it back.');}));
+$('all-words-btn').addEventListener('click',()=>{STATE.selectedId=null;syncEditor();renderWordList();editor.focus();wake();});
+$('new-word-btn').addEventListener('click',()=>{action(()=>{if(STATE.demo){STATE.words=[];STATE.demo=false;}STATE.selectedId=createNewWord(viewWidth*.5,viewHeight*.55).id;STATE.selectedStampId=null;STATE.tool='select';});editor.focus();});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>seedPresetWord(b.dataset.preset)));
+document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>moveSelected(...b.dataset.move.split(',').map(Number))));
+$('center-btn').addEventListener('click',()=>{const w=selectedWord();if(w)action(()=>{w.x=viewWidth*.5;w.y=viewHeight*.55;});});
+for(const [emoji,name] of [['🌸','cherry blossom'],['🌻','sunflower'],['🌷','tulip'],['🌿','herb'],['🦋','butterfly'],['🐝','bee'],['✨','sparkles'],['💛','yellow heart']]){const b=document.createElement('button');b.textContent=emoji;b.setAttribute('aria-label','Insert '+name);b.addEventListener('click',()=>{editor.focus();editor.setRangeText(emoji,editor.selectionStart,editor.selectionEnd,'end');const before=snapshot();applyEditorText(editor.value);pushHistory(before);changed();});$('emoji-buttons').append(b);}
+$('restore-btn').disabled=!savedDraft;$('restore-btn').addEventListener('click',()=>{try{const data=validateGarden(JSON.parse(savedDraft));action(()=>restore(data));showToast('Saved garden restored.');}catch(e){showToast(e.message);}});
+function toggleDesktopExport(open){$('export-panel').hidden=!open;$('export-btn').setAttribute('aria-expanded',String(open));}
+$('export-btn').addEventListener('click',()=>togglePanel($('export-panel').hidden));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.export-box')&&!e.target.closest('#mobile-sheet'))togglePanel(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('export-panel').hidden){togglePanel(false);$('export-btn').focus();}});
+
+
+let audioContext=null;
+function playBotanicalSound(type='grow',code=65){if(!STATE.soundEnabled)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error();audioContext??=new Audio();if(audioContext.state==='suspended')audioContext.resume();const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;oscillator.type='sine';oscillator.frequency.value=[261.63,293.66,329.63,392,440,523.25][code%6];gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.025,now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+.65);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(now);oscillator.stop(now+.7);}catch{STATE.soundEnabled=false;$('sound-check').checked=false;showToast('Sound is unavailable in this browser.');}}
+$('sound-check').addEventListener('change',()=>{STATE.soundEnabled=$('sound-check').checked;playBotanicalSound();});
+
+function isStatic(){return STATE.paused||motionQuery.matches;}
+function updatePauseButton(){const reduced=motionQuery.matches;$('pause-btn').textContent=reduced?'Reduced motion':STATE.paused?'Resume':'Pause';$('pause-btn').setAttribute('aria-pressed',String(isStatic()));$('pause-btn').disabled=reduced;}
+$('pause-btn').addEventListener('click',()=>{STATE.paused=!STATE.paused;updatePauseButton();wake();});
+motionQuery.addEventListener('change',()=>{updatePauseButton();wake();});
+function renderScene(context,time,{exporting=false,staticScene=false}={}) {
+    const oldStill=STATE.still;STATE.still=staticScene||exporting;try{
+    context.fillStyle=STATE.palette.bg;context.fillRect(0,0,viewWidth,viewHeight);
+    for(const w of STATE.words)for(const l of w.letters)renderBotanicalLetter(context,l,w.x+l.localX,w.y+l.localY,time);
+    if(!exporting&&!staticScene){updateAndRenderWitheringAndParticles(context,time);updateAndRenderCritters(context,time);}else for(const c of STATE.critters){if(c.type==='butterfly')drawButterfly(context,c,time);else drawHoneybee(context,c,time);}
+    renderPosterFrame(context);
+    if(!exporting){const w=selectedWord();if(w&&w.letters.length){context.save();context.strokeStyle=STATE.palette.ink;context.lineWidth=1;context.globalAlpha=.5;const width=getWordWidth(w),font=w.letters[0].fontSize;context.strokeRect(w.x-width*.5-10,w.y-font, width+20,font*1.3);context.restore();}
+        if(STATE.guides){context.save();context.strokeStyle=STATE.palette.ink;context.globalAlpha=.18;context.lineWidth=1;context.beginPath();context.moveTo(viewWidth*.5,0);context.lineTo(viewWidth*.5,viewHeight);context.moveTo(0,viewHeight*.5);context.lineTo(viewWidth,viewHeight*.5);context.stroke();context.strokeRect(40,55,Math.max(0,viewWidth-80),Math.max(0,viewHeight-110));context.restore();}
+        if(!STATE.words.some(w=>w.letters.length)){context.save();context.textAlign='center';context.font=getFontString(Math.min(25,viewWidth/16));context.fillStyle=STATE.palette.ink;context.globalAlpha=.55;context.fillText('Plant your first word below.',viewWidth*.5,viewHeight*.5);context.restore();}
+    }
+    }finally{STATE.still=oldStill;}
+}
+function renderPosterFrame(context){if(!STATE.posterMode)return;const pad=viewWidth<400?16:30,w=viewWidth-pad*2,h=viewHeight-pad*2,narrow=viewWidth<550;
+    context.save();context.strokeStyle=STATE.palette.ink;context.lineWidth=1;context.globalAlpha=.25;context.strokeRect(pad,pad,w,h);context.globalAlpha=.12;context.strokeRect(pad+5,pad+5,w-10,h-10);
+    context.globalAlpha=.75;context.fillStyle=STATE.palette.ink;context.font='10px monospace';context.textBaseline='top';context.fillText(`FIG. ${String(STATE.specimenNumber).padStart(3,'0')} — FLORA TYPOGRAPHICA`,pad+14,pad+15);
+    if(!narrow){const right=`${STATE.palette.name.toUpperCase()} / 2026`;context.fillText(right,pad+w-context.measureText(right).width-14,pad+15);}
+    context.font="italic 13px Georgia, serif";context.textBaseline='bottom';let caption=allText()||'UNNAMED SPECIMEN';const available=narrow?w-28:w*.5;while(caption.length>1&&context.measureText('“'+caption+'”').width>available)caption=graphemes(caption).slice(0,-1).join('');context.fillText('“'+caption+'”',pad+14,pad+h-14);
+    if(!narrow){context.font='9px monospace';const signature='TYPE GARDEN HERBARIUM';context.fillText(signature,pad+w-context.measureText(signature).width-14,pad+h-15);}context.restore();}
+function frame(timestamp){raf=0;const delta=previousFrame?Math.min(40,timestamp-previousFrame):16;previousFrame=timestamp;if(!isStatic())STATE.clock+=delta;ctx.clearRect(0,0,viewWidth,viewHeight);renderScene(ctx,STATE.clock,{staticScene:isStatic()});if(!isStatic()&&!document.hidden)raf=requestAnimationFrame(frame);else previousFrame=0;}
+function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;previousFrame=0;}else wake();});
+window.addEventListener('resize',layoutCanvas);
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>layoutCanvas()).observe($('canvas-wrapper'));
+
+// A small Canvas-to-SVG adapter uses the same scene renderer as PNG. Botanical
+// geometry is vector; glyphs are embedded transparent images, including emoji.
+const xml = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function multiply(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
+class SVGContext {
+    constructor(){this.elements=[];this.path='';this.stack=[];this.matrix=[1,0,0,1,0,0];this.fillStyle='#000';this.strokeStyle='#000';this.globalAlpha=1;this.lineWidth=1;this.lineCap='butt';this.font='10px sans-serif';this.textAlign='start';this.textBaseline='alphabetic';this.clipId=null;this.glyphs=new Map();}
+    save(){this.stack.push({matrix:[...this.matrix],fillStyle:this.fillStyle,strokeStyle:this.strokeStyle,globalAlpha:this.globalAlpha,lineWidth:this.lineWidth,lineCap:this.lineCap,font:this.font,textAlign:this.textAlign,textBaseline:this.textBaseline,clipId:this.clipId});}
+    restore(){Object.assign(this,this.stack.pop());}
+    translate(x,y){this.matrix=multiply(this.matrix,[1,0,0,1,x,y]);}scale(x,y){this.matrix=multiply(this.matrix,[x,0,0,y,0,0]);}rotate(a){this.matrix=multiply(this.matrix,[Math.cos(a),Math.sin(a),-Math.sin(a),Math.cos(a),0,0]);}
+    beginPath(){this.path='';}moveTo(x,y){this.path+=`M${x} ${y} `;}lineTo(x,y){this.path+=`L${x} ${y} `;}bezierCurveTo(a,b,c,d,e,f){this.path+=`C${a} ${b} ${c} ${d} ${e} ${f} `;}quadraticCurveTo(a,b,c,d){this.path+=`Q${a} ${b} ${c} ${d} `;}closePath(){this.path+='Z ';}
+    ellipse(x,y,rx,ry,rotation,start,end){if(rx<=0||ry<=0)return;const c=Math.cos(rotation),s=Math.sin(rotation);const point=t=>[x+rx*Math.cos(t)*c-ry*Math.sin(t)*s,y+rx*Math.cos(t)*s+ry*Math.sin(t)*c];const p=point(start);this.moveTo(...p);const steps=4;for(let i=1;i<=steps;i++){const q=point(start+(end-start)*i/steps);this.path+=`A${rx} ${ry} ${rotation*180/Math.PI} 0 ${(end-start)>=0?1:0} ${q[0]} ${q[1]} `;}}
+    arc(x,y,r,start,end){this.ellipse(x,y,r,r,0,start,end);}
+    transformAttr(){return `transform="matrix(${this.matrix.join(' ')})" opacity="${this.globalAlpha}"${this.clipId?` clip-path="url(#${this.clipId})"`:''}`;}
+    fill(){this.elements.push(`<path d="${this.path}" fill="${xml(this.fillStyle)}" ${this.transformAttr()}/>`);}
+    stroke(){this.elements.push(`<path d="${this.path}" fill="none" stroke="${xml(this.strokeStyle)}" stroke-width="${this.lineWidth}" stroke-linecap="${this.lineCap}" ${this.transformAttr()}/>`);}
+    fillRect(x,y,w,h){this.elements.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${xml(this.fillStyle)}" ${this.transformAttr()}/>`);}
+    strokeRect(x,y,w,h){this.elements.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${xml(this.strokeStyle)}" stroke-width="${this.lineWidth}" ${this.transformAttr()}/>`);}
+    clip(){const id='clip'+this.elements.length;this.elements.push(`<defs><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><path d="${this.path}"/></clipPath></defs>`);this.clipId=id;}
+    measureText(text){sampleCtx.font=this.font;return sampleCtx.measureText(text);}
+    fillText(text,x,y){const key=[text,this.font,this.fillStyle,this.textBaseline,this.textAlign].join('|');let glyph=this.glyphs.get(key);if(!glyph){const temp=document.createElement('canvas'),measure=temp.getContext('2d');measure.font=this.font;measure.textBaseline=this.textBaseline;measure.textAlign=this.textAlign;const m=measure.measureText(text),size=Number(this.font.match(/([\d.]+)px/)?.[1]||12),left=m.actualBoundingBoxLeft??0,right=m.actualBoundingBoxRight??m.width,up=m.actualBoundingBoxAscent??size,down=m.actualBoundingBoxDescent??size*.3,pad=3;
+        const width=Math.max(1,left+right+pad*2),height=Math.max(1,up+down+pad*2),resolution=Math.min(6,Math.max(3,Number($('export-size').value)/Math.max(viewWidth,viewHeight)));temp.width=Math.ceil(width*resolution);temp.height=Math.ceil(height*resolution);const draw=temp.getContext('2d');draw.scale(resolution,resolution);draw.font=this.font;draw.textBaseline=this.textBaseline;draw.textAlign=this.textAlign;draw.fillStyle=this.fillStyle;draw.fillText(text,left+pad,up+pad);glyph={url:temp.toDataURL('image/png'),width:temp.width/resolution,height:temp.height/resolution,left:left+pad,up:up+pad};this.glyphs.set(key,glyph);}
+        this.elements.push(`<image x="${x-glyph.left}" y="${y-glyph.up}" width="${glyph.width}" height="${glyph.height}" href="${glyph.url}" ${this.transformAttr()}/>`);}
+}
+function buildVectorSVGString(){const recorder=new SVGContext();renderScene(recorder,STATE.clock,{exporting:true,staticScene:true});const edge=Number($('export-size').value),factor=edge/Math.max(viewWidth,viewHeight);return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(viewWidth*factor)}" height="${Math.round(viewHeight*factor)}" viewBox="0 0 ${viewWidth} ${viewHeight}"><title>${xml(allText()||'Type Garden')}</title><desc>Botanical composition. Plants are vector paths; text and emoji are embedded images.</desc>${recorder.elements.join('\n')}</svg>`;}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function filename(ext){return (allText().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-').slice(0,30)||'type-garden')+'.'+ext;}
+async function waitForFonts(){if(document.fonts)await document.fonts.ready;}
+async function exportPNG(){await waitForFonts();const edge=Number($('export-size').value),factor=edge/Math.max(viewWidth,viewHeight),output=document.createElement('canvas');output.width=Math.round(viewWidth*factor);output.height=Math.round(viewHeight*factor);const c=output.getContext('2d');c.scale(factor,factor);renderScene(c,STATE.clock,{exporting:true,staticScene:true});output.toBlob(blob=>{if(blob){download(blob,filename('png'));showToast(`${output.width} × ${output.height} PNG saved.`);}else showToast('PNG export failed. Try a smaller resolution.');},'image/png');}
+async function exportSVG(){await waitForFonts();download(new Blob([buildVectorSVGString()],{type:'image/svg+xml'}),filename('svg'));showToast('Self-contained SVG saved.');}
+async function copySVGCode(){await waitForFonts();const svg=buildVectorSVGString();try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(svg);showToast('SVG code copied.');}catch{showToast('Clipboard unavailable. Use Download SVG instead.');}}
+function safeExport(fn){return async()=>{try{await fn();}catch{showToast('Export failed. Try a smaller resolution or save an editable garden.');}};}
+$('png-btn').addEventListener('click',safeExport(exportPNG));$('svg-btn').addEventListener('click',safeExport(exportSVG));$('copy-btn').addEventListener('click',safeExport(copySVGCode));
+$('save-btn').addEventListener('click',()=>{download(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),filename('json'));showToast('Editable garden saved.');});
+$('load-btn').addEventListener('click',()=>$('load-file').click());
+$('load-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error('Choose a garden file smaller than 2 MB.');const data=validateGarden(JSON.parse(await file.text()));action(()=>restore(data));showToast('Editable garden opened.');}catch(err){showToast(err.message||'Unable to open this garden.');}finally{e.target.value='';}});
+window.addEventListener('pagehide',()=>{if(!STATE.demo)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(snapshot()));}catch{}});
+
+
+/* Studio edition: shared geometry is used by drawing, hit testing, saving,
+   pollinator targeting, and both image exporters. All five tools use the same
+   history stack so text, brush strokes, and style changes remain reversible. */
+const MAX_STAMPS = 160;
+const CURVE_TYPES = ['straight','arch','valley','circle','wave'];
+const BLOOM_MODES = ['species','unfurl','spiral','breath','still'];
+const FLOWER_NAMES = {rose:'Garden rose',peony:'Layered peony',dahlia:'Dahlia',sakura:'Cherry blossom',sunflower:'Sunflower',daisy:'Daisy',tulip:'Tulip',lotus:'Lotus',poppy:'Poppy',lavender:'Lavender'};
+const BLOOM_SECONDS = {rose:2.2,peony:1.9,dahlia:1.8,sakura:1.5,sunflower:1.9,daisy:1.5,tulip:1.8,lotus:2,poppy:1.5,lavender:2.2};
+Object.assign(STATE,{stamps:[],selectedStampId:null,tool:'select',transparent:false,bloomAnimation:'species',brush:{species:'rose',size:64,rotation:0}});
+let pointerSession=null,itemSequence=0;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const smooth=n=>{n=clamp(n,0,1);return n*n*(3-2*n);};
+const itemId=(kind='flower')=>`${kind}-${Date.now().toString(36)}-${(++itemSequence).toString(36)}-${randomSeed().toString(36)}`;
+const selectedStamp=()=>STATE.stamps.find(f=>f.id===STATE.selectedStampId)||null;
+const selectedItem=()=>selectedStamp()||selectedWord();
+function createNewWord(x=viewWidth*.5,y=viewHeight*.54){const word={id:itemId('word'),x,y,letters:[],isCut:false,style:{},curve:{type:'straight',amount:.5}};STATE.words.push(word);return word;}
+function getActiveWord(){const selected=selectedWord();if(selected)return selected;const last=STATE.words.at(-1);if(last&&!last.isCut)return last;return createNewWord(viewWidth*.5,Math.min(viewHeight-70,(last?.y||viewHeight*.38)+getBaseFontSize()*1.2));}
+
+function withWordStyle(word,fn){
+    const previous={fontKey:STATE.fontKey,fontFamily:STATE.fontFamily,fontScale:STATE.fontScale,italicMode:STATE.italicMode,flowerType:STATE.flowerType,palette:STATE.palette};
+    const style=word.style||{};
+    if(style.fontKey){STATE.fontKey=style.fontKey;STATE.fontFamily=FONTS[style.fontKey];}
+    STATE.fontScale*=style.scale??1;
+    if(typeof style.italic==='boolean')STATE.italicMode=style.italic;
+    if(style.flowerType)STATE.flowerType=style.flowerType;
+    if(style.ink)STATE.palette={...STATE.palette,ink:style.ink};
+    try{return fn();}finally{Object.assign(STATE,previous);}
+}
+function addCharacter(char,seed=randomSeed()){
+    if(STATE.words.reduce((n,w)=>n+w.letters.length,0)>=MAX_CHARACTERS)return;
+    const word=getActiveWord();
+    withWordStyle(word,()=>withSeed(seed,()=>originalAdd(char)));
+    const letter=word.letters.at(-1);letter.seed=seed;letter.spawnTime=STATE.clock;
+    STATE.hasUserTyped=true;
+}
+function regrowWord(word,animateGrowth=false){
+    withWordStyle(word,()=>{const size=getBaseFontSize();let previous=null;
+        for(const letter of word.letters){letter.seed??=randomSeed();const attachments=generateForLetter(letter.char,size,previous,letter.seed);Object.assign(letter,attachments,{fontSize:size,kerning:size*.02});if(animateGrowth)letter.spawnTime=STATE.clock;previous={x:-letter.width+letter.rightmostPoint.x,y:letter.rightmostPoint.y};}
+        recalculateWordLayout(word);
+    });
+}
+function regrowAll(animateGrowth=false){for(const word of STATE.words)regrowWord(word,animateGrowth);for(const c of STATE.critters)c.targetFlower=null;wake();}
+
+function recalculateWordLayout(word){
+    const total=getWordWidth(word),curve=word.curve||{type:'straight',amount:.5},amount=curve.amount??.5;
+    let cursor=-total*.5;
+    for(const letter of word.letters){
+        const center=cursor+letter.width*.5,span=Math.max(total,1);let x=center,y=0,angle=0;
+        if(curve.type==='arch'||curve.type==='valley'){
+            const amplitude=span*.3*amount*(curve.type==='valley'?-1:1),t=2*center/span;
+            y=-amplitude*(1-t*t);angle=Math.atan(8*amplitude*center/(span*span));
+        }else if(curve.type==='wave'){
+            const phase=center/span*Math.PI*2,amplitude=letter.fontSize*amount*.8;
+            y=Math.sin(phase)*amplitude;angle=Math.atan(Math.cos(phase)*amplitude*Math.PI*2/span);
+        }else if(curve.type==='circle'){
+            const theta=(center/span+.5)*Math.PI*2-Math.PI*.5;
+            const radius=Math.max(span/(Math.PI*2),letter.fontSize*.95)*(.8+amount*1.4);
+            x=Math.cos(theta)*radius;y=Math.sin(theta)*radius;angle=theta+Math.PI*.5;
+        }
+        letter.localX=x-Math.cos(angle)*letter.width*.5;
+        letter.localY=y-Math.sin(angle)*letter.width*.5;letter.angle=angle;
+        cursor+=letter.width+letter.kerning;
+    }
+    for(let i=1;i<word.letters.length;i++){
+        const letter=word.letters[i],previous=word.letters[i-1],vine=letter.connectorVine;if(!vine)continue;
+        const endpoint=letterPoint(word,previous,previous.rightmostPoint.x,previous.rightmostPoint.y);
+        const dx=endpoint.x-word.x-letter.localX,dy=endpoint.y-word.y-letter.localY,a=-letter.angle;
+        vine.p0={x:dx*Math.cos(a)-dy*Math.sin(a),y:dx*Math.sin(a)+dy*Math.cos(a)};
+        const mid=(vine.p0.x+vine.p3.x)*.5,sag=Math.min(24,letter.fontSize*.2);
+        vine.p1={x:mid-8,y:Math.min(vine.p0.y,vine.p3.y)+sag};vine.p2={x:mid+8,y:Math.max(vine.p0.y,vine.p3.y)-sag*.6};
+    }
+}
+function letterPoint(word,letter,x,y){const a=letter.angle||0,c=Math.cos(a),s=Math.sin(a);return{x:word.x+letter.localX+x*c-y*s,y:word.y+letter.localY+x*s+y*c};}
+function wordBounds(word,botanical=true){
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    const include=(letter,x,y,pad=0)=>{const p=letterPoint(word,letter,x,y);left=Math.min(left,p.x-pad);right=Math.max(right,p.x+pad);top=Math.min(top,p.y-pad);bottom=Math.max(bottom,p.y+pad);};
+    for(const l of word.letters){const margin=l.fontSize*.13;for(const [x,y] of [[-margin,-l.fontSize],[l.width+margin,-l.fontSize],[-margin,l.fontSize*.25],[l.width+margin,l.fontSize*.25]])include(l,x,y);
+        if(botanical){for(const v of l.vines){const pad=Math.max(18,...v.leaves.map(f=>f.size),v.tipFlower?.radius*1.7||0);for(const p of [v.p0,v.p1,v.p2,v.p3])include(l,p.x,p.y,pad);}for(const f of l.surfaceFlowers)include(l,f.x,f.y,f.radius*1.8);if(l.connectorVine)for(const p of [l.connectorVine.p0,l.connectorVine.p1,l.connectorVine.p2,l.connectorVine.p3])include(l,p.x,p.y,10);}
+    }
+    return {left,top,right,bottom};
+}
+function findWordAtPosition(x,y){for(let i=STATE.words.length-1;i>=0;i--){const word=STATE.words[i];for(const l of word.letters){const dx=x-word.x-l.localX,dy=y-word.y-l.localY,a=-(l.angle||0),px=dx*Math.cos(a)-dy*Math.sin(a),py=dx*Math.sin(a)+dy*Math.cos(a);if(px>=-10&&px<=l.width+10&&py>=-l.fontSize&&py<=l.fontSize*.3)return word;}}return null;}
+function drawWord(context,word,time){withWordStyle(word,()=>{for(const letter of word.letters){context.save();context.translate(word.x+letter.localX,word.y+letter.localY);context.rotate(letter.angle||0);renderBotanicalLetter(context,letter,0,0,time);context.restore();}});}
+
+function stampSpec(stamp){const saved={flowerType:STATE.flowerType,palette:STATE.palette,fontScale:STATE.fontScale};try{STATE.flowerType=stamp.species;STATE.palette=PALETTES[stamp.paletteId]||STATE.palette;STATE.fontScale=1;const flower=withSeed(stamp.seed,()=>createFlowerSpec(0,0,100));flower.radius=stamp.size*.5;flower.rotation=0;return flower;}finally{Object.assign(STATE,saved);}}
+function stampBounds(stamp){const radius=stamp.size*.85;return {left:stamp.x-radius,top:stamp.y-radius,right:stamp.x+radius,bottom:stamp.y+radius};}
+function findStampAtPosition(x,y){for(let i=STATE.stamps.length-1;i>=0;i--){const f=STATE.stamps[i];if(Math.hypot(x-f.x,y-f.y)<=f.size*.75)return f;}return null;}
+function plantFlower(x,y){if(STATE.stamps.length>=MAX_STAMPS){showToast('This garden has 160 planted flowers. Remove a flower to plant another.');return null;}const flower={id:itemId(),x:clamp(x,0,viewWidth),y:clamp(y,0,viewHeight),seed:randomSeed(),species:STATE.brush.species,size:STATE.brush.size,rotation:STATE.brush.rotation,paletteId:STATE.palette.id,born:STATE.clock};STATE.stamps.push(flower);STATE.demo=false;return flower;}
+function drawStamp(context,stamp,time){const spec=stampSpec(stamp),progress=STATE.still?1:clamp((time-stamp.born)/(spec.bloomDuration*1000),0,1);context.save();context.translate(stamp.x,stamp.y);context.rotate(stamp.rotation*Math.PI/180);drawFlower(context,spec,0,0,progress,time);context.restore();}
+function selectStamp(id){STATE.selectedStampId=id;STATE.selectedId=null;STATE.tool='select';syncEditor();renderWordList();wake();}
+function selectWord(id){STATE.selectedId=id;STATE.selectedStampId=null;STATE.tool='select';const word=selectedWord();STATE.demo=false;syncEditor();if(word){let start=0;for(const candidate of STATE.words){if(candidate.id===id)break;start+=candidate.letters.map(l=>l.char).join('').length+1;}editor.setSelectionRange(start,start+word.letters.map(l=>l.char).join('').length);}renderWordList();wake();}
+function setTool(tool){STATE.tool=tool;STATE.selectedStampId=null;if(tool==='brush')STATE.selectedId=null;syncSelectionControls();wake();}
+function moveSelected(dx,dy){const item=selectedItem();if(!item)return;action(()=>{item.x=clamp(item.x+dx,0,viewWidth);item.y=clamp(item.y+dy,0,viewHeight);});}
+function removeSelectedStamp(){const stamp=selectedStamp();if(!stamp)return;action(()=>{STATE.stamps=STATE.stamps.filter(f=>f.id!==stamp.id);STATE.selectedStampId=null;showToast('Flower removed. Undo brings it back.');});}
+
+function snapshot(){return {version:3,width:viewWidth,height:viewHeight,settings:{palette:STATE.palette.id,fontKey:STATE.fontKey,italicMode:STATE.italicMode,flowerType:STATE.flowerType,bloomAnimation:STATE.bloomAnimation,vineDensity:STATE.vineDensity,bloomRate:STATE.bloomRate,coverage:STATE.coverage,vineLength:STATE.vineLength,fontScale:STATE.fontScale,posterMode:STATE.posterMode,format:STATE.format,critterTargetCount:STATE.critterTargetCount,specimenNumber:STATE.specimenNumber,transparent:STATE.transparent},words:STATE.words.map(w=>({id:w.id,x:w.x,y:w.y,isCut:w.isCut,style:{...(w.style||{})},curve:{...(w.curve||{type:'straight',amount:.5})},letters:w.letters.map(l=>({char:l.char,seed:l.seed}))})),stamps:STATE.stamps.map(({born,...f})=>({...f})),brush:{...STATE.brush},selection:{wordId:STATE.selectedId,stampId:STATE.selectedStampId}};}
+function validateGarden(data){
+    const finite=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+    const validId=id=>typeof id==='number'?Number.isFinite(id):typeof id==='string'&&id.length>0&&id.length<100;
+    if(!data||![2,3].includes(data.version)||!Array.isArray(data.words)||data.words.length>240||!finite(data.width,1,100000)||!finite(data.height,1,100000))throw Error('This is not a valid Type Garden file.');
+    const s=data.settings;if(!s||!Object.hasOwn(PALETTES,s.palette)||!Object.hasOwn(FONTS,s.fontKey)||!['free','portrait','square','landscape'].includes(s.format)||!['mixed',...FLOWERS].includes(s.flowerType)||!BLOOM_MODES.includes(s.bloomAnimation))throw Error('Garden settings are invalid.');
+    for(const [key,min,max] of [['vineDensity',.3,2],['bloomRate',.2,2.2],['coverage',0,1.5],['vineLength',.3,1.4],['fontScale',.6,1.6],['critterTargetCount',0,18],['specimenNumber',0,999]])if(!finite(s[key],min,max))throw Error('Garden settings are out of range.');
+    for(const key of ['italicMode','posterMode'])if(typeof s[key]!=='boolean')throw Error('Garden toggle settings are invalid.');
+    if(s.transparent!==undefined&&typeof s.transparent!=='boolean')throw Error('Transparency setting is invalid.');
+    let count=0;const ids=new Set();for(const w of data.words){if(!validId(w.id)||ids.has(w.id)||!finite(w.x,-1e6,1e6)||!finite(w.y,-1e6,1e6)||!Array.isArray(w.letters))throw Error('Word data is invalid.');ids.add(w.id);
+        const style=w.style||{};if(typeof style!=='object'||Array.isArray(style))throw Error('Word style is invalid.');
+        if(style.fontKey!==undefined&&!Object.hasOwn(FONTS,style.fontKey)||style.flowerType!==undefined&&!['mixed',...FLOWERS].includes(style.flowerType)||style.scale!==undefined&&!finite(style.scale,.5,2)||style.italic!==undefined&&typeof style.italic!=='boolean'||style.ink!==undefined&&!/^#[0-9a-f]{6}$/i.test(style.ink))throw Error('Word style is invalid.');
+        if(w.curve&&(!CURVE_TYPES.includes(w.curve.type)||!finite(w.curve.amount,0,1)))throw Error('Text curve is invalid.');
+        for(const l of w.letters){count++;if(typeof l.char!=='string'||l.char.length>80||graphemes(l.char).length!==1||/\s/u.test(l.char)||!Number.isInteger(l.seed)||!finite(l.seed,0,0xffffffff))throw Error('Garden text is invalid.');}
+    }
+    if(count>MAX_CHARACTERS)throw Error('This garden contains too many letters.');
+    if(data.stamps!==undefined&&(!Array.isArray(data.stamps)||data.stamps.length>MAX_STAMPS))throw Error('There are too many planted flowers.');
+    const stampIds=new Set();for(const f of data.stamps||[]){if(!validId(f.id)||stampIds.has(f.id)||!FLOWERS.includes(f.species)||!Object.hasOwn(PALETTES,f.paletteId)||!finite(f.x,-1e6,1e6)||!finite(f.y,-1e6,1e6)||!finite(f.size,24,160)||!finite(f.rotation,-180,180)||!Number.isInteger(f.seed)||!finite(f.seed,0,0xffffffff))throw Error('Planted flower data is invalid.');stampIds.add(f.id);}
+    if(data.brush&&(!FLOWERS.includes(data.brush.species)||!finite(data.brush.size,24,160)||!finite(data.brush.rotation,-180,180)))throw Error('Flower brush settings are invalid.');
+    return data;
+}
+function restoreStudio(data){
+    validateGarden(data);restoring=true;
+    try{const s=data.settings;Object.assign(STATE,s,{palette:PALETTES[s.palette],fontFamily:FONTS[s.fontKey],transparent:s.transparent===true,selectedId:null,selectedStampId:null,demo:false,tool:'select'});
+        STATE.words=[];STATE.stamps=[];STATE.witheringItems=[];STATE.particles=[];setPaletteUI();layoutCanvas();
+        for(const saved of data.words){const word=createNewWord(saved.x/data.width*viewWidth,saved.y/data.height*viewHeight);word.id=saved.id;word.style={...(saved.style||{})};word.curve={...(saved.curve||{type:'straight',amount:.5})};for(const l of saved.letters)addCharacter(l.char,l.seed);word.isCut=saved.isCut===true;word.letters.forEach(l=>l.spawnTime=STATE.clock-10000);}
+        STATE.stamps=(data.stamps||[]).map(f=>({...f,x:f.x/data.width*viewWidth,y:f.y/data.height*viewHeight,born:STATE.clock-10000}));
+        if(data.brush)STATE.brush={...data.brush};
+        STATE.selectedId=STATE.words.some(w=>w.id===data.selection?.wordId)?data.selection.wordId:null;
+        STATE.selectedStampId=!STATE.selectedId&&STATE.stamps.some(f=>f.id===data.selection?.stampId)?data.selection.stampId:null;
+        syncControls();syncCritterPopulation();
+    }finally{restoring=false;}
+    changed();loadFont();
+}
+function changed(){syncEditor();renderWordList();saveSoon();wake();}
+function renderWordList(){renderBaseWordList();syncSelectionControls();}
+function syncControls(){syncBaseControls();$('transparent-check').checked=STATE.transparent;$('canvas-wrapper').classList.toggle('transparency-preview',STATE.transparent);syncSelectionControls();}
+async function loadFont(){const token=++pendingFont;try{if(document.fonts){const requests=new Set([getFontString(100)]);for(const word of STATE.words)withWordStyle(word,()=>requests.add(getFontString(100)));await Promise.all([...requests].map(font=>document.fonts.load(font,'Bloom')));if(token!==pendingFont)return;regrowAll();}}catch{showToast('Using your device’s fallback font.');}}
+
+function layoutCanvasStudio(){const area=$('canvas-wrapper'),rect=area.getBoundingClientRect(),ratio={portrait:.75,square:1,landscape:4/3}[STATE.format];let width=Math.max(1,rect.width-2),height=Math.max(1,rect.height-2);if(ratio){width=Math.min(width,height*ratio);height=width/ratio;}const oldW=viewWidth,oldH=viewHeight;canvas.style.width=`${Math.floor(width)}px`;canvas.style.height=`${Math.floor(height)}px`;canvas.style.minHeight='0';resizeCanvas();if(oldW&&oldH){for(const item of [...STATE.words,...STATE.stamps]){item.x=item.x/oldW*viewWidth;item.y=item.y/oldH*viewHeight;}}regrowAll();wake();}
+function fitArtwork(){
+    if(!STATE.words.some(w=>w.letters.length)&&!STATE.stamps.length)return;
+    let bounds={left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity};
+    for(const b of [...STATE.words.filter(w=>w.letters.length).map(w=>wordBounds(w)),...STATE.stamps.map(stampBounds)]){bounds.left=Math.min(bounds.left,b.left);bounds.top=Math.min(bounds.top,b.top);bounds.right=Math.max(bounds.right,b.right);bounds.bottom=Math.max(bounds.bottom,b.bottom);}
+    const margin=STATE.posterMode?Math.min(65,viewWidth*.17):28,availableW=Math.max(20,viewWidth-margin*2),availableH=Math.max(20,viewHeight-margin*2);
+    const factor=Math.min(1,availableW/Math.max(1,bounds.right-bounds.left),availableH/Math.max(1,bounds.bottom-bounds.top)),cx=(bounds.left+bounds.right)/2,cy=(bounds.top+bounds.bottom)/2;
+    for(const item of [...STATE.words,...STATE.stamps]){item.x=viewWidth*.5+(item.x-cx)*factor;item.y=viewHeight*.5+(item.y-cy)*factor;}
+    STATE.fontScale=Math.max(.6,STATE.fontScale*factor);for(const f of STATE.stamps)f.size=Math.max(24,f.size*factor);regrowAll();syncControls();
+    if(factor<1&&(STATE.fontScale===.6||STATE.stamps.some(f=>f.size===24)))showToast('Minimum size reached. Shorten the text or use a wider format if needed.');
+}
+
+function getAllBloomedFlowerTargets(time){const targets=[];for(const word of STATE.words)for(const letter of word.letters){if(letter.growth<.65)continue;for(const flower of letter.surfaceFlowers){const target={word,letter,flower,isTip:false};Object.assign(target,getDynamicFlowerPosition(target,time));targets.push(target);}for(const vine of letter.vines){if(!vine.tipFlower)continue;const target={word,letter,vine,flower:vine.tipFlower,isTip:true};Object.assign(target,getDynamicFlowerPosition(target,time));targets.push(target);}}for(const stamp of STATE.stamps)if(time-stamp.born>1000)targets.push({stampId:stamp.id,x:stamp.x,y:stamp.y});return targets;}
+function getDynamicFlowerPosition(target,time){if(target?.stampId){const stamp=STATE.stamps.find(f=>f.id===target.stampId);return stamp?{x:stamp.x,y:stamp.y}:null;}if(!target||!STATE.words.includes(target.word)||!target.word.letters.includes(target.letter))return null;const breeze=STATE.still?0:Math.sin(time*.0018+target.letter.swayPhase)*1.2;const x=target.isTip?target.vine.p3.x+breeze:target.flower.x+breeze*.25,y=target.isTip?target.vine.p3.y+breeze*.5:target.flower.y+breeze*.15;return letterPoint(target.word,target.letter,x,y);}
+
+function renderScene(context,time,{exporting=false,staticScene=false,animatedExport=false}={}){
+    const oldStill=STATE.still;STATE.still=staticScene||(exporting&&!animatedExport);
+    try{
+        if(!STATE.transparent){context.fillStyle=STATE.palette.bg;context.fillRect(0,0,viewWidth,viewHeight);}
+        for(const word of STATE.words)drawWord(context,word,time);
+        for(const stamp of STATE.stamps)drawStamp(context,stamp,time);
+        if(!exporting&&!staticScene){updateAndRenderWitheringAndParticles(context,time);updateAndRenderCritters(context,time);}else for(const c of STATE.critters){if(c.type==='butterfly')drawButterfly(context,c,time);else drawHoneybee(context,c,time);}
+        renderPosterFrame(context);
+        if(!exporting){
+            const selected=selectedStamp(),word=selectedWord(),box=selected?stampBounds(selected):word?.letters.length?wordBounds(word,false):null;
+            if(box){context.save();context.strokeStyle=STATE.palette.ink;context.lineWidth=1;context.globalAlpha=.65;context.strokeRect(box.left-8,box.top-8,box.right-box.left+16,box.bottom-box.top+16);context.restore();}
+            if(STATE.guides){context.save();context.strokeStyle=STATE.palette.ink;context.globalAlpha=.18;context.lineWidth=1;context.beginPath();context.moveTo(viewWidth*.5,0);context.lineTo(viewWidth*.5,viewHeight);context.moveTo(0,viewHeight*.5);context.lineTo(viewWidth,viewHeight*.5);context.stroke();context.strokeRect(40,55,Math.max(0,viewWidth-80),Math.max(0,viewHeight-110));context.restore();}
+            if(!STATE.words.some(w=>w.letters.length)&&!STATE.stamps.length){context.save();context.textAlign='center';context.font=getFontString(Math.min(25,viewWidth/16));context.fillStyle=STATE.palette.ink;context.globalAlpha=.55;context.fillText(STATE.tool==='brush'?'Plant a flower anywhere.':'Plant your first word below.',viewWidth*.5,viewHeight*.5);context.restore();}
+        }
+    }finally{STATE.still=oldStill;}
+}
+
+function syncSelectionControls(){
+    const word=selectedWord(),stamp=selectedStamp(),style=word?.style||{},curve=word?.curve||{type:'straight',amount:.5};
+    $('word-style-fields').disabled=!word;
+    $('word-inspector-name').textContent=word?`“${word.letters.map(l=>l.char).join('')||'New word'}” · changes apply only to this word.`:'Select a word on the canvas or below the editor.';
+    $('word-font').value=style.fontKey||'inherit';$('word-size').value=style.scale??1;$('word-size-value').value=Math.round((style.scale??1)*100)+'%';$('word-ink').value=style.ink||STATE.palette.ink;$('word-italic').value=style.italic===undefined?'inherit':style.italic?'italic':'regular';$('word-flower').value=style.flowerType||'inherit';$('word-curve').value=curve.type;$('curve-amount').value=curve.amount;$('curve-amount').disabled=!word||curve.type==='straight';$('curve-amount-value').value=Math.round(curve.amount*100)+'%';$('curve-amount-label').textContent=curve.type==='circle'?'Circle radius':'Curve depth';
+    const brush=stamp||STATE.brush;$('brush-species').value=brush.species;$('brush-size').value=brush.size;$('brush-size-value').value=Math.round(brush.size)+' px';$('brush-rotation').value=brush.rotation;$('brush-rotation-value').value=Math.round(brush.rotation)+'°';$('remove-flower').disabled=!stamp;
+    $('brush-help').textContent=stamp?`Selected ${FLOWER_NAMES[stamp.species].toLowerCase()}. Adjust its size, rotation, or species.`:'Choose a flower, then use the brush on the canvas. Drag to plant a trail.';
+    const select=$('flower-object-select');select.replaceChildren();let option=document.createElement('option');option.value='';option.textContent='No flower selected';select.append(option);STATE.stamps.forEach((f,index)=>{const option=document.createElement('option');option.value=f.id;option.textContent=`${index+1}. ${FLOWER_NAMES[f.species]}`;select.append(option);});select.value=stamp?.id||'';
+    $('select-tool').setAttribute('aria-pressed',String(STATE.tool==='select'));$('brush-tool').setAttribute('aria-pressed',String(STATE.tool==='brush'));$('tool-hint').textContent=STATE.tool==='brush'?`Plant ${FLOWER_NAMES[STATE.brush.species].toLowerCase()} · drag for a trail`:'Select a word or flower to edit it.';canvas.style.cursor=STATE.tool==='brush'?'crosshair':'default';
+    document.querySelectorAll('[data-flower-move]').forEach(b=>b.disabled=!stamp);
+}
+
+function setupEnhancements(){
+    for(const [key,family] of Object.entries(FONTS)){const option=document.createElement('option');option.value=key;option.textContent=family.split(',')[0].replace(/'/g,'');$('word-font').append(option);}
+    for(const [id,includeMixed] of [['word-flower',true],['brush-species',false]]){if(includeMixed){const option=document.createElement('option');option.value='mixed';option.textContent='Wild meadow · mixed';$(id).append(option);}for(const species of FLOWERS){const option=document.createElement('option');option.value=species;option.textContent=FLOWER_NAMES[species];$(id).append(option);}}
+    const updateWord=(key,value)=>{const word=selectedWord();if(!word)return;word.style??={};if(value==='inherit')delete word.style[key];else word.style[key]=value;regrowWord(word);};
+    $('word-font').addEventListener('change',()=>action(()=>{updateWord('fontKey',$('word-font').value);loadFont();}));
+    $('word-flower').addEventListener('change',()=>action(()=>updateWord('flowerType',$('word-flower').value)));
+    $('word-italic').addEventListener('change',()=>action(()=>{updateWord('italic',$('word-italic').value==='inherit'?'inherit':$('word-italic').value==='italic');loadFont();}));
+    $('word-ink').addEventListener('change',()=>action(()=>updateWord('ink',$('word-ink').value)));
+    $('word-curve').addEventListener('change',()=>{const word=selectedWord();if(word)action(()=>{word.curve={type:$('word-curve').value,amount:word.curve?.amount??.5};recalculateWordLayout(word);});});
+    $('reset-word-style').addEventListener('click',()=>{const word=selectedWord();if(word)action(()=>{word.style={};word.curve={type:'straight',amount:.5};regrowWord(word);loadFont();});});
+    bindRange('word-size',value=>updateWord('scale',value));
+    bindRange('curve-amount',value=>{const word=selectedWord();if(word){word.curve={type:word.curve?.type||'straight',amount:value};recalculateWordLayout(word);}});
+    const updateBrush=(key,value)=>{const flower=selectedStamp();if(flower){flower[key]=value;if(key==='species')flower.born=STATE.clock;}else STATE.brush[key]=value;};
+    $('brush-species').addEventListener('change',()=>action(()=>updateBrush('species',$('brush-species').value)));
+    bindRange('brush-size',value=>updateBrush('size',value));bindRange('brush-rotation',value=>updateBrush('rotation',value));
+    $('select-tool').addEventListener('click',()=>setTool('select'));$('brush-tool').addEventListener('click',()=>setTool('brush'));
+    $('plant-center').addEventListener('click',()=>action(()=>{const f=plantFlower(viewWidth*.5,viewHeight*.5);if(f)selectStamp(f.id);}));
+    $('remove-flower').addEventListener('click',removeSelectedStamp);$('flower-object-select').addEventListener('change',()=>selectStamp($('flower-object-select').value||null));
+    document.querySelectorAll('[data-flower-move]').forEach(b=>b.addEventListener('click',()=>moveSelected(...b.dataset.flowerMove.split(',').map(Number))));
+    $('transparent-check').addEventListener('change',()=>action(()=>{STATE.transparent=$('transparent-check').checked;syncControls();}));
+    $('replay-btn').addEventListener('click',()=>{for(const w of STATE.words)w.letters.forEach((l,i)=>l.spawnTime=STATE.clock+i*70);STATE.stamps.forEach((f,i)=>f.born=STATE.clock+i*30);if(isStatic())showToast('Motion is paused or reduced. Resume motion to see the bloom.');wake();});
+    $('all-words-btn').addEventListener('click',()=>{STATE.selectedStampId=null;syncSelectionControls();});
+    installCanvasInput();syncSelectionControls();
+}
+function bindRange(id,apply){let before=null;const input=$(id);input.addEventListener('pointerdown',()=>before=snapshot());input.addEventListener('keydown',()=>before??=snapshot());input.addEventListener('input',()=>{before??=snapshot();apply(Number(input.value));syncSelectionControls();wake();});input.addEventListener('change',()=>{if(before)pushHistory(before);before=null;changed();});}
+
+function installCanvasInput(){
+    const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*viewWidth,y:(e.clientY-r.top)/r.height*viewHeight};};
+    const stop=()=>{if(!pointerSession)return;const {before,changed:didChange}=pointerSession;pointerSession=null;STATE.draggingWord=null;if(didChange)pushHistory(before);changed();};
+    canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=point(e);canvas.focus();const before=snapshot();
+        if(STATE.tool==='brush'){const f=plantFlower(p.x,p.y);if(!f)return;pointerSession={kind:'brush',before,last:p,changed:true};STATE.selectedId=null;STATE.selectedStampId=null;}
+        else{const stamp=findStampAtPosition(p.x,p.y),word=stamp?null:findWordAtPosition(p.x,p.y),item=stamp||word;if(item){stamp?selectStamp(stamp.id):selectWord(word.id);pointerSession={kind:stamp?'stamp':'word',item,before,offset:{x:p.x-item.x,y:p.y-item.y}};if(word)STATE.draggingWord=word;}else{STATE.selectedId=null;STATE.selectedStampId=null;syncEditor();renderWordList();wake();return;}}
+        canvas.setPointerCapture(e.pointerId);wake();
+    });
+    canvas.addEventListener('pointermove',e=>{const p=point(e);STATE.cursorPos=p;if(pointerSession){if(pointerSession.kind==='brush'){const spacing=Math.max(20,STATE.brush.size*.65),last=pointerSession.last,distance=Math.hypot(p.x-last.x,p.y-last.y),steps=Math.min(12,Math.floor(distance/spacing));for(let i=1;i<=steps;i++){const t=i*spacing/distance;plantFlower(last.x+(p.x-last.x)*t,last.y+(p.y-last.y)*t);}if(steps){const t=steps*spacing/distance;pointerSession.last={x:last.x+(p.x-last.x)*t,y:last.y+(p.y-last.y)*t};}}
+            else{const x=clamp(p.x-pointerSession.offset.x,0,viewWidth),y=clamp(p.y-pointerSession.offset.y,0,viewHeight);if(x!==pointerSession.item.x||y!==pointerSession.item.y)pointerSession.changed=true;pointerSession.item.x=x;pointerSession.item.y=y;}wake();return;}
+        canvas.style.cursor=STATE.tool==='brush'?'crosshair':findStampAtPosition(p.x,p.y)||findWordAtPosition(p.x,p.y)?'grab':'default';
+    });
+    canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+    canvas.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.ctrlKey||e.metaKey){if(e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}return;}
+        const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(moves[e.key]){e.preventDefault();const step=e.shiftKey?50:5;moveSelected(moves[e.key][0]*step,moves[e.key][1]*step);return;}
+        if(e.key==='Escape'){STATE.selectedId=null;STATE.selectedStampId=null;setTool('select');syncEditor();renderWordList();return;}
+        if(e.key==='Delete'||e.key==='Backspace'&&selectedStamp()){e.preventDefault();removeSelectedStamp();return;}
+        if(e.key==='Enter'){e.preventDefault();if(STATE.tool==='brush')action(()=>{const f=plantFlower(viewWidth*.5,viewHeight*.5);if(f)selectStamp(f.id);});else editor.focus();return;}
+        if(e.key.length===1&&!e.altKey&&STATE.tool!=='brush'){e.preventDefault();const before=snapshot();if(STATE.demo){STATE.words=[];STATE.demo=false;}if(e.key===' '){const word=getActiveWord();if(word.letters.length){word.isCut=true;STATE.selectedId=createNewWord(clamp(word.x+getWordWidth(word)*.5+getBaseFontSize()*.6,40,viewWidth-40),word.y).id;}}else addCharacter(e.key);pushHistory(before);changed();}
+        if(e.key==='Backspace'&&!selectedStamp()){e.preventDefault();const word=selectedWord()||STATE.words.at(-1);if(word)action(()=>replaceWordText(word,word.letters.slice(0,-1).map(l=>l.char).join('')));}
+    });
+}
+
+function createFlowerSpec(x,y,fontSize,scaleMult=1){const species=STATE.flowerType==='mixed'?randomChoice(FLOWERS):STATE.flowerType;let swatch={...randomChoice(STATE.palette.flowers)};if(species==='sunflower')swatch={main:'#eebc38',center:'#65462d',dark:'#a57222'};if(species==='lavender')swatch={main:'#a392c8',center:'#e1d9f0',dark:'#675480'};if(species==='daisy')swatch={main:'#fff9e9',center:'#e4b534',dark:'#c5bba5'};if(species==='sakura')swatch={main:'#f3b6c8',center:'#bc5b7e',dark:'#cb7e98'};return {x,y,species,petalCount:species==='dahlia'?14:species==='sunflower'?16:species==='sakura'?5:species==='daisy'?12:species==='poppy'?5:8,radius:randomRange(9,17)*Math.sqrt(STATE.fontScale)*scaleMult,rotation:randomRange(0,Math.PI*2),rotSpeed:0,swatch,bloomDuration:BLOOM_SECONDS[species]};}
+
+// Each species has a separate opening sequence: nested rose buds, peony rows,
+// uncurling dahlia points, a tulip cup, lotus fans, and base-to-tip lavender.
+function drawFlower(context,flower,x,y,progress,time){
+    const still=STATE.still||STATE.bloomAnimation==='still',p=still?1:clamp(progress,0,1);if(p<=.005)return;
+    const r=flower.radius,colors=flower.swatch,species=flower.species,natural=STATE.bloomAnimation==='species';
+    const breath=!still&&STATE.bloomAnimation==='breath'?1+Math.sin(time*.0015+flower.rotation)*.035:1;
+    context.save();context.translate(x,y);context.rotate(flower.rotation+(!still&&STATE.bloomAnimation==='spiral'?(1-smooth(p))*1.8:0));context.scale(breath,breath);
+    const disk=(radius,color,alpha=1)=>{if(radius<=0)return;context.save();context.globalAlpha*=alpha;context.fillStyle=color;context.beginPath();context.arc(0,0,radius,0,Math.PI*2);context.fill();context.restore();};
+    const petal=(angle,length,width,color,fold=1,notched=false)=>{if(length<.05||width<.01)return;context.save();context.rotate(angle);context.fillStyle=color;context.beginPath();context.moveTo(r*.04,0);if(notched){context.bezierCurveTo(length*.4,-width,length*1.08,-width,length,-length*.12);context.lineTo(length*.87,0);context.lineTo(length,length*.12);context.bezierCurveTo(length*1.08,width,length*.4,width,r*.04,0);}else{context.bezierCurveTo(length*.25,-width*fold,length*.88,-width,length,0);context.bezierCurveTo(length*.88,width,length*.25,width*fold,r*.04,0);}context.closePath();context.fill();context.globalAlpha*=.23;context.strokeStyle=colors.dark;context.lineWidth=Math.max(.45,r*.025);context.stroke();context.beginPath();context.moveTo(length*.15,0);context.quadraticCurveTo(length*.5,-width*.15,length*.8,0);context.stroke();context.restore();};
+    if(species==='lavender'){
+        context.strokeStyle=STATE.palette.stems[1];context.lineWidth=Math.max(.8,r*.045);context.beginPath();context.moveTo(0,r*.5);context.lineTo(0,-r*1.5*smooth(p*1.4));context.stroke();
+        for(let j=0;j<7;j++){const k=smooth((p-(natural?j*.085:0))/(natural?.48:1));for(const side of [-1,1]){context.fillStyle=j%2?colors.dark:colors.main;context.beginPath();context.ellipse(side*r*.19*k,r*.1-j*r*.23,r*.24*k,r*.18*k,side*.55,0,Math.PI*2);context.fill();context.save();context.globalAlpha*=.32;context.fillStyle=colors.center;context.beginPath();context.ellipse(side*r*.23*k,r*.04-j*r*.23,r*.08*k,r*.05*k,0,0,Math.PI*2);context.fill();context.restore();}}
+    }else if(species==='tulip'){
+        const open=smooth(natural?(p-.15)/.85:p),grow=smooth(p*1.6);
+        for(const side of [-1,1,0]){context.save();context.rotate(side*(.04+open*.38));context.fillStyle=side===0?colors.main:colors.dark;const wide=r*(.15+open*.42);context.beginPath();context.moveTo(0,r*.55*grow);context.bezierCurveTo(-wide*.9,r*.15,-wide,-r*.7*grow,-wide*.65,-r*1.1*grow);context.quadraticCurveTo(0,-r*(1.05-open*.4)*grow,wide*.65,-r*1.1*grow);context.bezierCurveTo(wide,-r*.7*grow,wide*.9,r*.15,0,r*.55*grow);context.fill();context.save();context.globalAlpha*=.25;context.strokeStyle=colors.center;context.lineWidth=r*.035;context.beginPath();context.moveTo(0,r*.3*grow);context.quadraticCurveTo(-wide*.15,-r*.3*grow,0,-r*.8*grow);context.stroke();context.restore();context.restore();}
+    }else if(species==='lotus'){
+        for(let layer=0;layer<3;layer++){const count=7-layer*2,opening=smooth((p-(natural?layer*.12:0))/(1-(natural?layer*.12:0)));context.save();context.translate(0,r*(.35-layer*.07));for(let i=0;i<count;i++){const offset=(i-(count-1)/2)/Math.max(1,(count-1)/2),angle=-Math.PI*.5+offset*Math.PI*.53*opening,length=r*(1.1-Math.abs(offset)*.18-layer*.1)*(.18+.82*opening);petal(angle,length,length*(.18+.2*opening),layer%2?colors.main:colors.dark,.55+opening*.45);}context.restore();}
+        context.save();context.translate(0,r*.35);petal(-.15,r*.85*smooth(p),r*.24*smooth(p),colors.main);petal(-Math.PI+.15,r*.85*smooth(p),r*.24*smooth(p),colors.main);disk(r*.1*smooth(p),colors.center);context.restore();
+    }else{
+        const layers=species==='rose'?5:species==='peony'?4:species==='dahlia'?3:species==='lotus'?3:1;
+        if((species==='rose'||species==='peony')&&p<.65){disk(r*(.18+p*.25),colors.dark);context.save();context.globalAlpha*=1-smooth(p/.65);for(let i=0;i<5;i++)petal(i*Math.PI*.4,r*.37,r*.12,STATE.palette.leaves[0],.5);context.restore();}
+        for(let layer=0;layer<layers;layer++){
+            const count=species==='rose'?5+layer:species==='peony'?9+layer*2:flower.petalCount;
+            const baseRadius=r*(1-layer*(species==='rose'?.155:.19));
+            for(let i=0;i<count;i++){
+                const delay=natural?(species==='dahlia'?(layers-layer-1)*.12:layer*.11)+(i/count)*.09:i/count*.17+layer*.03;
+                const opening=smooth((p-delay)/Math.max(.25,1-delay));
+                let length=baseRadius*(natural&&species==='rose'?.2+.8*opening:opening),width=length*(['rose','peony','poppy','sakura'].includes(species)?.55:species==='lotus'?.38:.2);
+                if(natural){if(species==='dahlia')width*=.18+.82*opening;if(species==='sunflower'||species==='daisy')width*=.2+.8*opening;if(species==='rose')width*=.5+.5*opening;}
+                const curl=natural&&(species==='rose'||species==='peony')?(1-opening)*.55:0;
+                const angle=i/count*Math.PI*2+layer*.34+curl;
+                if(species==='lotus'){context.save();context.translate(0,(1-opening)*r*.3);petal(angle,length,width,layer%2?colors.dark:colors.main,.6+opening*.4);context.restore();}
+                else petal(angle,length,width,layer%2?colors.dark:colors.main,.35+opening*.65,species==='sakura');
+            }
+        }
+        const centerGrowth=smooth((p-(natural?.45:0))/(natural?.55:1)),center=r*(species==='sunflower'?.36:species==='rose'?.09:species==='peony'?.13:.2)*centerGrowth;
+        disk(center,colors.center);
+        const dots=species==='sunflower'?30:species==='sakura'?10:7;
+        context.fillStyle=colors.dark;for(let i=0;i<dots;i++){const angle=i*2.39996,rr=center*Math.sqrt((i+.5)/dots)*.85;context.beginPath();context.arc(Math.cos(angle)*rr,Math.sin(angle)*rr,Math.max(.25,r*.025)*centerGrowth,0,Math.PI*2);context.fill();}
+        if(species==='sakura'&&centerGrowth>0){context.strokeStyle=colors.center;context.lineWidth=Math.max(.5,r*.025);for(let i=0;i<8;i++){const a=i*Math.PI/4;context.beginPath();context.moveTo(0,0);context.lineTo(Math.cos(a)*r*.32*centerGrowth,Math.sin(a)*r*.32*centerGrowth);context.stroke();}}
+        if(species==='rose'){context.save();context.strokeStyle=colors.dark;context.lineWidth=Math.max(.5,r*.035);context.beginPath();for(let i=0;i<=40;i++){const t=i/40,a=t*Math.PI*4,rr=r*.18*t*centerGrowth;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;if(i===0)context.moveTo(x,y);else context.lineTo(x,y);}context.stroke();context.restore();}
+    }
+    context.restore();
+}
+
+// The phone UI moves the existing controls into one native dialog. Each input
+// keeps its original listeners and state; desktop controls return to their slots.
+const phoneQuery=window.matchMedia('(max-width: 900px)');
+const MOBILE_TITLES={words:'Your words',style:'Style a word',flowers:'Plant & arrange',garden:'Your garden',export:'Keep your garden'};
+let mobileActive=false,mobilePanel=null,mobileReturnFocus=null,phonePaper=null,mobileToastTimer=0;
+const mobilePorts=[
+    ['text-controls','slot-words','mobile-pane-words'],
+    ['word-inspector','slot-word-inspector','mobile-pane-style'],
+    ['brush-inspector','slot-brush-inspector','mobile-pane-flowers'],
+    ['garden-defaults','slot-garden-defaults','mobile-defaults-details'],
+    ['small-wonders','slot-small-wonders','mobile-wonders-details'],
+    ['poster-controls','slot-poster-controls','mobile-poster-details'],
+    ['preset-controls','slot-preset-controls','mobile-presets-details'],
+    ['export-panel','slot-export','mobile-pane-export']
+];
+function isPhoneLayout(){return phoneQuery.matches;}
+function setupMobile(){
+    for(const [id,title,parent,open] of [
+        ['mobile-defaults-details','Lettering & growth','mobile-pane-garden',true],
+        ['mobile-poster-details','Poster & canvas','mobile-pane-garden',false],
+        ['mobile-presets-details','Presets & saved garden','mobile-pane-garden',false],
+        ['mobile-wonders-details','Emoji, butterflies & sound','mobile-pane-flowers',false]
+    ]){const details=document.createElement('details');details.id=id;details.open=open;const summary=document.createElement('summary');summary.textContent=title;details.append(summary);$(parent).append(details);}
+    for(const [suffix,panel] of [['write','words'],['style','style'],['flowers','flowers'],['garden','garden']]){
+        $('mobile-'+suffix).addEventListener('click',()=>openMobilePanel(panel));
+        $('sheet-'+suffix).addEventListener('click',()=>openMobilePanel(panel));
+    }
+    $('mobile-sheet-close').addEventListener('click',closeMobileSheet);
+    document.querySelector('.skip')?.addEventListener('click',e=>{if(mobileActive){e.preventDefault();openMobilePanel('words');}});
+    $('mobile-sheet').addEventListener('cancel',e=>{e.preventDefault();closeMobileSheet();});
+    $('mobile-sheet').addEventListener('close',()=>finishMobileClose());
+    $('mobile-sheet').addEventListener('click',e=>{if(e.target!==$('mobile-sheet'))return;const r=$('mobile-sheet').getBoundingClientRect();if(e.clientY<r.top)closeMobileSheet();});
+    $('mobile-word-select').addEventListener('change',()=>{const word=STATE.words.find(w=>String(w.id)===$('mobile-word-select').value);if(word)selectWord(word.id);else{STATE.selectedId=null;renderWordList();wake();}});
+    $('garden-toggle').addEventListener('click',()=>{if(mobileActive)openMobilePanel('garden');});
+    document.addEventListener('keydown',e=>{const dialog=$('mobile-sheet');if(!dialog.open)return;if(e.key==='Escape'){e.preventDefault();closeMobileSheet();}else if(e.key==='Tab'&&typeof dialog.showModal!=='function'){
+        const nodes=[...dialog.querySelectorAll('button,input,select,textarea,[tabindex="0"]')].filter(n=>!n.disabled&&!n.matches(':disabled')&&!n.closest('[hidden]')&&(!n.getClientRects||n.getClientRects().length));
+        if(!nodes.length)return;const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }});
+    phoneQuery.addEventListener('change',applyMobileLayout);
+    window.visualViewport?.addEventListener('resize',updatePhoneViewport);
+    window.visualViewport?.addEventListener('scroll',updatePhoneViewport);
+    window.addEventListener('resize',updatePhoneViewport);
+    editor.addEventListener('input',syncMobileWordChoices);
+    applyMobileLayout();updatePhoneViewport();
+}
+function applyMobileLayout(){
+    const enabled=isPhoneLayout();
+    if(enabled&&!mobileActive){for(const [id,,target] of mobilePorts)$(target).append($(id));mobileActive=true;$('select-tool').textContent='Move';$('brush-tool').textContent='Plant';$('replay-btn').textContent='Bloom ↻';$('select-tool').setAttribute('aria-label','Select and move artwork');$('brush-tool').setAttribute('aria-label','Plant flowers with the flower brush');$('replay-btn').setAttribute('aria-label','Replay the bloom animation');}
+    else if(!enabled&&mobileActive){closeMobileSheet(false);for(const [id,slot] of mobilePorts){const marker=$(slot);marker.parentNode.insertBefore($(id),marker);}mobileActive=false;$('select-tool').textContent='Select & move';$('brush-tool').textContent='Flower brush';$('replay-btn').textContent='Replay growth ↻';}
+    syncMobileWordChoices();layoutCanvas();
+}
+function openMobilePanel(panel,{focusEditor=true}={}){
+    if(!mobileActive)return;
+    const dialog=$('mobile-sheet');if(!dialog.open)mobileReturnFocus=document.activeElement;
+    if(panel==='flowers'&&!selectedStamp())setTool('brush');
+    if(panel!=='export')$('export-panel').hidden=true;
+    for(const key of Object.keys(MOBILE_TITLES))$('mobile-pane-'+key).hidden=key!==panel;
+    $('mobile-sheet-title').textContent=MOBILE_TITLES[panel];$('mobile-sheet-tabs').hidden=panel==='export';
+    if(panel==='export')$('export-panel').hidden=false;
+    mobilePanel=panel;
+    for(const [suffix,key] of [['write','words'],['style','style'],['flowers','flowers'],['garden','garden']]){$('mobile-'+suffix).setAttribute('aria-expanded',String(key===panel));$('sheet-'+suffix).setAttribute('aria-pressed',String(key===panel));}
+    $('export-btn').setAttribute('aria-expanded',String(panel==='export'));
+    syncMobileWordChoices();document.body.classList.add('sheet-open');
+    if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else{dialog.setAttribute('open','');dialog.setAttribute('aria-modal','true');setFallbackInert(true);}}
+    $('mobile-sheet-body').scrollTop=0;
+    if(panel==='words'&&focusEditor)editor.focus({preventScroll:true});else if(panel==='style')$('mobile-word-select').focus({preventScroll:true});else $('mobile-sheet-close').focus({preventScroll:true});
+}
+function setFallbackInert(value){for(const selector of ['header','.workspace','footer','#mobile-dock']){const element=document.querySelector(selector);if(element)element.inert=value;}}
+function closeMobileSheet(restoreFocus=true){const dialog=$('mobile-sheet'),target=mobileReturnFocus;mobileReturnFocus=null;
+    if(dialog.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
+    finishMobileClose();if(restoreFocus&&target?.isConnected!==false)target?.focus?.({preventScroll:true});
+}
+function finishMobileClose(){mobilePanel=null;$('export-panel').hidden=true;$('mobile-status').textContent='';document.body.classList.remove('sheet-open');setFallbackInert(false);for(const suffix of ['write','style','flowers','garden'])$('mobile-'+suffix).setAttribute('aria-expanded','false');$('export-btn').setAttribute('aria-expanded','false');}
+function togglePanel(open){if(mobileActive){if(open)openMobilePanel('export');else if(mobilePanel==='export')closeMobileSheet();}else toggleDesktopExport(open);}
+function updatePhoneViewport(){const viewport=window.visualViewport,height=viewport?.height||window.innerHeight,layoutHeight=Math.max(window.innerHeight,document.documentElement.clientHeight||0),inset=viewport?Math.max(0,layoutHeight-height-(viewport.offsetTop||0)):0;document.documentElement.style.setProperty('--phone-viewport-height',`${Math.round(height)}px`);document.documentElement.style.setProperty('--phone-keyboard-inset',`${Math.round(inset)}px`);}
+function showToast(message){showToastBase(message);if(mobileActive&&$('mobile-sheet').open){$('mobile-status').textContent=message;clearTimeout(mobileToastTimer);mobileToastTimer=setTimeout(()=>{$('mobile-status').textContent='';},3500);}}
+function syncMobileWordChoices(){
+    const select=$('mobile-word-select'),signature=STATE.words.map(w=>`${w.id}:${w.letters.map(l=>l.char).join('')}`).join('|');
+    if(select.dataset.words!==signature){select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=STATE.words.some(w=>w.letters.length)?'Select a word':'Write a word first';select.append(empty);for(const word of STATE.words){if(!word.letters.length)continue;const option=document.createElement('option');option.value=String(word.id);option.textContent=word.letters.map(l=>l.char).join('');select.append(option);}select.dataset.words=signature;}
+    select.value=selectedWord()?String(STATE.selectedId):'';
+}
+function resizeCanvas(){
+    if(!isPhoneLayout()){resizeCanvasBase();return;}
+    const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2.5);
+    canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+    ctx.setTransform(canvas.width/Math.max(1,viewWidth),0,0,canvas.height/Math.max(1,viewHeight),0,0);
+}
+function layoutCanvas(){
+    if(!isPhoneLayout()){layoutCanvasStudio();return;}
+    const rect=$('canvas-wrapper').getBoundingClientRect();if(rect.width<10||rect.height<10)return;
+    const availableW=rect.width-2,availableH=rect.height-2,formatRatio={portrait:.75,square:1,landscape:4/3}[STATE.format];
+    if(!phonePaper)phonePaper={width:720,height:Math.round(720/(formatRatio||availableW/availableH)),format:STATE.format};
+    else if(phonePaper.format!==STATE.format){phonePaper.height=Math.round(phonePaper.width/(formatRatio||availableW/availableH));phonePaper.format=STATE.format;}
+    const ratio=phonePaper.width/phonePaper.height,width=Math.min(availableW,availableH*ratio),height=width/ratio,oldW=viewWidth,oldH=viewHeight;
+    canvas.style.width=`${Math.floor(width)}px`;canvas.style.height=`${Math.floor(height)}px`;canvas.style.minHeight='0';
+    viewWidth=phonePaper.width;viewHeight=phonePaper.height;resizeCanvas();
+    if(oldW!==viewWidth||oldH!==viewHeight){for(const item of [...STATE.words,...STATE.stamps]){item.x=item.x/Math.max(1,oldW)*viewWidth;item.y=item.y/Math.max(1,oldH)*viewHeight;}regrowAll();}
+    wake();
+}
+function restore(data){validateGarden(data);if(isPhoneLayout())phonePaper={width:data.width,height:data.height,format:data.settings.format};restoreStudio(data);syncMobileWordChoices();}
+
+
+// Animation download controls. Existing still exports and editor state are retained.
+let animationDownloadBusy=false;
+function animationCanvas(edge){const factor=Math.min(1,edge/Math.max(viewWidth,viewHeight)),out=document.createElement('canvas');out.width=Math.max(2,Math.round(viewWidth*factor/2)*2);out.height=Math.max(2,Math.round(viewHeight*factor/2)*2);return out;}
+function paintDownloadFrame(out,time,transparent){const c=out.getContext('2d'),before=STATE.transparent;const growth=STATE.words.flatMap(w=>w.letters.map(l=>[l,l.growth]));try{STATE.transparent=transparent;c.setTransform(out.width/viewWidth,0,0,out.height/viewHeight,0,0);c.clearRect(0,0,viewWidth,viewHeight);renderScene(c,time,{exporting:true,animatedExport:true});}finally{STATE.transparent=before;for(const [letter,value] of growth)letter.growth=value;}}
+async function animationDownload(task){if(animationDownloadBusy){showToast('An animation download is already being prepared.');return;}animationDownloadBusy=true;const controls=['gif-bg-btn','gif-alpha-btn','mp4-bg-btn','webm-alpha-btn'].map($);controls.forEach(b=>b.disabled=true);try{await waitForFonts();await task();}catch(error){showToast(error.message||'Animation export failed.');}finally{animationDownloadBusy=false;controls.forEach(b=>b.disabled=false);}}
+async function downloadGIF(transparent){
+    const out=animationCanvas(480),w=out.width,h=out.height,parts=[],bytes=(...v)=>parts.push(Uint8Array.from(v)),word=v=>[v&255,v>>8];
+    parts.push(new TextEncoder().encode('GIF89a'));bytes(...word(w),...word(h),247,0,0);
+    const palette=new Uint8Array(768);for(let r=0;r<6;r++)for(let g=0;g<6;g++)for(let b=0;b<6;b++){const i=(1+r*36+g*6+b)*3;palette[i]=r*51;palette[i+1]=g*51;palette[i+2]=b*51;}parts.push(palette);
+    bytes(33,255,11,...new TextEncoder().encode('NETSCAPE2.0'),3,1,0,0,0);
+    const start=STATE.clock;
+    for(let frame=0;frame<40;frame++){
+        paintDownloadFrame(out,start+frame*100,transparent);const rgba=out.getContext('2d').getImageData(0,0,w,h).data;
+        bytes(33,249,4,transparent?9:8,10,0,0,0,44,0,0,0,0,...word(w),...word(h),0,8);
+        // Reset the GIF LZW dictionary before it grows past 9-bit codes.
+        const packed=[];let bits=0,count=0;const emit=value=>{bits|=value<<count;count+=9;while(count>=8){packed.push(bits&255);bits>>>=8;count-=8;}};
+        for(let p=0;p<w*h;p++){if(p%200===0)emit(256);const i=p*4;emit(rgba[i+3]<128?0:1+Math.round(rgba[i]/51)*36+Math.round(rgba[i+1]/51)*6+Math.round(rgba[i+2]/51));}emit(257);if(count)packed.push(bits&255);
+        const data=Uint8Array.from(packed);for(let i=0;i<data.length;i+=255){const block=data.subarray(i,i+255);bytes(block.length);parts.push(block);}bytes(0);
+        showToast('Preparing GIF '+Math.round((frame+1)/40*100)+'%');await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    bytes(59);download(new Blob(parts,{type:'image/gif'}),filename(transparent?'transparent.gif':'gif'));showToast('GIF saved.');
+}
+async function downloadVideo(transparent){
+    if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('Video download is unavailable in this browser.');
+    const choices=transparent?['video/webm;codecs=vp9','video/webm;codecs=vp8']:['video/mp4;codecs=avc1.42E01E','video/mp4'];
+    const mime=choices.find(type=>MediaRecorder.isTypeSupported(type));if(!mime)throw Error(transparent?'Transparent WebM is unavailable. Try Chrome or Edge.':'MP4 recording is unavailable. Try a current Chrome, Edge, or Safari browser.');
+    const out=animationCanvas(1280),start=STATE.clock;paintDownloadFrame(out,start,transparent);const stream=out.captureStream(30),chunks=[];let recorder,timer;
+    try{
+        recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+        const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error('Video recording failed.'));});
+        recorder.start();const began=performance.now();showToast('Recording 4-second video. Keep this tab open.');
+        timer=setInterval(()=>{try{paintDownloadFrame(out,start+Math.min(4000,performance.now()-began),transparent);if(performance.now()-began>=4000){clearInterval(timer);if(recorder.state!=='inactive')recorder.stop();}}catch(error){clearInterval(timer);if(recorder.state!=='inactive')recorder.stop();}},1000/30);
+        await finished;if(!chunks.length)throw Error('The browser produced an empty video.');download(new Blob(chunks,{type:mime}),filename(transparent?'transparent.webm':'mp4'));showToast('Video saved.');
+    }finally{clearInterval(timer);if(recorder&&recorder.state!=='inactive')recorder.stop();stream.getTracks().forEach(track=>track.stop());}
+}
+$('gif-bg-btn').addEventListener('click',()=>animationDownload(()=>downloadGIF(false)));
+$('gif-alpha-btn').addEventListener('click',()=>animationDownload(()=>downloadGIF(true)));
+$('mp4-bg-btn').addEventListener('click',()=>animationDownload(()=>downloadVideo(false)));
+$('webm-alpha-btn').addEventListener('click',()=>animationDownload(()=>downloadVideo(true)));
+
+setupEnhancements();setupMobile();
+layoutCanvas();setPaletteUI();syncControls();syncCritterPopulation();seedPresetWord('bloom',false);loadFont();
+</script></body></html>

@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABYSSAL ECHO // Deep Sea Submarine Rescue</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: "Courier New", Courier, monospace;
+    overflow: hidden;
+  }
+  #gameContainer {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  /* UI Overlays */
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    padding: 20px;
+    text-align: center;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .panel {
+    border: 2px dashed #ffffff;
+    padding: 24px 32px;
+    max-width: 680px;
+    width: 100%;
+    background: #000000;
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.1);
+  }
+  h1 {
+    font-size: 2.2rem;
+    letter-spacing: 6px;
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+  }
+  h2 {
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+    margin: 0 0 16px 0;
+    border-bottom: 1px dashed #666;
+    padding-bottom: 8px;
+    text-transform: uppercase;
+  }
+  p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #cccccc;
+    margin: 8px 0;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  button {
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    padding: 10px 20px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.15s, color 0.15s;
+  }
+  button:hover:not(:disabled) {
+    background: #ffffff;
+    color: #000000;
+  }
+  button:disabled {
+    border-color: #444444;
+    color: #555555;
+    cursor: not-allowed;
+  }
+  .shop-grid, .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 16px 0;
+    text-align: left;
+  }
+  .shop-item, .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px dashed #555;
+    padding: 10px 14px;
+  }
+  .manifest-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    text-align: left;
+    margin: 14px 0;
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid #333;
+    padding: 12px;
+  }
+  .manifest-list {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0 0;
+    font-size: 0.85rem;
+  }
+  .manifest-list li {
+    margin-bottom: 4px;
+  }
+  .saved-item { color: #ffffff; }
+  .lost-item { color: #777777; text-decoration: line-through; }
+
+  /* Mobile Touch Controls */
+  #mobileControls {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    height: 150px;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+  }
+  .touch-zone {
+    pointer-events: auto;
+    position: relative;
+  }
+  #joystickBase {
+    width: 120px;
+    height: 120px;
+    border: 2px dashed rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    position: relative;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  #joystickKnob {
+    width: 44px;
+    height: 44px;
+    background: #ffffff;
+    border-radius: 50%;
+    position: absolute;
+    top: 38px;
+    left: 38px;
+    pointer-events: none;
+  }
+  .mobile-btns {
+    display: flex;
+    gap: 16px;
+    pointer-events: auto;
+  }
+  .mob-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+  }
+  .mob-btn:active {
+    background: #ffffff;
+    color: #000000;
+  }
+  #pauseBtnHud {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 12;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border: 1px dashed #fff;
+    background: rgba(0,0,0,0.7);
+  }
+  input[type="range"] {
+    accent-color: #ffffff;
+    cursor: pointer;
+  }
+  @media (max-width: 768px), (pointer: coarse) {
+    #mobileControls.active-hud {
+      display: flex;
+    }
+    h1 { font-size: 1.5rem; }
+    .panel { padding: 16px; }
+  }
+#tacticalTools {position:absolute;right:12px;top:52px;z-index:13;display:flex;gap:5px;flex-wrap:wrap;max-width:95vw;justify-content:flex-end;}
+#tacticalTools[hidden]{display:none;}
+#tacticalTools button {font-size:11px;letter-spacing:0;padding:8px;background:#000;min-height:36px;}
+#tacticalTools button[aria-pressed="true"]{background:white;color:black;}
+.panel{max-height:90dvh;overflow-y:auto;} .overlay{overflow-y:auto;}
+#equipmentMenu{position:fixed;left:12px;bottom:12px;width:min(600px,calc(100vw - 24px));max-height:45dvh;overflow:auto;background:rgba(0,0,0,.95);border:1px dashed #aaa;padding:10px;z-index:14;}
+#equipmentMenu[hidden]{display:none;} #equipmentMenu summary{cursor:pointer;font-size:12px;} #equipmentMenu p{font-size:11px;} #equipmentStatus{font-size:11px;line-height:1.8;margin:8px 0;} #equipmentButtons{display:flex;gap:6px;flex-wrap:wrap;}
+@media(pointer:coarse){#equipmentMenu{bottom:180px;max-height:32dvh;}}
+/* Compact controls preserve the monochrome instrument-panel style. */
+:root{color-scheme:dark;--edge:10px;--touch-bottom:132px;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+html,body{width:100%;height:100%;overscroll-behavior:none;}#gameContainer{width:100%;height:100vh;height:100dvh;isolation:isolate;}canvas{width:100%;height:100%;touch-action:none;}
+button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}button:focus-visible,summary:focus-visible{outline:2px solid white;outline-offset:3px;}button{min-height:44px;letter-spacing:1px;}button:active:not(:disabled){background:white;color:black;}
+.overlay{padding:max(10px,var(--top)) max(10px,env(safe-area-inset-right)) max(10px,var(--bottom)) max(10px,env(safe-area-inset-left));height:100%;overflow:auto;}
+.panel{width:min(100%,680px);max-height:100%;padding:clamp(16px,3vw,28px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aaa #111;}
+h1{font-size:clamp(1.3rem,4.5vw,2.2rem);letter-spacing:clamp(2px,1vw,6px);overflow-wrap:anywhere;}h2{font-size:clamp(1.05rem,3.5vw,1.4rem);}p{font-size:clamp(.875rem,2vw,.95rem);line-height:1.5;overflow-wrap:anywhere;}.btn-group{gap:8px;margin-top:14px;}.btn-group button{flex:1 1 140px;padding:10px;font-size:.875rem;}.shop-item,.setting-row{gap:10px;padding:10px;}.shop-item>div{min-width:0;}.shop-item button{flex-shrink:0;padding:8px;font-size:.8rem;}.manifest-columns{gap:10px;max-height:160px;}input[type=range]{max-width:100%;}
+#compactHUD{position:absolute;top:calc(8px + var(--top));left:max(10px,env(safe-area-inset-left));right:calc(90px + env(safe-area-inset-right));max-width:540px;z-index:11;background:rgba(0,0,0,.9);padding:8px 10px;border:1px dashed #666;font-size:11px;line-height:1.5;font-variant-numeric:tabular-nums;pointer-events:none;}
+#compactHUD[hidden],#navigationReadout[hidden]{display:none;}.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}.gauges>div{display:grid;grid-template-columns:1fr auto;gap:2px 4px;}.gauges span{font-size:10px;color:#bbb;}.gauges strong{font-size:11px;}meter{grid-column:1/-1;display:block;width:100%;height:5px;appearance:none;background:#333;border:0;}meter::-webkit-meter-bar{background:#333;border:0;border-radius:0;}meter::-webkit-meter-optimum-value{background:#fff;}meter::-moz-meter-bar{background:#fff;}#hudTelemetry{margin-top:5px;overflow-wrap:anywhere;}#hudWarning{color:#fff;font-weight:bold;}
+#pauseBtnHud{top:calc(8px + var(--top));right:max(10px,env(safe-area-inset-right));padding:8px;min-height:44px;font-size:11px;}
+#tacticalTools{top:calc(103px + var(--top));left:max(10px,env(safe-area-inset-left));right:auto;max-width:calc(100% - 20px);gap:6px;justify-content:flex-start;}
+#tacticalTools>button{font-size:11px;min-height:44px;padding:8px 10px;white-space:nowrap;}#tacticalTools button[aria-pressed=true]{background:#fff;color:#000;}
+#navigationReadout{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(154px + var(--top));max-width:min(540px,calc(100% - 20px));z-index:10;pointer-events:none;background:rgba(0,0,0,.85);font-size:11px;line-height:1.5;padding:4px 8px;}#navNotice:empty{display:none;}#navNotice{color:#ccc;margin-top:3px;overflow-wrap:anywhere;}
+#equipmentMenu{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:calc(12px + var(--bottom));width:min(540px,calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:55dvh;padding:0;border:1px dashed #888;background:#060606;z-index:16;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aaa #111;}
+#equipmentMenu summary{font-size:12px;min-height:44px;display:flex;align-items:center;padding:10px 12px;cursor:pointer;list-style:none;}#equipmentMenu summary::after{content:' +';margin-left:auto;}#equipmentMenu[open] summary::after{content:' −';}#equipmentMenu[open] summary{position:sticky;top:0;background:#111;border-bottom:1px solid #444;z-index:1;}#equipmentMenu>div,#equipmentMenu>p{margin:10px 12px;}#equipmentMenu p{font-size:13px;line-height:1.6;}#equipmentStatus{font-size:12px;overflow-wrap:anywhere;}#equipmentButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}#equipmentButtons button{min-height:44px;font-size:11px;padding:8px 4px;}
+#mobileControls{bottom:calc(12px + var(--bottom));height:100px;padding:0 max(12px,env(safe-area-inset-left)) 0 max(12px,env(safe-area-inset-right));gap:10px;}#joystickBase{width:96px;height:96px;flex-shrink:0;touch-action:none;}#joystickKnob{left:calc(50% - 22px);top:calc(50% - 22px);}.mobile-btns{gap:7px;}.mob-btn{width:52px;height:52px;min-height:52px;padding:0;font-size:10px;letter-spacing:0;}
+@media(max-width:768px),(any-pointer:coarse){#mobileControls.active-hud{display:flex;}#equipmentMenu{bottom:calc(var(--touch-bottom) + var(--bottom));max-height:calc(100dvh - var(--touch-bottom) - 210px - var(--top) - var(--bottom));}}
+@media(min-width:769px){#tacticalTools{top:calc(8px + var(--top));left:auto;right:max(100px,env(safe-area-inset-right));}#compactHUD{max-width:430px;right:440px;}#navigationReadout{top:calc(110px + var(--top));max-width:430px;}}
+@media(max-width:370px){.gauges{gap:5px;}#compactHUD{padding:6px;right:83px;}#tacticalTools>button{font-size:10px;padding:7px;}.mob-btn{width:48px;height:48px;min-height:48px;}.mobile-btns{gap:5px;}.manifest-columns{grid-template-columns:1fr;}.shop-item{flex-wrap:wrap;}.shop-item button{margin-left:auto;}.setting-row{flex-wrap:wrap;}}
+@media(max-height:500px){:root{--touch-bottom:100px;}#compactHUD{top:calc(5px + var(--top));max-width:360px;right:330px;font-size:10px;padding:5px 8px;}.gauges{gap:8px;}#hudTelemetry{margin-top:2px;}#tacticalTools{top:calc(5px + var(--top));left:auto;right:90px;gap:4px;}#tacticalTools>button{font-size:10px;padding:6px;min-height:44px;}#pauseBtnHud{top:calc(5px + var(--top));}#navigationReadout{top:calc(92px + var(--top));max-width:300px;font-size:10px;}#mobileControls{height:80px;bottom:calc(8px + var(--bottom));}#joystickBase{width:80px;height:80px;}#equipmentMenu{width:min(420px,calc(100vw - 210px));left:50%;transform:translateX(-50%);bottom:calc(8px + var(--bottom));max-height:calc(100dvh - 112px - var(--top) - var(--bottom));}#equipmentMenu summary{min-height:44px;font-size:11px;}.panel{padding:12px 18px;}h1{font-size:1.4rem;}h2{font-size:1.1rem;}.btn-group{margin-top:10px;}}
+@media(max-width:520px) and (max-height:500px){#compactHUD{right:83px;max-width:none;}#tacticalTools{top:105px;left:10px;right:auto;}#navigationReadout{display:none;}#equipmentMenu{width:calc(100vw - 20px);bottom:105px;max-height:calc(100dvh - 210px);}.gauges{gap:4px;}}
+@media(prefers-reduced-motion:reduce){button{transition:none;}}
+
+</style>
+</head>
+<body>
+
+<div id="gameContainer">
+<div id="compactHUD" hidden aria-label="Submarine status">
+ <div class="gauges"><div><span>OXYGEN</span><strong id="hudOxygen"></strong><meter id="meterOxygen" min="0" max="100"></meter></div><div><span>HULL</span><strong id="hudHull"></strong><meter id="meterHull" min="0" max="100"></meter></div><div><span>SONAR</span><strong id="hudSonar"></strong><meter id="meterSonar" min="0" max="100"></meter></div></div>
+ <div id="hudTelemetry"></div><div id="hudWarning" role="status"></div>
+</div><div id="navigationReadout" hidden><div id="navDirection"></div><div id="navNotice" role="status"></div></div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="tacticalTools" hidden aria-label="Tactical tools">
+    <details id="equipmentMenu" hidden><summary>H · EQUIPMENT / GUIDE</summary><div id="equipmentStatus"></div><div id="equipmentButtons"></div><p id="liveRecording" aria-live="polite"></p><p>T/G/B: weapons · L: light · C: scan · V: drone · R: repair · X: boost · N: mark nearest known survivor (or current position), press again to clear · U: emergency extraction (40% credit penalty). E collects revealed salvage/black boxes. Q: silent · F: decoy · M: map. Drone scouts automatically for 25 seconds total per dive; toggle V to recall. Repair takes four seconds. Guided shots need a visible predator.</p></details><button id="mapTool" aria-pressed="false">M · MAP</button>
+    <button id="silentTool" aria-pressed="false">Q · SILENT OFF</button>
+    <button id="decoyTool">F · DECOY 3</button>
+  </div>
+
+  <button id="pauseBtnHud" class="hidden">[P] PAUSE</button>
+
+  <!-- Mobile Controls -->
+  <div id="mobileControls">
+    <div id="joystickBase" class="touch-zone">
+      <div id="joystickKnob"></div>
+    </div>
+    <div class="mobile-btns">
+      <button type="button" id="btnSonar" class="mob-btn" aria-label="Emit sonar ping">PING</button>
+      <button type="button" id="btnClaw" class="mob-btn" aria-label="Use rescue and salvage claw">CLAW</button><button type="button" id="btnFire" class="mob-btn" aria-label="Fire torpedo">FIRE</button>
+    </div>
+  </div>
+
+  <!-- START MENU -->
+  <div id="menuStart" class="overlay">
+    <div class="panel">
+      <h1>ABYSSAL ECHO</h1><button id="btnEndless">ENDLESS EXPEDITION</button>
+      <p style="letter-spacing: 3px; color:#888; margin-bottom:18px;">DEEP SEA TACTICAL RESCUE SIMULATOR</p>
+      <p>Total pitch blackness below. Your sonar is your only eyes—and your greatest liability.</p>
+      <p style="font-size:0.85rem; color:#aaa; margin-top:12px;">
+        HIGH SCORE: <span id="lblHighScore">0</span> | FURTHEST DIVE: <span id="lblMaxDive">1</span>/20
+      </p>
+      <div class="btn-group">
+        <button id="btnNewGame">NEW CAMPAIGN</button>
+        <button id="btnContinueGame">CONTINUE DIVE</button>
+        <button id="btnOpenHowTo">INSTRUCTIONS</button>
+        <button id="btnOpenSettings">SETTINGS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div id="menuHowTo" class="overlay hidden">
+    <div class="panel">
+      <h2>OPERATIONAL MANUAL</h2><p><strong>EXPEDITION:</strong> T torpedo, G guided torpedo (requires visible predator), B depth charge, L searchlight, C scanner, V scout drone, R repair, X boost, N waypoint, U emergency ascent. H opens equipment. Weapons attract predators. Repair takes 4 seconds and one of three kits. Emergency extraction saves those aboard but forfeits 40% of this dive's credits. Recover black boxes and salvage with E. Black boxes award 100 credits each on extraction; logs persist. The campaign has 20 dives. Endless begins at dive 21 and records your deepest point. Map × marks a last-known predator location; W is your waypoint.</p>
+<p><strong>TACTICAL TOOLS:</strong> M opens sonar memory: explored walls, rescue contacts (+), and oxygen domes (□). Q toggles silent running: 48% speed and a smaller predator detection radius. Sonar still attracts predators. F drops a 12-second acoustic decoy: three per dive, with a 3-second deployment cooldown. Predators within biting distance keep attacking. Tap the HUD buttons on mobile.</p>
+      <div style="text-align:left; font-size:0.88rem; line-height:1.6; color:#ddd;">
+        <p><strong>1. NAVIGATION (WASD / ARROWS):</strong> Your rescue sub has heavy momentum. Pilot carefully through jagged caverns and currents.</p>
+        <p><strong>2. ACTIVE SONAR (SPACE):</strong> Emits an acoustic ring revealing terrain, survivors, and hazards for ~1 second before fading. Pinging inside <strong>Silt Clouds</strong> blinds your sensors. Pings also attract <strong>Apex Predators</strong>.</p>
+        <p><strong>3. GRABBER ARM (E):</strong> Approach stranded divers and press <strong>[E]</strong> to extend the robotic claw and pull them aboard.</p>
+        <p><strong>4. OXYGEN &amp; PRESSURE:</strong> Every rescued survivor consumes your shared O2 tank faster! Divers also have individual O2 timers. Dock at glowing <strong>O2 Domes</strong> at depth to replenish air, and return to the <strong>SURFACE EXTRACTION ZONE</strong> at the top to complete the dive.</p>
+      </div>
+      <div class="btn-group">
+        <button id="btnCloseHowTo">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="menuSettings" class="overlay hidden">
+    <div class="panel">
+      <h2>SYSTEM PARAMETERS</h2>
+      <div class="settings-grid">
+        <div class="setting-row">
+          <span>MASTER AUDIO VOLUME</span>
+          <input type="range" id="rngVolume" min="0" max="100" value="70">
+        </div>
+        <div class="setting-row">
+          <span>REDUCED SCREEN SHAKE</span>
+          <button id="btnToggleShake">OFF</button>
+        </div>
+        <div class="setting-row">
+          <span>DIFFICULTY MODE</span>
+          <button id="btnToggleDiff">NORMAL</button>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button id="btnResetSave" style="border-color:#777; color:#aaa;">RESET SAVE DATA</button>
+        <button id="btnCloseSettings">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MENU -->
+  <div id="menuPause" class="overlay hidden">
+    <div class="panel">
+      <h2>DIVE PAUSED</h2>
+      <p id="lblPauseDiveInfo">DIVE 1 - DEPTH SECTOR</p>
+      <div class="btn-group">
+        <button id="btnResume">RESUME</button>
+        <button id="btnPauseSettings">SETTINGS</button>
+        <button id="btnAbortDive">ABORT TO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END OF DIVE SUMMARY & UPGRADE SHOP -->
+  <div id="menuSummary" class="overlay hidden">
+    <div class="panel">
+      <details><summary>RECOVERED RECORDINGS</summary><p id="expeditionLogs" style="white-space:pre-wrap"></p></details><h2 id="lblSummaryTitle">DIVE COMPLETE</h2>
+      <p id="lblSummaryStats"></p>
+      <div class="manifest-columns">
+        <div>
+          <strong style="font-size:0.85rem; border-bottom:1px dashed #888;">RESCUED CREW</strong>
+          <ul id="listSaved" class="manifest-list"></ul>
+        </div>
+        <div>
+          <strong style="font-size:0.85rem; border-bottom:1px dashed #888;">LOST TO THE DEEP</strong>
+          <ul id="listLost" class="manifest-list"></ul>
+        </div>
+      </div>
+      <p style="font-weight:bold; color:#fff;">AVAILABLE SALVAGE CREDITS: <span id="lblCredits">0</span> CR | TOTAL SCORE: <span id="lblTotalScore">0</span></p>
+      <div id="shopSection">
+        <h2 style="font-size:1.05rem; margin-top:12px;">SUBMARINE DRYDOCK UPGRADES</h2>
+        <div id="shopGrid" class="shop-grid"></div>
+      </div>
+      <div class="btn-group">
+        <button id="btnNextDive">LAUNCH NEXT DIVE</button>
+        <button id="btnRetryDive">RETRY DIVE</button>
+        <button id="btnSummaryMenu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * TWEAKABLE CONSTANTS & CONFIGURATION
+ * ============================================================================
+ */
+const CONFIG = {
+  CAMPAIGN_LEVELS: 20,
+  // World & Physics
+  WORLD_WIDTH: 2400,
+  BASE_DIVE_DEPTH: 2200,
+  DEPTH_PER_DIVE: 650,
+  METERS_PER_PIXEL: 0.25,
+  SUB_ACCEL: 240,
+  SUB_MAX_SPEED: 200,
+  SUB_DRAG: 1.9,
+  SUB_RADIUS: 22,
+
+  // Sonar Mechanics
+  SONAR_SPEED: 780,
+  SONAR_MAX_RADIUS: 880,
+  SONAR_COOLDOWN: 1.85,
+  SONAR_HOLD_TIME: 1.05,   // Stay fully visible ~1 second
+  SONAR_FADE_TIME: 1.15,   // Fade back into darkness
+  SONAR_SILT_FACTOR: 0.26, // Severe range penalty inside silt cloud
+
+  // Grabber Claw
+  CLAW_BASE_LENGTH: 115,
+  CLAW_SPEED: 380,
+
+  // Oxygen & Pressure Mechanics
+  BASE_MAX_OXYGEN: 100,
+  BASE_O2_DRAIN: 1.45,           // Sub base O2/sec
+  PASSENGER_O2_DRAIN: 0.95,      // Extra O2/sec per rescued person aboard
+  DIVER_INDIVIDUAL_O2: 95,       // Seconds before a stranded diver perishes
+  DOME_REFILL_RATE: 32,          // O2 replenished per sec at glowing dome
+  BASE_SAFE_DEPTH_M: 280,        // Safe depth in meters before hull pressure
+  PRESSURE_DAMAGE_FACTOR: 0.022, // Hull damage per sec per meter over safe depth
+  BASE_MAX_HULL: 100,
+
+  // Scoring
+  SCORE_PER_SURVIVOR: 500,
+  SCORE_DEPTH_MULT: 2,
+  SCORE_O2_MULT: 8,
+  CREDITS_PER_SURVIVOR: 120,
+
+  // Upgrade Definitions
+  UPGRADES: {
+    tank:   { name: "OXYGEN RESERVOIR", desc: "+30% Max O2 Capacity", baseCost: 150, costScale: 1.5, maxLvl: 5, bonusPerLvl: 0.30 },
+    sonar:  { name: "BAFFLED TRANSDUCER", desc: "-22% Ping Noise & Cooldown", baseCost: 160, costScale: 1.5, maxLvl: 5, bonusPerLvl: 0.16 },
+    hull:   { name: "TITANIUM RIBS", desc: "+110m Crush Depth & +25% Hull", baseCost: 180, costScale: 1.55, maxLvl: 5, bonusPerLvl: 0.25 },
+    engine: { name: "MAGNETOHYDRO DRIVE", desc: "+20% Thrust & Top Speed", baseCost: 150, costScale: 1.5, maxLvl: 5, bonusPerLvl: 0.20 },
+    claw:   { name: "TELESCOPIC WINCH", desc: "+30% Grabber Arm Reach", baseCost: 130, costScale: 1.45, maxLvl: 5, bonusPerLvl: 0.30 }
+  },
+
+  // Difficulty Multipliers
+  DIFFICULTY: {
+    EASY:   { label: "EASY",   o2Drain: 0.75, diverDrain: 0.72, predatorSpeed: 0.8, hullDmg: 0.7 },
+    NORMAL: { label: "NORMAL", o2Drain: 1.00, diverDrain: 1.00, predatorSpeed: 1.0, hullDmg: 1.0 },
+    HARD:   { label: "HARD",   o2Drain: 1.30, diverDrain: 1.25, predatorSpeed: 1.22, hullDmg: 1.35 }
+  },
+
+  // Crew Names & Speech Lines
+  CREW_NAMES: [
+    "LT. VANCE", "ENG. KOROV", "DR. CHEN", "TECH. MILLER", "SPEC. REYES",
+    "CAPT. HAYES", "NAV. ITO", "DIVER LARSEN", "MED. PATEL", "CH. O'CONNOR",
+    "BIO. DUBOIS", "SONAR KLINE", "MECH. COSTA", "HYDRO BELL", "OP. YOSHIDA",
+    "SPEC. NOVAK", "ENG. PARK", "LT. MORALES", "DR. WEBER", "TECH. VOLKOV"
+  ],
+  PANIC_QUOTES: [
+    "I CANNOT BREATHE!",
+    "OXYGEN LOW!",
+    "HEAR SOMETHING OUTSIDE!",
+    "HULL IS GROANING!",
+    "GET US TO THE SURFACE!",
+    "TOO MANY ON BOARD!",
+    "THE DARKNESS IS CLOSING IN!"
+  ],
+  DIVER_SOS_QUOTES: [
+    "HELP ME!",
+    "AIR RUNNING OUT!",
+    "OVER HERE!",
+    "PULL ME IN!"
+  ]
+};
+
+/**
+ * ============================================================================
+ * PROCEDURAL WEB AUDIO ENGINE (Zero external files)
+ * ============================================================================
+ */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.engineGain = null;
+    this.engineFilter = null;
+    this.noiseBuffer = null;
+    this.volume = 0.7;
+    this.initialized = false;
+    this.creakTimer = 4.0;
+    this.heartbeatTimer = 0.9;
+    this.bubbleTimer = 1.5;
+  }
+
+  init() {
+    if (this.initialized) {
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    this.ctx = new AudioCtx();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = this.volume;
+    this.masterGain.connect(this.ctx.destination);
+
+    // Pre-generate 2 seconds of white noise for silt, bubbles, and hull groans
+    const sr = this.ctx.sampleRate;
+    this.noiseBuffer = this.ctx.createBuffer(1, sr * 2, sr);
+    const data = this.noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    // Continuous Muffled Sub Engine Hum
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    osc1.type = "sawtooth";
+    osc2.type = "triangle";
+    osc1.frequency.value = 44;
+    osc2.frequency.value = 66;
+
+    this.engineFilter = this.ctx.createBiquadFilter();
+    this.engineFilter.type = "lowpass";
+    this.engineFilter.frequency.value = 95;
+
+    this.engineGain = this.ctx.createGain();
+    this.engineGain.gain.value = 0.001;
+
+    osc1.connect(this.engineFilter);
+    osc2.connect(this.engineFilter);
+    this.engineFilter.connect(this.engineGain);
+    this.engineGain.connect(this.masterGain);
+
+    osc1.start();
+    osc2.start();
+    this.initialized = true;
+  }
+
+  setVolume(val) {
+    this.volume = Math.max(0, Math.min(1, val));
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
+    }
+  }
+
+  updateAmbience(dt, active, thrustRatio, depthRatio, lowO2) {
+    if (!this.initialized || !this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    if (!active) {
+      this.engineGain.gain.setTargetAtTime(0.0001, now, 0.1);
+      return;
+    }
+
+    // Modulate engine hum based on throttle
+    const targetGain = 0.06 + thrustRatio * 0.11;
+    const targetFreq = 85 + thrustRatio * 95;
+    this.engineGain.gain.setTargetAtTime(targetGain, now, 0.1);
+    this.engineFilter.frequency.setTargetAtTime(targetFreq, now, 0.1);
+
+    // Occasional bubbling sound
+    this.bubbleTimer -= dt;
+    if (this.bubbleTimer <= 0) {
+      this.bubbleTimer = 1.8 + Math.random() * 2.5;
+      this.playBubble();
+    }
+
+    // Creaking hull sounds that get louder and more frequent with depth
+    this.creakTimer -= dt * (0.4 + depthRatio * 2.0);
+    if (this.creakTimer <= 0 && depthRatio > 0.18) {
+      this.creakTimer = 2.5 + Math.random() * 4.0;
+      this.playHullCreak(Math.min(1, depthRatio));
+    }
+
+    // Low heartbeat-like drone when oxygen is below 25%
+    if (lowO2) {
+      this.heartbeatTimer -= dt;
+      if (this.heartbeatTimer <= 0) {
+        this.heartbeatTimer = 0.92;
+        this.playHeartbeat();
+      }
+    }
+  }
+
+  playSonarPing(echoDelay = 0.42) {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+
+    // Primary Ping
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1480, now);
+    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.45);
+
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.6);
+
+    // Soft Delayed Echo
+    const echoOsc = this.ctx.createOscillator();
+    const echoGain = this.ctx.createGain();
+    echoOsc.type = "sine";
+    echoOsc.frequency.setValueAtTime(1420, now + echoDelay);
+    echoOsc.frequency.exponentialRampToValueAtTime(1090, now + echoDelay + 0.7);
+
+    echoGain.gain.setValueAtTime(0.09, now + echoDelay);
+    echoGain.gain.exponentialRampToValueAtTime(0.0001, now + echoDelay + 0.8);
+
+    echoOsc.connect(echoGain);
+    echoGain.connect(this.masterGain);
+    echoOsc.start(now + echoDelay);
+    echoOsc.stop(now + echoDelay + 0.85);
+  }
+
+  playBubble() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    const startF = 240 + Math.random() * 180;
+    osc.frequency.setValueAtTime(startF, now);
+    osc.frequency.exponentialRampToValueAtTime(startF * 2.4, now + 0.14);
+
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  playHullCreak(intensity) {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    osc.type = "sawtooth";
+    const baseFreq = 52 + Math.random() * 35;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.linearRampToValueAtTime(baseFreq * 0.72, now + 0.45);
+    osc.frequency.linearRampToValueAtTime(baseFreq * 1.15, now + 0.9);
+
+    filter.type = "bandpass";
+    filter.frequency.value = 180 + Math.random() * 110;
+    filter.Q.value = 7;
+
+    const vol = 0.05 + intensity * 0.18;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.2);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 1.0);
+  }
+
+  playHeartbeat() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    // Double thump (lub-dub)
+    [0, 0.22].forEach((offset, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(idx === 0 ? 58 : 48, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.18);
+
+      gain.gain.setValueAtTime(idx === 0 ? 0.25 : 0.18, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.21);
+    });
+  }
+
+  playRescueBeep() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const freqs = [587.33, 880, 1174.66]; // D5, A5, D6
+    freqs.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(f, now + i * 0.08);
+      gain.gain.setValueAtTime(0.11, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.16);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.17);
+    });
+  }
+
+  playLossTone() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const freqs = [330, 293.66, 246.94]; // Descending E4 -> D4 -> B3
+    freqs.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(f, now + i * 0.22);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 500;
+
+      gain.gain.setValueAtTime(0.14, now + i * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.22 + 0.35);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + i * 0.22);
+      osc.stop(now + i * 0.22 + 0.38);
+    });
+  }
+
+  playImpact() {
+    if (!this.initialized || !this.noiseBuffer) return;
+    const now = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 260;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 0.3);
+  }
+}
+
+/**
+ * ============================================================================
+ * UTILITY FUNCTIONS
+ * ============================================================================
+ */
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+
+// Point-to-line-segment closest point helper for cave collision
+function closestPointOnSegment(px, py, ax, ay, bx, by) {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const apx = px - ax;
+  const apy = py - ay;
+  const abLenSq = abx * abx + aby * aby;
+  if (abLenSq === 0) return { x: ax, y: ay };
+  const t = clamp((apx * abx + apy * aby) / abLenSq, 0, 1);
+  return { x: ax + t * abx, y: ay + t * aby };
+}
+
+// Visibility opacity calculation after sonar sweep
+function getRevealAlpha(revealTimer) {
+  if (revealTimer <= 0) return 0;
+  if (revealTimer > CONFIG.SONAR_FADE_TIME) return 1.0;
+  return clamp(revealTimer / CONFIG.SONAR_FADE_TIME, 0, 1);
+}
+
+/**
+ * ============================================================================
+ * MAIN GAME ENGINE & STATE
+ * ============================================================================
+ */
+class DeepSeaRescueGame {
+  constructor() {
+    this.canvas = document.getElementById("gameCanvas");
+    this.ctx = this.canvas.getContext("2d");
+    this.sound = new SoundEngine();
+
+    // Persistent Save State
+    this.saveData = {
+      highScore: 0,
+      maxUnlockedDive: 1,
+      currentDive: 1,
+      totalScore: 0,
+      credits: 0,
+      upgrades: { tank: 0, sonar: 0, hull: 0, engine: 0, claw: 0 },
+      settings: { volume: 70, reducedShake: false, difficulty: "NORMAL" }
+    };
+    this.loadProgress();
+
+    // Runtime State
+    this.state = "MENU"; // MENU, PLAYING, PAUSED, SUMMARY
+    this.diveNumber = this.saveData.currentDive;
+    this.camera = { x: 0, y: 0, shake: 0 };
+
+    // Input Tracking
+    this.keys = {};
+    this.joystick = { active: false, dx: 0, dy: 0, id: null, originX: 0, originY: 0 };
+
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+    this.bindEvents();
+    this.syncMenuUI();
+
+    // Start 60fps Loop
+    this.lastTime = performance.now();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  loadProgress() {
+    try {
+      const raw = localStorage.getItem("abyssal_echo_save_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.saveData = Object.assign(this.saveData, parsed);
+        this.saveData.upgrades = Object.assign({ tank: 0, sonar: 0, hull: 0, engine: 0, claw: 0 }, parsed.upgrades || {});
+        this.saveData.settings = Object.assign({ volume: 70, reducedShake: false, difficulty: "NORMAL" }, parsed.settings || {});
+      }
+    } catch (e) {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  saveProgress() {
+    try {
+      localStorage.setItem("abyssal_echo_save_v1", JSON.stringify(this.saveData));
+    } catch (e) {}
+    this.syncMenuUI();
+  }
+
+  resetSaveData() {
+    this.saveData = {
+      highScore: 0,
+      maxUnlockedDive: 1,
+      currentDive: 1,
+      totalScore: 0,
+      credits: 0,
+      upgrades: { tank: 0, sonar: 0, hull: 0, engine: 0, claw: 0 },
+      settings: this.saveData.settings
+    };
+    this.saveProgress();
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.canvas.width = Math.max(1, Math.round(rect.width || window.innerWidth));
+    this.canvas.height = Math.max(1, Math.round(rect.height || window.innerHeight));
+  }
+
+  /**
+   * Computed Upgrade Multipliers & Current Difficulty
+   */
+  getDiff() {
+    return CONFIG.DIFFICULTY[this.saveData.settings.difficulty] || CONFIG.DIFFICULTY.NORMAL;
+  }
+
+  getMaxOxygen() {
+    return CONFIG.BASE_MAX_OXYGEN * (1 + this.saveData.upgrades.tank * CONFIG.UPGRADES.tank.bonusPerLvl);
+  }
+
+  getMaxHull() {
+    return CONFIG.BASE_MAX_HULL * (1 + this.saveData.upgrades.hull * CONFIG.UPGRADES.hull.bonusPerLvl);
+  }
+
+  getSafeDepthMeters() {
+    return CONFIG.BASE_SAFE_DEPTH_M + this.saveData.upgrades.hull * 110;
+  }
+
+  getSonarCooldown() {
+    return CONFIG.SONAR_COOLDOWN * (1 - this.saveData.upgrades.sonar * 0.12);
+  }
+
+  getSonarNoiseFactor() {
+    return 1 - this.saveData.upgrades.sonar * CONFIG.UPGRADES.sonar.bonusPerLvl;
+  }
+
+  getSubSpeedMult() {
+    return 1 + this.saveData.upgrades.engine * CONFIG.UPGRADES.engine.bonusPerLvl;
+  }
+
+  getClawMaxLength() {
+    return CONFIG.CLAW_BASE_LENGTH * (1 + this.saveData.upgrades.claw * CONFIG.UPGRADES.claw.bonusPerLvl);
+  }
+
+  /**
+   * ============================================================================
+   * LEVEL GENERATOR (20 Progressive Dives)
+   * ============================================================================
+   */
+  initDive(diveNum) {
+    this.diveNumber = this.endless ? Math.max(CONFIG.CAMPAIGN_LEVELS + 1, Math.floor(diveNum)) : clamp(diveNum, 1, CONFIG.CAMPAIGN_LEVELS);
+    this.saveData.gameMode = this.endless ? "endless" : "campaign";
+    this.saveData.currentDive = this.diveNumber;
+    this.saveProgress();
+
+    this.worldHeight = CONFIG.BASE_DIVE_DEPTH + (this.diveNumber - 1) * CONFIG.DEPTH_PER_DIVE;
+    this.maxDepthVisited = 0;
+
+    const startX = CONFIG.WORLD_WIDTH * 0.5;
+    const startY = 120;
+
+    // Player Submarine State
+    this.sub = {
+      x: startX,
+      y: startY,
+      vx: 0,
+      vy: 0,
+      facing: 1, // 1 = right, -1 = left
+      propPhase: 0,
+      oxygen: this.getMaxOxygen(),
+      maxOxygen: this.getMaxOxygen(),
+      hull: this.getMaxHull(),
+      maxHull: this.getMaxHull(),
+      sonarCooldown: 0,
+      inSilt: false,
+      onboardCount: 0,
+      speechBubble: null,
+      speechTimer: 4.0,
+      // Grabber Arm
+      claw: {
+        state: "IDLE", // IDLE, EXTENDING, RETRACTING
+        angle: Math.PI * 0.5,
+        length: 0,
+        targetDiver: null
+      }
+    };
+
+    this.silentRunning = false;
+    this.decoys = [];
+    this.decoysLeft = 3;
+    this.decoyCooldown = 0;
+    this.mapVisible = false;
+    this.pings = [];
+    this.bubbles = [];
+    this.segments = [];
+    this.rocks = [];
+    this.wrecks = [];
+    this.divers = [];
+    this.domes = [];
+    this.currents = [];
+    this.siltClouds = [];
+    this.fallingRocks = [];
+    this.predators = [];
+
+    this.savedNames = [];
+    this.lostNames = [];
+
+    // Build Left & Right Cave Walls with Narrowing Corridors
+    const steps = 28 + Math.min(this.diveNumber, 20) * 5;
+    const stepH = this.worldHeight / steps;
+    const leftPts = [];
+    const rightPts = [];
+    let center = CONFIG.WORLD_WIDTH * 0.5;
+    // Caves get tighter on deeper dives
+    const baseHalfWidth = Math.max(250, 560 - this.diveNumber * 58);
+
+    for (let i = 0; i <= steps; i++) {
+      const y = i * stepH;
+      if (i > 1 && i < steps - 1) {
+        center += (Math.sin(i * 0.85 + this.diveNumber) * 190) + (Math.random() - 0.5) * 120;
+        center = clamp(center, baseHalfWidth + 220, CONFIG.WORLD_WIDTH - baseHalfWidth - 220);
+      } else if (i <= 1) {
+        center = CONFIG.WORLD_WIDTH * 0.5;
+      }
+
+      // Occasional tight pinch points (narrow tunnels)
+      const isPinch = (i > 3 && i < steps - 2 && i % 4 === 0);
+      const halfW = isPinch ? Math.max(135, baseHalfWidth * 0.52) : baseHalfWidth + (Math.random() - 0.5) * 90;
+
+      leftPts.push({ x: center - halfW, y, center, halfW });
+      rightPts.push({ x: center + halfW, y, center, halfW });
+    }
+
+    // Convert Wall Points to Revealable Line Segments
+    for (let i = 0; i < steps; i++) {
+      this.segments.push({
+        x1: leftPts[i].x, y1: leftPts[i].y,
+        x2: leftPts[i + 1].x, y2: leftPts[i + 1].y,
+        reveal: 2.2 // Start briefly visible at dive launch
+      });
+      this.segments.push({
+        x1: rightPts[i].x, y1: rightPts[i].y,
+        x2: rightPts[i + 1].x, y2: rightPts[i + 1].y,
+        reveal: 2.2
+      });
+    }
+
+    // Seafloor segments at bottom
+    const bottomLeft = leftPts[steps].x;
+    const bottomRight = rightPts[steps].x;
+    const floorSteps = 8;
+    for (let j = 0; j < floorSteps; j++) {
+      const fx1 = bottomLeft + (bottomRight - bottomLeft) * (j / floorSteps);
+      const fx2 = bottomLeft + (bottomRight - bottomLeft) * ((j + 1) / floorSteps);
+      const fy1 = this.worldHeight - 40 + (j % 2 === 0 ? 0 : -22);
+      const fy2 = this.worldHeight - 40 + ((j + 1) % 2 === 0 ? 0 : -22);
+      this.segments.push({ x1: fx1, y1: fy1, x2: fx2, y2: fy2, reveal: 0 });
+    }
+
+    // Internal Cave Rocks & Ledges
+    const numRocks = 8 + Math.min(this.diveNumber, 20) * 3;
+    for (let i = 0; i < numRocks; i++) {
+      const idx = 3 + Math.floor(Math.random() * (steps - 5));
+      const row = leftPts[idx];
+      const rx = row.center + (Math.random() - 0.5) * row.halfW * 0.95;
+      const ry = row.y + (Math.random() - 0.5) * stepH * 0.5;
+      const rad = 28 + Math.random() * 34;
+
+      // Avoid spawning right on top of start area
+      if (ry < 340) continue;
+
+      const poly = [];
+      const verts = 7;
+      for (let v = 0; v < verts; v++) {
+        const ang = (v / verts) * Math.PI * 2;
+        const r = rad * (0.78 + Math.random() * 0.35);
+        poly.push({ x: rx + Math.cos(ang) * r, y: ry + Math.sin(ang) * r });
+      }
+      for (let v = 0; v < verts; v++) {
+        const p1 = poly[v];
+        const p2 = poly[(v + 1) % verts];
+        this.segments.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, reveal: 0 });
+      }
+      this.rocks.push({ x: rx, y: ry, radius: rad });
+    }
+
+    // Oxygen Refill Stations (Glowing White Domes at Fixed Depths)
+    const domeCount = 2 + Math.floor(Math.min(this.diveNumber, 30) / 2);
+    for (let d = 1; d <= domeCount; d++) {
+      const frac = d / (domeCount + 1);
+      const idx = clamp(Math.floor(frac * steps), 3, steps - 3);
+      const side = d % 2 === 0 ? -1 : 1;
+      const dx = leftPts[idx].center + side * (leftPts[idx].halfW * 0.55);
+      const dy = leftPts[idx].y;
+      this.domes.push({ x: dx, y: dy, radius: 38, reveal: 1.5 });
+      // Add flat platform segment under the dome
+      this.segments.push({ x1: dx - 48, y1: dy + 12, x2: dx + 48, y2: dy + 12, reveal: 1.5 });
+    }
+
+    // Stranded Divers & Sunken Wrecks
+    const numDivers = 4 + Math.min(this.diveNumber, 12) * 2;
+    const poolNames = [...CONFIG.CREW_NAMES].sort(() => Math.random() - 0.5);
+
+    for (let i = 0; i < numDivers; i++) {
+      const frac = (i + 1) / (numDivers + 1);
+      const idx = clamp(Math.floor(frac * (steps - 3)) + 2, 2, steps - 2);
+      const row = leftPts[idx];
+      const onLeft = (i % 2 === 0);
+      const wallX = onLeft ? row.x + 48 : rightPts[idx].x - 48;
+      const dy = row.y + (Math.random() - 0.5) * 45;
+      const dx = wallX + (onLeft ? 20 + Math.random() * 45 : -20 - Math.random() * 45);
+
+      // Add a small wreck hull or ledge near every second diver
+      if (i % 2 === 0) {
+        this.wrecks.push({ x: dx, y: dy + 14, reveal: 0, dir: onLeft ? 1 : -1 });
+      } else {
+        this.segments.push({ x1: dx - 28, y1: dy + 14, x2: dx + 28, y2: dy + 14, reveal: 0 });
+      }
+
+      // Deeper divers get slightly more initial oxygen so the player can reach them
+      const depthBonusO2 = frac * (38 + Math.max(0, this.diveNumber - 5) * 25);
+      const maxO2 = CONFIG.DIVER_INDIVIDUAL_O2 + depthBonusO2;
+
+      this.divers.push({
+        id: i,
+        name: poolNames[i % poolNames.length],
+        x: dx,
+        y: dy,
+        o2: maxO2,
+        maxO2: maxO2,
+        state: "STRANDED", // STRANDED, GRABBED, RESCUED, LOST
+        reveal: 0,
+        wavePhase: Math.random() * Math.PI * 2,
+        sosText: CONFIG.DIVER_SOS_QUOTES[i % CONFIG.DIVER_SOS_QUOTES.length]
+      });
+    }
+
+    // Strong Underwater Currents
+    const numCurrents = 2 + Math.min(this.diveNumber, 16) * 2;
+    for (let i = 0; i < numCurrents; i++) {
+      const idx = 3 + Math.floor(Math.random() * (steps - 6));
+      const row = leftPts[idx];
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const strength = (65 + Math.min(this.diveNumber, 16) * 18) * dir;
+      this.currents.push({
+        x: row.center - 160,
+        y: row.y - 55,
+        w: 320,
+        h: 110,
+        vx: strength,
+        vy: (Math.random() - 0.5) * 25,
+        reveal: 0
+      });
+    }
+
+    // Sudden Silt Clouds that Blind Sonar
+    const numSilt = 3 + Math.min(this.diveNumber, 16) * 2;
+    for (let i = 0; i < numSilt; i++) {
+      const idx = 3 + Math.floor(Math.random() * (steps - 5));
+      const row = leftPts[idx];
+      this.siltClouds.push({
+        x: row.center + (Math.random() - 0.5) * row.halfW * 0.8,
+        y: row.y,
+        radius: 85 + Math.random() * 45,
+        reveal: 0,
+        seed: Math.random() * 100
+      });
+    }
+
+    // Collapsing Rocks (Triggered by proximity or nearby sonar vibration)
+    const numCollapsing = 3 + Math.min(this.diveNumber, 16) * 2;
+    for (let i = 0; i < numCollapsing; i++) {
+      const idx = 4 + Math.floor(Math.random() * (steps - 6));
+      const row = leftPts[idx];
+      this.fallingRocks.push({
+        x: row.center + (Math.random() - 0.5) * row.halfW * 0.9,
+        y: row.y - 60,
+        vy: 0,
+        radius: 18 + Math.random() * 10,
+        state: "IDLE", // IDLE, SHAKING, FALLING, SETTLED
+        shakeTimer: 0,
+        reveal: 0
+      });
+    }
+
+    // Apex Predator (Only visible on sonar, attracted to pings, patrols main routes in later levels)
+    const numPredators = this.diveNumber >= 4 ? 2 : 1;
+    for (let p = 0; p < numPredators; p++) {
+      const pIdx = Math.floor(steps * (p === 0 ? 0.62 : 0.38));
+      const row = leftPts[pIdx];
+      this.predators.push({
+        x: row.center,
+        y: row.y,
+        vx: 50,
+        vy: 0,
+        angle: 0,
+        state: "PATROL", // PATROL, INVESTIGATE, CHASE, COOLDOWN
+        targetX: row.center + 140,
+        targetY: row.y,
+        patrolIndex: pIdx,
+        alertTimer: 0,
+        reveal: 0,
+        tailPhase: 0
+      });
+    }
+    this.caveCenterNodes = leftPts;
+
+    // Initial ambient bubbles
+    for (let b = 0; b < 35; b++) {
+      this.bubbles.push({
+        x: startX + (Math.random() - 0.5) * 900,
+        y: Math.random() * this.worldHeight,
+        r: 1 + Math.random() * 2.5,
+        vy: -25 - Math.random() * 35
+      });
+    }
+
+    // Center Camera
+    this.camera.x = this.sub.x - this.canvas.width / 2;
+    this.camera.y = this.sub.y - this.canvas.height / 2;
+
+    // Trigger an initial courtesy ping so player sees the starting bay
+    this.emitSonarPing(true);
+  }
+
+  /**
+   * ============================================================================
+   * SONAR PING & CLAW ACTIONS
+   * ============================================================================
+   */
+  emitSonarPing(freeCourtesy = false) {
+    if (!freeCourtesy && this.sub.sonarCooldown > 0) return;
+
+    if (!freeCourtesy) {
+      this.sub.sonarCooldown = this.getSonarCooldown();
+    }
+
+    const maxR = this.sub.inSilt
+      ? CONFIG.SONAR_MAX_RADIUS * CONFIG.SONAR_SILT_FACTOR
+      : CONFIG.SONAR_MAX_RADIUS;
+
+    this.pings.push({
+      x: this.sub.x,
+      y: this.sub.y,
+      r: 10,
+      maxR: maxR
+    });
+
+    this.sound.playSonarPing(this.sub.inSilt ? 0.18 : 0.44);
+
+    // Pings create acoustic noise that attracts Predators and loosens unstable rocks
+    if (!freeCourtesy) {
+      const hearDist = (950 + this.diveNumber * 120) * this.getSonarNoiseFactor();
+      this.predators.forEach(pred => {
+        const d = dist(this.sub.x, this.sub.y, pred.x, pred.y);
+        if (d < hearDist && pred.state !== "COOLDOWN") {
+          pred.state = "INVESTIGATE";
+          pred.targetX = this.sub.x;
+          pred.targetY = this.sub.y;
+          pred.alertTimer = 8.0;
+        }
+      });
+
+      this.fallingRocks.forEach(rock => {
+        if (rock.state === "IDLE" && dist(this.sub.x, this.sub.y, rock.x, rock.y) < 340) {
+          rock.state = "SHAKING";
+          rock.shakeTimer = 0.65;
+        }
+      });
+    }
+  }
+
+  activateGrabberArm() {
+    const claw = this.sub.claw;
+    if (claw.state !== "IDLE") return;
+
+    // Aim toward nearest stranded diver within reach, or downward-forward in facing direction
+    const maxLen = this.getClawMaxLength();
+    let bestDiver = null;
+    let bestDist = maxLen + 35;
+
+    for (const d of this.divers) {
+      if (d.state === "STRANDED") {
+        const distance = dist(this.sub.x, this.sub.y, d.x, d.y);
+        if (distance < bestDist) {
+          bestDist = distance;
+          bestDiver = d;
+        }
+      }
+    }
+
+    if (bestDiver) {
+      claw.angle = Math.atan2(bestDiver.y - this.sub.y, bestDiver.x - this.sub.x);
+    } else {
+      claw.angle = this.sub.facing === 1 ? Math.PI * 0.25 : Math.PI * 0.75;
+    }
+
+    claw.state = "EXTENDING";
+    claw.length = 0;
+    claw.targetDiver = null;
+  }
+
+  /**
+   * ============================================================================
+   * UPDATE LOOP (60FPS Delta-Time)
+   * ============================================================================
+   */
+  loop(timestamp) {
+    const dt = Math.min((timestamp - this.lastTime) / 1000, 0.05);
+    this.lastTime = timestamp;
+
+    if (this.state === "PLAYING") {
+      this.update(dt);
+    } else {
+      this.sound.updateAmbience(dt, false, 0, 0, false);
+    }
+
+    this.render();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  update(dt) {
+    const sub = this.sub;
+    const diff = this.getDiff();
+    const fullRevealDuration = CONFIG.SONAR_HOLD_TIME + CONFIG.SONAR_FADE_TIME;
+
+    // 1. Read Player Controls (Keyboard + Mobile Virtual Joystick)
+    let inputX = 0;
+    let inputY = 0;
+    if (this.keys["ArrowLeft"] || this.keys["KeyA"]) inputX -= 1;
+    if (this.keys["ArrowRight"] || this.keys["KeyD"]) inputX += 1;
+    if (this.keys["ArrowUp"] || this.keys["KeyW"]) inputY -= 1;
+    if (this.keys["ArrowDown"] || this.keys["KeyS"]) inputY += 1;
+
+    if (this.joystick.active) {
+      inputX += this.joystick.dx;
+      inputY += this.joystick.dy;
+    }
+
+    const inputMag = Math.hypot(inputX, inputY);
+    if (inputMag > 1) {
+      inputX /= inputMag;
+      inputY /= inputMag;
+    }
+
+    if (Math.abs(inputX) > 0.1) {
+      sub.facing = inputX > 0 ? 1 : -1;
+    }
+
+    // 2. Apply Submarine Momentum & Drag
+    const speedMult = this.getSubSpeedMult() * (this.silentRunning ? 0.48 : 1);
+    const accel = CONFIG.SUB_ACCEL * speedMult;
+    const maxSpeed = CONFIG.SUB_MAX_SPEED * speedMult;
+
+    sub.vx += inputX * accel * dt;
+    sub.vy += inputY * accel * dt;
+
+    // Underwater Currents push the sub sideways
+    for (const cur of this.currents) {
+      if (sub.x > cur.x && sub.x < cur.x + cur.w && sub.y > cur.y && sub.y < cur.y + cur.h) {
+        sub.vx += cur.vx * dt * 1.4;
+        sub.vy += cur.vy * dt * 1.4;
+      }
+      if (cur.reveal > 0) cur.reveal = Math.max(0, cur.reveal - dt);
+    }
+
+    // Hydrodynamic Drag
+    sub.vx *= Math.exp(-CONFIG.SUB_DRAG * dt);
+    sub.vy *= Math.exp(-CONFIG.SUB_DRAG * dt);
+
+    const curSpeed = Math.hypot(sub.vx, sub.vy);
+    if (curSpeed > maxSpeed) {
+      sub.vx = (sub.vx / curSpeed) * maxSpeed;
+      sub.vy = (sub.vy / curSpeed) * maxSpeed;
+    }
+
+    sub.x += sub.vx * dt;
+    sub.y += sub.vy * dt;
+    sub.y = clamp(sub.y, 45, this.worldHeight - 35);
+
+    // Propeller animation speed
+    sub.propPhase += (3 + curSpeed * 0.08) * dt;
+
+    // Emit subtle engine bubbles when thrusting
+    if (inputMag > 0.2 && Math.random() < 0.35) {
+      this.bubbles.push({
+        x: sub.x - sub.facing * 24,
+        y: sub.y + (Math.random() - 0.5) * 6,
+        r: 1.2 + Math.random() * 1.8,
+        vy: -30 - Math.random() * 25
+      });
+    }
+
+    // 3. Check Silt Cloud Overlap (Blinds Sonar)
+    sub.inSilt = false;
+    for (const silt of this.siltClouds) {
+      if (dist(sub.x, sub.y, silt.x, silt.y) < silt.radius) {
+        sub.inSilt = true;
+      }
+      if (silt.reveal > 0) silt.reveal = Math.max(0, silt.reveal - dt);
+    }
+
+    // 4. Update Sonar Cooldown & Expanding Ping Rings
+    if (sub.sonarCooldown > 0) {
+      sub.sonarCooldown = Math.max(0, sub.sonarCooldown - dt);
+    }
+
+    for (let i = this.pings.length - 1; i >= 0; i--) {
+      const p = this.pings[i];
+      p.r += CONFIG.SONAR_SPEED * dt;
+      const band = 36;
+
+      // Reveal cave wall segments
+      for (const seg of this.segments) {
+        const mx = (seg.x1 + seg.x2) * 0.5;
+        const my = (seg.y1 + seg.y2) * 0.5;
+        if (Math.abs(dist(p.x, p.y, mx, my) - p.r) < band ||
+            Math.abs(dist(p.x, p.y, seg.x1, seg.y1) - p.r) < band) {
+          seg.reveal = fullRevealDuration;
+        }
+      }
+      // Reveal wrecks
+      for (const w of this.wrecks) {
+        if (Math.abs(dist(p.x, p.y, w.x, w.y) - p.r) < band) w.reveal = fullRevealDuration;
+      }
+      // Reveal divers
+      for (const d of this.divers) {
+        if (d.state === "STRANDED" && Math.abs(dist(p.x, p.y, d.x, d.y) - p.r) < band) {
+          d.reveal = fullRevealDuration;
+        }
+      }
+      // Reveal domes
+      for (const dm of this.domes) {
+        if (Math.abs(dist(p.x, p.y, dm.x, dm.y) - p.r) < band) dm.reveal = fullRevealDuration;
+      }
+      // Reveal currents
+      for (const cur of this.currents) {
+        const cx = cur.x + cur.w * 0.5;
+        const cy = cur.y + cur.h * 0.5;
+        if (Math.abs(dist(p.x, p.y, cx, cy) - p.r) < band + 60) cur.reveal = fullRevealDuration;
+      }
+      // Reveal silt clouds
+      for (const s of this.siltClouds) {
+        if (Math.abs(dist(p.x, p.y, s.x, s.y) - p.r) < band + s.radius * 0.5) s.reveal = fullRevealDuration;
+      }
+      // Reveal falling rocks
+      for (const r of this.fallingRocks) {
+        if (Math.abs(dist(p.x, p.y, r.x, r.y) - p.r) < band) r.reveal = fullRevealDuration;
+      }
+      // Reveal predators
+      for (const pred of this.predators) {
+        if (Math.abs(dist(p.x, p.y, pred.x, pred.y) - p.r) < band + 25) {
+          pred.reveal = fullRevealDuration;
+        }
+      }
+
+      if (p.r >= p.maxR) {
+        this.pings.splice(i, 1);
+      }
+    }
+
+    // Decay reveal timers & collide sub with cave segments
+    for (const seg of this.segments) {
+      if (seg.reveal > 0) seg.reveal = Math.max(0, seg.reveal - dt);
+
+      const cp = closestPointOnSegment(sub.x, sub.y, seg.x1, seg.y1, seg.x2, seg.y2);
+      const d = dist(sub.x, sub.y, cp.x, cp.y);
+      if (d < CONFIG.SUB_RADIUS && d > 0.001) {
+        const nx = (sub.x - cp.x) / d;
+        const ny = (sub.y - cp.y) / d;
+        const overlap = CONFIG.SUB_RADIUS - d;
+        sub.x += nx * overlap;
+        sub.y += ny * overlap;
+
+        const impactSpeed = Math.hypot(sub.vx, sub.vy);
+        if (impactSpeed > 65) {
+          const dmg = (impactSpeed - 55) * 0.08 * diff.hullDmg;
+          this.damageSub(dmg, 6);
+          seg.reveal = fullRevealDuration;
+        }
+        // Bounce velocity slightly
+        const dot = sub.vx * nx + sub.vy * ny;
+        if (dot < 0) {
+          sub.vx -= 1.4 * dot * nx;
+          sub.vy -= 1.4 * dot * ny;
+        }
+      }
+    }
+
+    for (const w of this.wrecks) {
+      if (w.reveal > 0) w.reveal = Math.max(0, w.reveal - dt);
+    }
+
+    // 5. Update Grabber Claw Mechanics
+    const claw = sub.claw;
+    const maxClawLen = this.getClawMaxLength();
+    if (claw.state === "EXTENDING") {
+      claw.length += CONFIG.CLAW_SPEED * dt;
+      const tipX = sub.x + Math.cos(claw.angle) * claw.length;
+      const tipY = sub.y + Math.sin(claw.angle) * claw.length;
+
+      // Check if claw tip reaches a stranded diver
+      for (const d of this.divers) {
+        if (d.state === "STRANDED" && dist(tipX, tipY, d.x, d.y) < 24) {
+          d.state = "GRABBED";
+          claw.targetDiver = d;
+          claw.state = "RETRACTING";
+          break;
+        }
+      }
+      if (claw.length >= maxClawLen) {
+        claw.state = "RETRACTING";
+      }
+    } else if (claw.state === "RETRACTING") {
+      claw.length -= CONFIG.CLAW_SPEED * 1.15 * dt;
+      const tipX = sub.x + Math.cos(claw.angle) * Math.max(0, claw.length);
+      const tipY = sub.y + Math.sin(claw.angle) * Math.max(0, claw.length);
+
+      if (claw.targetDiver) {
+        claw.targetDiver.x = tipX;
+        claw.targetDiver.y = tipY;
+      }
+
+      if (claw.length <= 0) {
+        claw.length = 0;
+        claw.state = "IDLE";
+        if (claw.targetDiver) {
+          claw.targetDiver.state = "RESCUED";
+          this.savedNames.push(claw.targetDiver.name);
+          sub.onboardCount++;
+          this.sound.playRescueBeep();
+          sub.speechBubble = { text: "ABOARD! WATCH THE O2!", timer: 2.5 };
+          claw.targetDiver = null;
+        }
+      }
+    }
+
+    // 6. Update Stranded Divers Individual Oxygen Timers
+    for (const d of this.divers) {
+      if (d.reveal > 0) d.reveal = Math.max(0, d.reveal - dt);
+      d.wavePhase += dt * 4;
+
+      if (d.state === "STRANDED") {
+        d.o2 -= dt * diff.diverDrain;
+        if (d.o2 <= 0) {
+          d.o2 = 0;
+          d.state = "LOST";
+          this.lostNames.push(d.name);
+          this.sound.playLossTone();
+          sub.speechBubble = { text: `${d.name} LOST SIGNAL...`, timer: 2.8 };
+        }
+      }
+    }
+
+    // 7. Update Collapsing Rocks
+    for (const r of this.fallingRocks) {
+      if (r.reveal > 0) r.reveal = Math.max(0, r.reveal - dt);
+
+      if (r.state === "IDLE") {
+        // Trigger if sub passes directly underneath
+        if (Math.abs(sub.x - r.x) < 65 && sub.y > r.y && sub.y - r.y < 190) {
+          r.state = "SHAKING";
+          r.shakeTimer = 0.55;
+          r.reveal = fullRevealDuration;
+        }
+      } else if (r.state === "SHAKING") {
+        r.shakeTimer -= dt;
+        if (r.shakeTimer <= 0) {
+          r.state = "FALLING";
+          r.vy = 40;
+        }
+      } else if (r.state === "FALLING") {
+        r.vy = Math.min(260, r.vy + 210 * dt);
+        r.y += r.vy * dt;
+
+        // Check collision with sub
+        if (dist(sub.x, sub.y, r.x, r.y) < CONFIG.SUB_RADIUS + r.radius) {
+          this.damageSub(18 * diff.hullDmg, 10);
+          r.state = "SETTLED";
+          r.reveal = fullRevealDuration;
+        }
+
+        // Stop on cave floor or after falling 320px
+        if (r.y > this.worldHeight - 55) {
+          r.state = "SETTLED";
+        }
+      }
+    }
+
+    this.decoyCooldown = Math.max(0, this.decoyCooldown - dt);
+    this.decoys.forEach(d => d.life -= dt);
+    this.decoys = this.decoys.filter(d => d.life > 0);
+    // Remember only contacts actually revealed by sonar.
+    for (const item of [...this.segments, ...this.divers, ...this.domes]) {
+      if (item.reveal > 0) item.charted = true;
+    }
+    // 8. Update Apex Predators
+    for (const pred of this.predators) {
+      if (pred.reveal > 0) pred.reveal = Math.max(0, pred.reveal - dt);
+      pred.tailPhase += dt * (pred.state === "CHASE" ? 11 : 5);
+
+      const dToSub = dist(pred.x, pred.y, sub.x, sub.y);
+
+      const lure = this.decoys.filter(d => dist(pred.x, pred.y, d.x, d.y) < 950)
+        .sort((a,b) => dist(pred.x,pred.y,a.x,a.y)-dist(pred.x,pred.y,b.x,b.y))[0];
+      if (lure && pred.state !== "COOLDOWN" && dToSub > 55) {
+        pred.state = "INVESTIGATE";
+        pred.targetX = lure.x;
+        pred.targetY = lure.y;
+        pred.alertTimer = 2;
+      } else if (pred.state === "COOLDOWN") {
+        pred.alertTimer -= dt;
+        if (pred.alertTimer <= 0) pred.state = "PATROL";
+      } else if (dToSub < (this.silentRunning ? 65 : 155) && !sub.inSilt) {
+        pred.state = "CHASE";
+        pred.targetX = sub.x;
+        pred.targetY = sub.y;
+        pred.alertTimer = 5.0;
+      } else if (pred.state === "CHASE" || pred.state === "INVESTIGATE") {
+        pred.alertTimer -= dt;
+        if (pred.state === "CHASE") {
+          pred.targetX = sub.x;
+          pred.targetY = sub.y;
+        }
+        if (pred.alertTimer <= 0 || dist(pred.x, pred.y, pred.targetX, pred.targetY) < 30) {
+          pred.state = "PATROL";
+        }
+      }
+
+      if (pred.state === "PATROL") {
+        // In later dives, patrol dynamically along main cave nodes
+        if (dist(pred.x, pred.y, pred.targetX, pred.targetY) < 45) {
+          const span = this.diveNumber >= 3 ? 6 : 3;
+          const nextIdx = clamp(
+            pred.patrolIndex + Math.floor((Math.random() - 0.5) * span * 2),
+            3,
+            this.caveCenterNodes.length - 3
+          );
+          const node = this.caveCenterNodes[nextIdx];
+          pred.targetX = node.center + (Math.random() - 0.5) * node.halfW * 0.8;
+          pred.targetY = node.y;
+        }
+      }
+
+      const desiredAngle = Math.atan2(pred.targetY - pred.y, pred.targetX - pred.x);
+      const pSpeed = (pred.state === "CHASE" ? 155 : pred.state === "INVESTIGATE" ? 120 : 68) * diff.predatorSpeed;
+      pred.vx = Math.cos(desiredAngle) * pSpeed;
+      pred.vy = Math.sin(desiredAngle) * pSpeed;
+      pred.x += pred.vx * dt;
+      pred.y += pred.vy * dt;
+      pred.angle = desiredAngle;
+
+      // Predator bite impact
+      if (dToSub < CONFIG.SUB_RADIUS + 18 && pred.state !== "COOLDOWN") {
+        this.damageSub(24 * diff.hullDmg, 14);
+        pred.reveal = fullRevealDuration;
+        pred.state = "COOLDOWN";
+        pred.alertTimer = 3.5;
+        // Knock sub away
+        const kAngle = Math.atan2(sub.y - pred.y, sub.x - pred.x);
+        sub.vx += Math.cos(kAngle) * 180;
+        sub.vy += Math.sin(kAngle) * 180;
+        sub.targetX = pred.x - Math.cos(kAngle) * 280;
+        sub.targetY = pred.y - Math.sin(kAngle) * 280;
+      }
+    }
+
+    // 9. Oxygen Drain & Glowing Dome Refill Stations
+    let refillingAtDome = false;
+    for (const dm of this.domes) {
+      if (dm.reveal > 0) dm.reveal = Math.max(0, dm.reveal - dt);
+      if (dist(sub.x, sub.y, dm.x, dm.y) < dm.radius + 26) {
+        refillingAtDome = true;
+        dm.reveal = Math.max(dm.reveal, 0.5);
+      }
+    }
+
+    if (refillingAtDome) {
+      sub.oxygen = Math.min(sub.maxOxygen, sub.oxygen + CONFIG.DOME_REFILL_RATE * dt);
+    } else {
+      const totalDrain = (CONFIG.BASE_O2_DRAIN + sub.onboardCount * CONFIG.PASSENGER_O2_DRAIN) * diff.o2Drain;
+      sub.oxygen = Math.max(0, sub.oxygen - totalDrain * dt);
+    }
+
+    // 10. Rescued Crew Pixel Speech Bubbles
+    if (sub.speechBubble) {
+      sub.speechBubble.timer -= dt;
+      if (sub.speechBubble.timer <= 0) sub.speechBubble = null;
+    } else if (sub.onboardCount > 0) {
+      sub.speechTimer -= dt * (1 + sub.onboardCount * 0.25);
+      if (sub.speechTimer <= 0) {
+        const o2Ratio = sub.oxygen / sub.maxOxygen;
+        sub.speechTimer = o2Ratio < 0.35 ? 3.2 : 6.5;
+        const quote = o2Ratio < 0.35
+          ? (Math.random() < 0.5 ? "I CANNOT BREATHE!" : "OXYGEN LOW!")
+          : CONFIG.PANIC_QUOTES[Math.floor(Math.random() * CONFIG.PANIC_QUOTES.length)];
+        sub.speechBubble = { text: quote, timer: 2.6 };
+      }
+    }
+
+    // 11. Depth & Hull Pressure Damage
+    const currentDepthM = Math.max(0, Math.round((sub.y - 80) * CONFIG.METERS_PER_PIXEL));
+    if (currentDepthM > this.maxDepthVisited) {
+      this.maxDepthVisited = currentDepthM;
+    }
+
+    const safeDepthM = this.getSafeDepthMeters();
+    if (currentDepthM > safeDepthM) {
+      const excess = currentDepthM - safeDepthM;
+      sub.hull -= excess * CONFIG.PRESSURE_DAMAGE_FACTOR * diff.hullDmg * dt;
+    }
+
+    // Update Ambient Audio
+    const depthRatio = clamp(currentDepthM / (safeDepthM * 1.35), 0, 1);
+    const lowO2 = (sub.oxygen / sub.maxOxygen) < 0.25;
+    this.sound.updateAmbience(dt, true, clamp(inputMag, 0, 1) * (this.silentRunning ? 0.15 : 1), depthRatio, lowO2);
+
+    // 12. Update Rising Bubbles
+    for (const b of this.bubbles) {
+      b.y += b.vy * dt;
+      if (b.y < 30) {
+        b.y = this.worldHeight - 30;
+        b.x = sub.x + (Math.random() - 0.5) * 900;
+      }
+    }
+
+    // 13. Smooth Camera Follow + Screen Shake
+    const targetCamX = sub.x - this.canvas.width * 0.5;
+    const targetCamY = sub.y - this.canvas.height * 0.5;
+    this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 6);
+    this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * 6);
+    if (this.camera.shake > 0) {
+      this.camera.shake = Math.max(0, this.camera.shake - dt * 22);
+    }
+
+    // 14. Check Lose Conditions (Asphyxiation or Hull Implosion)
+    if (sub.oxygen <= 0) {
+      this.finishDive(false, "OXYGEN DEPLETED - ALL HANDS LOST");
+      return;
+    }
+    if (sub.hull <= 0) {
+      this.finishDive(false, "HULL IMPLOSION UNDER EXTREME PRESSURE");
+      return;
+    }
+
+    // 15. Check Extraction Condition (Surface Zone reached after all divers accounted for, or carrying survivors)
+    const remainingStranded = this.divers.filter(d => d.state === "STRANDED" || d.state === "GRABBED").length;
+    if (sub.y < 95 && (remainingStranded === 0 || sub.onboardCount > 0)) {
+      // Any diver still left behind when extracting is marked lost
+      for (const d of this.divers) {
+        if (d.state === "STRANDED") {
+          d.state = "LOST";
+          this.lostNames.push(d.name);
+        }
+      }
+      this.finishDive(true, `DIVE ${this.diveNumber} EXTRACTION COMPLETE`);
+    }
+  }
+
+  damageSub(amount, shakeMag) {
+    this.sub.hull = Math.max(0, this.sub.hull - amount);
+    this.sound.playImpact();
+    const shakeFactor = this.saveData.settings.reducedShake ? 0.25 : 1.0;
+    this.camera.shake = Math.max(this.camera.shake, shakeMag * shakeFactor);
+  }
+
+  /**
+   * ============================================================================
+   * END OF DIVE SUMMARY & UPGRADE SHOP
+   * ============================================================================
+   */
+  finishDive(survived, headline) {
+    this.state = "SUMMARY";
+    this.sound.updateAmbience(0.016, false, 0, 0, false);
+    document.getElementById("pauseBtnHud").classList.add("hidden");
+    document.getElementById("mobileControls").classList.remove("active-hud");
+
+    if (!survived) {
+      // If sub was destroyed, everyone on board is also lost
+      for (const d of this.divers) {
+        if (d.state !== "LOST") {
+          this.lostNames.push(d.name);
+        }
+      }
+      this.savedNames = [];
+      this.sound.playLossTone();
+    } else {
+      this.sound.playRescueBeep();
+    }
+
+    // Calculate Dive Score & Credits
+    const savedCount = this.savedNames.length;
+    const peoplePts = savedCount * CONFIG.SCORE_PER_SURVIVOR;
+    const depthPts = survived ? Math.round(this.maxDepthVisited * CONFIG.SCORE_DEPTH_MULT) : 0;
+    const o2Pts = survived ? Math.round(this.sub.oxygen * CONFIG.SCORE_O2_MULT) : 0;
+    const diveScore = peoplePts + depthPts + o2Pts;
+    const earnedCredits = survived ? (savedCount * CONFIG.CREDITS_PER_SURVIVOR + Math.round(this.maxDepthVisited * 0.25)) : 0;
+
+    if (survived) {
+      this.saveData.totalScore += diveScore;
+      this.saveData.credits += earnedCredits;
+      if (this.saveData.totalScore > this.saveData.highScore) {
+        this.saveData.highScore = this.saveData.totalScore;
+      }
+      if (this.diveNumber < CONFIG.CAMPAIGN_LEVELS && this.saveData.maxUnlockedDive <= this.diveNumber) {
+        this.saveData.maxUnlockedDive = this.diveNumber + 1;
+      }
+    }
+    this.saveProgress();
+
+    // Populate Summary UI
+    document.getElementById("lblSummaryTitle").textContent =
+      (survived && this.diveNumber === CONFIG.CAMPAIGN_LEVELS) ? "CAMPAIGN VICTORY // ALL 20 DIVES CLEARED" : headline;
+
+    document.getElementById("lblSummaryStats").textContent =
+      `RESCUED: +${peoplePts} PTS (${savedCount}) | DEPTH BONUS: +${depthPts} PTS (${this.maxDepthVisited}m) | O2 BONUS: +${o2Pts} PTS | EARNED: +${earnedCredits} CR`;
+
+    const listSaved = document.getElementById("listSaved");
+    const listLost = document.getElementById("listLost");
+    listSaved.innerHTML = this.savedNames.length
+      ? this.savedNames.map(n => `<li class="saved-item">+ ${n}</li>`).join("")
+      : `<li style="color:#666;">NONE</li>`;
+
+    const uniqueLost = [...new Set(this.lostNames)];
+    listLost.innerHTML = uniqueLost.length
+      ? uniqueLost.map(n => `<li class="lost-item">x ${n}</li>`).join("")
+      : `<li style="color:#666;">NONE</li>`;
+
+    const btnNext = document.getElementById("btnNextDive");
+    if (survived && this.diveNumber < CONFIG.CAMPAIGN_LEVELS) {
+      btnNext.classList.remove("hidden");
+      btnNext.textContent = `LAUNCH DIVE ${this.diveNumber + 1}`;
+    } else if (survived && this.diveNumber === CONFIG.CAMPAIGN_LEVELS) {
+      btnNext.classList.remove("hidden");
+      btnNext.textContent = `REPLAY DIVE 20`;
+    } else {
+      btnNext.classList.add("hidden");
+    }
+
+    this.renderShopUI();
+    document.getElementById("menuSummary").classList.remove("hidden");
+  }
+
+  renderShopUI() {
+    document.getElementById("lblCredits").textContent = this.saveData.credits;
+    document.getElementById("lblTotalScore").textContent = this.saveData.totalScore;
+
+    const grid = document.getElementById("shopGrid");
+    grid.innerHTML = "";
+
+    Object.keys(CONFIG.UPGRADES).forEach(key => {
+      const upg = CONFIG.UPGRADES[key];
+      const lvl = this.saveData.upgrades[key] || 0;
+      const cost = Math.round(upg.baseCost * Math.pow(upg.costScale, lvl));
+      const isMax = lvl >= upg.maxLvl;
+
+      const row = document.createElement("div");
+      row.className = "shop-item";
+      row.innerHTML = `
+        <div>
+          <strong>${upg.name} [LVL ${lvl}/${upg.maxLvl}]</strong>
+          <div style="font-size:0.8rem; color:#aaa;">${upg.desc}</div>
+        </div>
+      `;
+
+      const btn = document.createElement("button");
+      btn.textContent = isMax ? "MAXED" : `BUY (${cost} CR)`;
+      btn.disabled = isMax || this.saveData.credits < cost;
+      btn.onclick = () => {
+        if (this.saveData.credits >= cost && this.saveData.upgrades[key] < upg.maxLvl) {
+          this.saveData.credits -= cost;
+          this.saveData.upgrades[key]++;
+          this.sound.playRescueBeep();
+          this.saveProgress();
+          this.renderShopUI();
+        }
+      };
+
+      row.appendChild(btn);
+      grid.appendChild(row);
+    });
+  }
+
+  /**
+   * ============================================================================
+   * RENDER ENGINE (Pure Black Water + White Dashed Vector/Pixel Style)
+   * ============================================================================
+   */
+  render() {
+    const ctx = this.ctx;
+    const W = this.canvas.width;
+    const H = this.canvas.height;
+
+    // 1. Pure Black Water Background
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, W, H);
+
+    if (this.state === "MENU") {
+      this.renderMenuBackdrop(ctx, W, H);
+      return;
+    }
+
+    ctx.save();
+    const shakeX = (Math.random() - 0.5) * this.camera.shake;
+    const shakeY = (Math.random() - 0.5) * this.camera.shake;
+    ctx.translate(-this.camera.x + shakeX, -this.camera.y + shakeY);
+
+    // 2. Surface Extraction Line (Always Faintly Visible at Top)
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, 80);
+    ctx.lineTo(CONFIG.WORLD_WIDTH, 80);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("▲ SURFACE EXTRACTION ZONE (RETURN HERE WITH SURVIVORS) ▲", CONFIG.WORLD_WIDTH * 0.5, 64);
+    ctx.restore();
+
+    // 3. Occasional Rising Bubbles
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    for (const b of this.bubbles) {
+      ctx.fillRect(Math.round(b.x), Math.round(b.y), Math.ceil(b.r), Math.ceil(b.r));
+    }
+
+    // 4. Sonar Ping Rings
+    for (const p of this.pings) {
+      const alpha = clamp(1 - p.r / p.maxR, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Cave Walls & Rock Outlines (White Dashed Outlines, Only Visible on Sonar)
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 5]);
+    for (const seg of this.segments) {
+      const alpha = getRevealAlpha(seg.reveal);
+      if (alpha <= 0.01) continue;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 6. Sunken Wrecks (Dashed Ship Hull Silhouettes)
+    for (const w of this.wrecks) {
+      const alpha = getRevealAlpha(w.reveal);
+      if (alpha <= 0.01) continue;
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.scale(w.dir, 1);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(-36, 0);
+      ctx.lineTo(36, 0);
+      ctx.lineTo(46, -16);
+      ctx.lineTo(10, -16);
+      ctx.lineTo(6, -28);
+      ctx.lineTo(-14, -28);
+      ctx.lineTo(-18, -16);
+      ctx.lineTo(-42, -14);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. Strong Underwater Currents (Flowing Dashed Streamlines)
+    const timeSec = performance.now() * 0.001;
+    for (const cur of this.currents) {
+      const alpha = getRevealAlpha(cur.reveal);
+      if (alpha <= 0.01) continue;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.65).toFixed(3)})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([10, 10]);
+      const dir = cur.vx >= 0 ? 1 : -1;
+      ctx.lineDashOffset = -timeSec * 65 * dir;
+
+      for (let row = 18; row < cur.h; row += 26) {
+        const ly = cur.y + row;
+        ctx.beginPath();
+        ctx.moveTo(cur.x, ly);
+        ctx.lineTo(cur.x + cur.w, ly);
+        ctx.stroke();
+
+        // Arrowhead indicator
+        const arrowX = cur.x + cur.w * 0.5 + dir * 25;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(arrowX, ly);
+        ctx.lineTo(arrowX - dir * 7, ly - 5);
+        ctx.moveTo(arrowX, ly);
+        ctx.lineTo(arrowX - dir * 7, ly + 5);
+        ctx.stroke();
+        ctx.setLineDash([10, 10]);
+      }
+      ctx.restore();
+    }
+
+    // 8. Silt Clouds (Dotted Particle Clusters + Dashed Perimeter)
+    for (const s of this.siltClouds) {
+      const alpha = Math.max(getRevealAlpha(s.reveal), dist(this.sub.x, this.sub.y, s.x, s.y) < s.radius + 30 ? 0.45 : 0);
+      if (alpha <= 0.01) continue;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.6).toFixed(3)})`;
+      ctx.setLineDash([3, 7]);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.7).toFixed(3)})`;
+      for (let p = 0; p < 24; p++) {
+        const ang = s.seed + p * 2.399;
+        const rad = ((p * 19) % 100) / 100 * (s.radius - 8);
+        const px = s.x + Math.cos(ang + timeSec * 0.2) * rad;
+        const py = s.y + Math.sin(ang + timeSec * 0.2) * rad;
+        ctx.fillRect(px, py, 2, 2);
+      }
+      ctx.restore();
+    }
+
+    // 9. Collapsing Rocks
+    for (const r of this.fallingRocks) {
+      const alpha = getRevealAlpha(r.reveal);
+      if (alpha <= 0.01 && r.state === "IDLE") continue;
+      const visAlpha = r.state === "FALLING" || r.state === "SHAKING" ? Math.max(alpha, 0.85) : alpha;
+      ctx.save();
+      const jx = r.state === "SHAKING" ? (Math.random() - 0.5) * 5 : 0;
+      ctx.translate(r.x + jx, r.y);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${visAlpha.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const rad = r.radius * (i % 2 === 0 ? 1 : 0.78);
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 10. Oxygen Refill Stations (Glowing White Domes)
+    for (const dm of this.domes) {
+      const alpha = Math.max(0.32, getRevealAlpha(dm.reveal));
+      ctx.save();
+      ctx.translate(dm.x, dm.y);
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(0, 12, dm.radius, Math.PI, 0);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.18).toFixed(3)})`;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.font = "bold 11px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("O2 DOME", 0, 2);
+      ctx.restore();
+    }
+
+    // 11. Stranded Divers & Individual Oxygen Bars
+    for (const d of this.divers) {
+      if (d.state === "RESCUED" || d.state === "LOST") continue;
+      const distSub = dist(this.sub.x, this.sub.y, d.x, d.y);
+      const alpha = d.state === "GRABBED" ? 1.0 : Math.max(getRevealAlpha(d.reveal), distSub < 85 ? 0.85 : 0);
+      if (alpha <= 0.01) continue;
+
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+
+      // Pixel Diver Silhouette
+      ctx.fillRect(-3, -12, 6, 6); // Helmet
+      ctx.fillRect(-3, -5, 6, 9);  // Torso
+      const waveY = Math.sin(d.wavePhase) * 4;
+      ctx.beginPath();
+      ctx.moveTo(-3, -3);
+      ctx.lineTo(-9, -7 + waveY); // Waving arm
+      ctx.moveTo(3, -3);
+      ctx.lineTo(8, 0);
+      ctx.moveTo(-2, 4);
+      ctx.lineTo(-4, 11);
+      ctx.moveTo(2, 4);
+      ctx.lineTo(4, 11);
+      ctx.stroke();
+
+      // Individual Diver Oxygen Timer Bar
+      const barW = 28;
+      const barH = 4;
+      const o2Pct = clamp(d.o2 / d.maxO2, 0, 1);
+      ctx.strokeRect(-barW * 0.5, -22, barW, barH);
+      ctx.fillRect(-barW * 0.5, -22, barW * o2Pct, barH);
+
+      // Name & SOS prompt when close
+      ctx.font = "10px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(d.name, 0, -26);
+      if (distSub < this.getClawMaxLength() + 25 && d.state === "STRANDED") {
+        ctx.fillText("[E] GRAB", 0, 23);
+      }
+      ctx.restore();
+    }
+
+    // 12. Predator Silhouette (Strictly Only Visible on Sonar)
+    for (const pred of this.predators) {
+      const alpha = getRevealAlpha(pred.reveal);
+      if (alpha <= 0.01) continue;
+
+      ctx.save();
+      ctx.translate(pred.x, pred.y);
+      ctx.rotate(pred.angle);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 3]);
+
+      const tailSwing = Math.sin(pred.tailPhase) * 10;
+      ctx.beginPath();
+      ctx.moveTo(32, 0);               // Snout
+      ctx.lineTo(12, -14);             // Dorsal head
+      ctx.lineTo(-4, -22);             // Dorsal fin tip
+      ctx.lineTo(-10, -11);
+      ctx.lineTo(-34, -4 + tailSwing); // Upper tail
+      ctx.lineTo(-48, -16 + tailSwing);
+      ctx.lineTo(-42, 0 + tailSwing);
+      ctx.lineTo(-48, 16 + tailSwing);
+      ctx.lineTo(-34, 4 + tailSwing);  // Lower tail
+      ctx.lineTo(10, 12);              // Jawline
+      ctx.lineTo(24, 5);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Glowing Predator Eye Dot
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.fillRect(18, -5, 3, 3);
+      ctx.restore();
+    }
+
+    // 13. Player Submarine & Robotic Grabber Arm
+    this.renderSubmarine(ctx);
+
+    ctx.restore();
+
+    // 14. Top-Level Tactical HUD
+    this.renderHUD(ctx, W, H);
+  }
+
+  renderSubmarine(ctx) {
+    const sub = this.sub;
+    const claw = sub.claw;
+
+    // Draw Robotic Grabber Arm First (Behind Hull)
+    let clawTipX = sub.x + sub.facing * 16;
+    let clawTipY = sub.y + 13;
+
+    if (claw.state !== "IDLE" || claw.length > 0) {
+      clawTipX = sub.x + Math.cos(claw.angle) * claw.length;
+      clawTipY = sub.y + Math.sin(claw.angle) * claw.length;
+
+      ctx.save();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(sub.x, sub.y + 8);
+      ctx.lineTo(clawTipX, clawTipY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Claw Pincers
+    ctx.save();
+    ctx.translate(clawTipX, clawTipY);
+    ctx.rotate(claw.state === "IDLE" ? (sub.facing === 1 ? 0 : Math.PI) : claw.angle);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(7, -6);
+    ctx.lineTo(12, -2);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(7, 6);
+    ctx.lineTo(12, 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Crisp White Pixel Submarine in Side View
+    ctx.save();
+    ctx.translate(Math.round(sub.x), Math.round(sub.y));
+    ctx.scale(sub.facing, 1);
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#000000";
+
+    // Main Hull Body (Pixel Blocks)
+    ctx.fillRect(-18, -8, 34, 16);
+    ctx.fillRect(-22, -5, 4, 10);
+    ctx.fillRect(16, -5, 5, 10);
+
+    // Conning Tower & Periscope
+    ctx.fillRect(-6, -15, 13, 7);
+    ctx.fillRect(1, -20, 3, 5);
+    ctx.fillRect(1, -20, 6, 2);
+
+    // Viewport Windows (Black Cutouts)
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(9, -3, 5, 5);
+    ctx.fillRect(0, -3, 4, 4);
+    ctx.fillRect(-8, -3, 4, 4);
+
+    // Animated Rear Propeller
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-25, -2, 3, 4);
+    const bladeH = Math.abs(Math.sin(sub.propPhase)) * 8 + 2;
+    ctx.fillRect(-28, -bladeH, 3, bladeH * 2);
+
+    ctx.restore();
+
+    // Draw Pixel Speech Bubble for Rescued Crew
+    if (sub.speechBubble) {
+      ctx.save();
+      ctx.font = "bold 11px 'Courier New', monospace";
+      const txt = sub.speechBubble.text;
+      const tw = ctx.measureText(txt).width + 16;
+      const bx = Math.round(sub.x - tw * 0.5);
+      const by = Math.round(sub.y - 48);
+
+      ctx.fillStyle = "#000000";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bx, by, tw, 20);
+      ctx.strokeRect(bx, by, tw, 20);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(txt, Math.round(sub.x), by + 14);
+      ctx.restore();
+    }
+  }
+
+  renderHUD(ctx, W, H) {
+    const sub = this.sub;
+    const depthM = Math.max(0, Math.round((sub.y - 80) * CONFIG.METERS_PER_PIXEL));
+    const safeDepthM = this.getSafeDepthMeters();
+    const o2Pct = clamp(sub.oxygen / sub.maxOxygen, 0, 1);
+    const hullPct = clamp(sub.hull / sub.maxHull, 0, 1);
+    const sonarReadyPct = 1 - clamp(sub.sonarCooldown / this.getSonarCooldown(), 0, 1);
+
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 3]);
+    ctx.fillRect(14, 14, 290, 118);
+    ctx.strokeRect(14, 14, 290, 118);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px 'Courier New', monospace";
+    ctx.textAlign = "left";
+
+    // Oxygen Gauge
+    const blinkLowO2 = o2Pct < 0.25 && Math.floor(performance.now() / 250) % 2 === 0;
+    ctx.fillText(blinkLowO2 ? "O2 [!LOW!]:" : "OXYGEN   :", 26, 36);
+    ctx.strokeRect(115, 25, 130, 12);
+    if (!blinkLowO2) {
+      ctx.fillRect(115, 25, Math.round(130 * o2Pct), 12);
+    }
+    ctx.fillText(`${Math.ceil(sub.oxygen)}%`, 252, 36);
+
+    // Hull Integrity Gauge
+    ctx.fillText("HULL INT :", 26, 56);
+    ctx.strokeRect(115, 45, 130, 12);
+    ctx.fillRect(115, 45, Math.round(130 * hullPct), 12);
+    ctx.fillText(`${Math.ceil(sub.hull)}%`, 252, 56);
+
+    // Sonar Cooldown Bar
+    ctx.fillText("SONAR    :", 26, 76);
+    ctx.strokeRect(115, 65, 130, 12);
+    ctx.fillRect(115, 65, Math.round(130 * sonarReadyPct), 12);
+    ctx.fillText(sonarReadyPct >= 1 ? "RDY" : "CHG", 252, 76);
+
+    // Telemetry Readout
+    const remainingStranded = this.divers.filter(d => d.state === "STRANDED" || d.state === "GRABBED").length;
+    ctx.fillText(`DIVE ${this.diveNumber}/20 | DEPTH: ${depthM}m (MAX ${safeDepthM}m)`, 26, 98);
+    ctx.fillText(`ABOARD: ${sub.onboardCount} (+${(sub.onboardCount * CONFIG.PASSENGER_O2_DRAIN).toFixed(1)}/s) | STRANDED: ${remainingStranded}`, 26, 118);
+
+    // Warnings (Crush Depth / Silt Blindness / Extraction Ready)
+    ctx.textAlign = "center";
+    ctx.font = "bold 14px 'Courier New', monospace";
+    let warnY = 36;
+    if (depthM > safeDepthM) {
+      ctx.fillText("▲ WARNING: CRUSH DEPTH EXCEEDED - HULL TAKING DAMAGE ▲", W * 0.5, warnY);
+      warnY += 22;
+    }
+    if (sub.inSilt) {
+      ctx.fillText("▲ SILT CLOUD INTERFERENCE - SONAR RANGE SEVERELY REDUCED ▲", W * 0.5, warnY);
+      warnY += 22;
+    }
+    if (remainingStranded === 0 && sub.onboardCount > 0) {
+      ctx.fillText("▲ ALL SURVIVORS ACCOUNTED FOR - ASCEND TO SURFACE EXTRACT ZONE ▲", W * 0.5, warnY);
+    }
+    ctx.restore();
+  }
+
+  renderMenuBackdrop(ctx, W, H) {
+    const t = performance.now() * 0.001;
+    const r = (t * 140) % Math.max(W, H);
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${clamp(1 - r / Math.max(W, H), 0, 0.35)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.5, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
+   * ============================================================================
+   * UI & INPUT EVENT BINDINGS
+   * ============================================================================
+   */
+  syncMenuUI() {
+    document.getElementById("lblHighScore").textContent = this.saveData.highScore;
+    document.getElementById("lblMaxDive").textContent = this.saveData.maxUnlockedDive;
+    const btnCont = document.getElementById("btnContinueGame");
+    btnCont.textContent = `CONTINUE (DIVE ${this.saveData.currentDive})`;
+
+    document.getElementById("rngVolume").value = this.saveData.settings.volume;
+    document.getElementById("btnToggleShake").textContent = this.saveData.settings.reducedShake ? "ON" : "OFF";
+    document.getElementById("btnToggleDiff").textContent = this.saveData.settings.difficulty;
+    this.sound.setVolume(this.saveData.settings.volume / 100);
+  }
+
+  startDiveSession(diveNum) {
+    this.sound.init();
+    this.hideAllMenus();
+    document.getElementById("pauseBtnHud").classList.remove("hidden");
+    document.getElementById("mobileControls").classList.add("active-hud");
+    this.initDive(diveNum);
+    this.state = "PLAYING";
+  }
+
+  togglePause() {
+    if (this.state === "PLAYING") {
+      this.state = "PAUSED";
+      document.getElementById("lblPauseDiveInfo").textContent = `DIVE ${this.diveNumber} IN PROGRESS`;
+      document.getElementById("menuPause").classList.remove("hidden");
+    } else if (this.state === "PAUSED") {
+      this.hideAllMenus();
+      this.state = "PLAYING";
+    }
+  }
+
+  hideAllMenus() {
+    ["menuStart", "menuHowTo", "menuSettings", "menuPause", "menuSummary"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  bindEvents() {
+    // Keyboard Events
+    window.addEventListener("keydown", (e) => {
+      this.keys[e.code] = true;
+      if (this.state === "PLAYING") {
+        if (e.code === "Space") {
+          e.preventDefault();
+          this.emitSonarPing(false);
+        } else if (e.code === "KeyE") {
+          e.preventDefault();
+          this.activateGrabberArm();
+        } else if (e.code === "KeyP" || e.code === "Escape") {
+          e.preventDefault();
+          this.togglePause();
+        }
+      } else if (this.state === "PAUSED" && (e.code === "KeyP" || e.code === "Escape")) {
+        e.preventDefault();
+        this.togglePause();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      this.keys[e.code] = false;
+    });
+
+    // Menu Buttons
+    document.getElementById("btnNewGame").onclick = () => {
+      this.endless = false;
+      this.saveData.currentDive = 1;
+      this.saveData.totalScore = 0;
+      this.saveData.credits = 0;
+      this.saveData.upgrades = { tank: 0, sonar: 0, hull: 0, engine: 0, claw: 0 };
+      this.saveProgress();
+      this.startDiveSession(1);
+    };
+
+    document.getElementById("btnContinueGame").onclick = () => {
+      this.endless = this.saveData.gameMode === "endless" || this.saveData.currentDive > CONFIG.CAMPAIGN_LEVELS;
+      this.startDiveSession(this.saveData.currentDive);
+    };
+
+    document.getElementById("btnOpenHowTo").onclick = () => {
+      document.getElementById("menuStart").classList.add("hidden");
+      document.getElementById("menuHowTo").classList.remove("hidden");
+    };
+
+    document.getElementById("btnCloseHowTo").onclick = () => {
+      document.getElementById("menuHowTo").classList.add("hidden");
+      document.getElementById("menuStart").classList.remove("hidden");
+    };
+
+    let settingsReturnMenu = "menuStart";
+    document.getElementById("btnOpenSettings").onclick = () => {
+      settingsReturnMenu = "menuStart";
+      document.getElementById("menuStart").classList.add("hidden");
+      document.getElementById("menuSettings").classList.remove("hidden");
+    };
+
+    document.getElementById("btnPauseSettings").onclick = () => {
+      settingsReturnMenu = "menuPause";
+      document.getElementById("menuPause").classList.add("hidden");
+      document.getElementById("menuSettings").classList.remove("hidden");
+    };
+
+    document.getElementById("btnCloseSettings").onclick = () => {
+      document.getElementById("menuSettings").classList.add("hidden");
+      document.getElementById(settingsReturnMenu).classList.remove("hidden");
+    };
+
+    document.getElementById("rngVolume").oninput = (e) => {
+      this.saveData.settings.volume = Number(e.target.value);
+      this.sound.init();
+      this.sound.setVolume(this.saveData.settings.volume / 100);
+      this.saveProgress();
+    };
+
+    document.getElementById("btnToggleShake").onclick = () => {
+      this.saveData.settings.reducedShake = !this.saveData.settings.reducedShake;
+      this.saveProgress();
+    };
+
+    document.getElementById("btnToggleDiff").onclick = () => {
+      const order = ["EASY", "NORMAL", "HARD"];
+      const idx = (order.indexOf(this.saveData.settings.difficulty) + 1) % order.length;
+      this.saveData.settings.difficulty = order[idx];
+      this.saveProgress();
+    };
+
+    document.getElementById("btnResetSave").onclick = () => {
+      this.resetSaveData();
+    };
+
+    document.getElementById("pauseBtnHud").onclick = () => this.togglePause();
+    document.getElementById("btnResume").onclick = () => this.togglePause();
+
+    document.getElementById("btnAbortDive").onclick = () => {
+      this.state = "MENU";
+      this.hideAllMenus();
+      document.getElementById("pauseBtnHud").classList.add("hidden");
+      document.getElementById("mobileControls").classList.remove("active-hud");
+      document.getElementById("menuStart").classList.remove("hidden");
+    };
+
+    document.getElementById("btnNextDive").onclick = () => {
+      const next = this.diveNumber < CONFIG.CAMPAIGN_LEVELS ? this.diveNumber + 1 : CONFIG.CAMPAIGN_LEVELS;
+      this.startDiveSession(next);
+    };
+
+    document.getElementById("btnRetryDive").onclick = () => {
+      this.startDiveSession(this.diveNumber);
+    };
+
+    document.getElementById("btnSummaryMenu").onclick = () => {
+      this.state = "MENU";
+      this.hideAllMenus();
+      document.getElementById("menuStart").classList.remove("hidden");
+    };
+
+    // Mobile Virtual Joystick & Action Buttons
+    const joyBase = document.getElementById("joystickBase");
+    const joyKnob = document.getElementById("joystickKnob");
+
+    const updateJoystick = (clientX, clientY) => {
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const maxR = rect.width * 0.42;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) {
+        dx = (dx / d) * maxR;
+        dy = (dy / d) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      this.joystick.dx = dx / maxR;
+      this.joystick.dy = dy / maxR;
+    };
+
+    const resetJoystick = () => {
+      this.joystick.active = false;
+      this.joystick.dx = 0;
+      this.joystick.dy = 0;
+      joyKnob.style.transform = `translate(0px, 0px)`;
+    };
+
+    joyBase.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      this.sound.init();
+      const t = e.changedTouches[0];
+      this.joystick.active = true;
+      this.joystick.id = t.identifier;
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyBase.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === this.joystick.id) {
+          updateJoystick(t.clientX, t.clientY);
+        }
+      }
+    }, { passive: false });
+
+    joyBase.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      resetJoystick();
+    }, { passive: false });
+
+    document.getElementById('btnSonar').onclick=()=>{this.sound.init();if(this.state==='PLAYING')this.emitSonarPing(false);};
+
+    document.getElementById('btnClaw').onclick=()=>{this.sound.init();if(this.state==='PLAYING')this.activateGrabberArm();};
+    document.getElementById('btnFire').onclick=()=>this.fireWeapon('straight');
+    joyBase.addEventListener('touchcancel',resetJoystick);
+    joyBase.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;joyBase.setPointerCapture(e.pointerId);this.joystick.active=true;updateJoystick(e.clientX,e.clientY);});
+    joyBase.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&this.joystick.active)updateJoystick(e.clientX,e.clientY);});
+    joyBase.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')resetJoystick();});
+    joyBase.addEventListener('pointercancel',resetJoystick);
+  }
+}
+
+
+// Tactical tools: keyboard and touch share the same actions.
+DeepSeaRescueGame.prototype.deployDecoy = function() {
+  if (this.state !== "PLAYING" || this.decoysLeft <= 0 || this.decoyCooldown > 0) return;
+  this.decoys.push({x:this.sub.x, y:this.sub.y, life:12});
+  this.decoysLeft--;
+  this.decoyCooldown = 3;
+  this.sound.playSonarPing(0.2);
+};
+const baseRender = DeepSeaRescueGame.prototype.render;
+DeepSeaRescueGame.prototype.render = function() {
+  baseRender.call(this);
+  const tools = document.getElementById('tacticalTools');
+  tools.hidden = this.state !== 'PLAYING';
+  if (this.state !== 'PLAYING') return;
+  document.getElementById('silentTool').textContent = 'Q · SILENT ' + (this.silentRunning ? 'ON' : 'OFF');
+  document.getElementById('decoyTool').textContent = 'F · DECOY ' + this.decoysLeft + (this.decoyCooldown > 0 ? ' / ' + Math.ceil(this.decoyCooldown)+'s' : '');
+  document.getElementById('decoyTool').disabled = this.decoysLeft <= 0 || this.decoyCooldown > 0;
+  document.getElementById('silentTool').setAttribute('aria-pressed', String(this.silentRunning));
+  document.getElementById('mapTool').setAttribute('aria-pressed', String(this.mapVisible));
+  const c=this.ctx;
+  c.save();
+  for (const d of this.decoys) {
+    c.strokeStyle='white'; c.globalAlpha=0.55;
+    c.beginPath(); c.arc(d.x-this.camera.x,d.y-this.camera.y,10+(12-d.life)*35%65,0,Math.PI*2); c.stroke();
+  }
+  c.restore();
+  // Map is drawn once by the responsive renderer.
+
+};
+window.addEventListener('DOMContentLoaded', () => {
+  // Bind via the instance captured during the original event registration.
+});
+const baseBind = DeepSeaRescueGame.prototype.bindEvents;
+DeepSeaRescueGame.prototype.bindEvents = function() {
+  baseBind.call(this);
+  const toggleSilent=()=>{if(this.state==='PLAYING')this.silentRunning=!this.silentRunning;};
+  const toggleMap=()=>{if(this.state==='PLAYING')this.mapVisible=!this.mapVisible;};
+  document.getElementById('silentTool').onclick=toggleSilent;
+  document.getElementById('mapTool').onclick=toggleMap;
+  document.getElementById('decoyTool').onclick=()=>this.deployDecoy();
+  window.addEventListener('keydown',e=>{
+    if(e.repeat||this.state!=='PLAYING')return;
+    if(e.code==='KeyQ'){e.preventDefault();toggleSilent();}
+    if(e.code==='KeyM'){e.preventDefault();toggleMap();}
+    if(e.code==='KeyF'){e.preventDefault();this.deployDecoy();}
+  });
+};
+// Expedition systems. All consumables reset at the beginning of a dive.
+CONFIG.UPGRADES.weapons={name:'TORPEDO SYSTEM',desc:'+damage, speed, ammo and faster reload',baseCost:180,costScale:1.6,maxLvl:5,bonusPerLvl:0.2};
+const expeditionInit=DeepSeaRescueGame.prototype.initDive;
+DeepSeaRescueGame.prototype.initDive=function(n){
+  this.saveData.upgrades.weapons=this.saveData.upgrades.weapons||0;
+  expeditionInit.call(this,n);
+  this.weaponLevel=this.saveData.upgrades.weapons||0;
+  this.ammo=8+this.weaponLevel*2;this.guidedAmmo=3+this.weaponLevel;this.charges=3;
+  this.shots=[];this.blasts=[];this.reload=0;this.flood=0;this.leak=0;this.repairTimer=0;this.repairKits=3;
+  this.light=false;this.scanner=false;this.boostTimer=0;this.boostCooldown=0;this.drone=null;this.droneBattery=25;
+  this.waypoint=null;this.route=[];this.routeTimer=0;this.radioTimer=1;this.notice='New equipment ready. H opens field guide.';this.noticeTimer=8;
+  document.getElementById('liveRecording').textContent='';
+  this.boxesRecovered=0;this.salvageEarned=0;this.emergencyUsed=false;this.missionLogs=[];
+  this.salvage=this.wrecks.map(w=>({x:w.x+20,y:w.y-20,reveal:0,taken:false}));
+  this.blackBoxes=[0.3,0.62,0.86].map((f,i)=>{const node=this.caveCenterNodes[Math.floor(f*(this.caveCenterNodes.length-1))];return{x:node.center,y:node.y,reveal:0,taken:false,id:i};});
+  this.barriers=[0.42,0.74].map(f=>{const node=this.caveCenterNodes[Math.floor(f*(this.caveCenterNodes.length-1))];const x=node.center+node.halfW*0.34,y=node.y;const b={x,y,hp:55,reveal:0,segments:[]};
+    for(let j=0;j<8;j++){const a=j*Math.PI/4,z=(j+1)*Math.PI/4;const seg={x1:x+Math.cos(a)*48,y1:y+Math.sin(a)*48,x2:x+Math.cos(z)*48,y2:y+Math.sin(z)*48,reveal:0};this.segments.push(seg);b.segments.push(seg);}return b;});
+  this.creatures=[0.22,0.48,0.7].map((f,i)=>{const node=this.caveCenterNodes[Math.floor(f*(this.caveCenterNodes.length-1))];return{x:node.center,y:node.y,homeX:node.center,homeY:node.y,kind:i===1?'LANTERN HUNTER':'MOON JELLY',reveal:0,phase:i,cooldown:0};});
+  this.predators.forEach(p=>{p.hp=65;p.lastSeen=null;});
+  if(this.diveNumber>=3){const node=this.caveCenterNodes[Math.floor(this.caveCenterNodes.length*.82)];this.predators.push({x:node.center,y:node.y,vx:0,vy:0,angle:0,state:'PATROL',targetX:node.center+60,targetY:node.y,patrolIndex:Math.floor(this.caveCenterNodes.length*.82),alertTimer:0,reveal:0,tailPhase:0,hp:260,boss:true});}
+};
+DeepSeaRescueGame.prototype.notify=function(t){this.notice=t;this.noticeTimer=6;};
+DeepSeaRescueGame.prototype.fireWeapon=function(kind){
+ if(this.state!=='PLAYING'||this.reload>0)return;
+ let target=null;
+ if(kind==='guided'){target=this.predators.filter(p=>p.reveal>0).sort((a,b)=>dist(this.sub.x,this.sub.y,a.x,a.y)-dist(this.sub.x,this.sub.y,b.x,b.y))[0];if(!target){this.notify('No sonar lock. Ping or scan a predator first.');return;}if(this.guidedAmmo<=0)return;this.guidedAmmo--;}
+ else if(kind==='charge'){if(this.charges<=0)return;this.charges--;}
+ else {if(this.ammo<=0)return;this.ammo--;}
+ const speed=kind==='charge'?0:310+this.weaponLevel*35;
+ this.shots.push({x:this.sub.x+this.sub.facing*24,y:this.sub.y,vx:this.sub.facing*speed,vy:kind==='charge'?70:0,kind,target,life:kind==='charge'?2:4,damage:(kind==='charge'?90:kind==='guided'?90:60)*(1+this.weaponLevel*.25)});
+ this.reload=Math.max(.3,1.2-this.weaponLevel*.15);this.sound.playImpact();
+ // Weapons make noise, just like an active sonar emission.
+ for(const p of this.predators){if(dist(p.x,p.y,this.sub.x,this.sub.y)<700&&p.state!=='COOLDOWN'){p.state='INVESTIGATE';p.targetX=this.sub.x;p.targetY=this.sub.y;p.alertTimer=6;}}
+};
+DeepSeaRescueGame.prototype.explode=function(s){
+ const radius=s.kind==='charge'?145:85;this.blasts.push({x:s.x,y:s.y,r:radius,life:.5});this.sound.playImpact();
+ this.predators=this.predators.filter(p=>{if(dist(s.x,s.y,p.x,p.y)<radius+(p.boss?30:15)){p.hp-=s.damage;p.reveal=4;}return p.hp>0;});
+ for(const b of this.barriers){if(b.hp>0&&dist(s.x,s.y,b.x,b.y)<radius+40){b.hp-=s.damage;if(b.hp<=0){this.segments=this.segments.filter(seg=>!b.segments.includes(seg));this.salvage.push({x:b.x,y:b.y,reveal:5,taken:false});this.notify('Passage opened. Salvage exposed.');}}}
+ // Blasts also break loose unstable rocks.
+ this.fallingRocks=this.fallingRocks.filter(r=>dist(s.x,s.y,r.x,r.y)>radius);
+};
+DeepSeaRescueGame.prototype.emergencyAscent=function(){
+ if(this.state!=='PLAYING'||this.emergencyUsed)return;
+ this.emergencyUsed=true;
+ for(const d of this.divers){if(d.state==='STRANDED'||d.state==='GRABBED'){d.state='LOST';this.lostNames.push(d.name);}}
+ this.finishDive(true,'EMERGENCY ASCENT // 40% CREDIT PENALTY');
+};
+const expeditionDamage=DeepSeaRescueGame.prototype.damageSub;
+DeepSeaRescueGame.prototype.damageSub=function(a,s){expeditionDamage.call(this,a,s);if(a>=3)this.leak=Math.min(5,(this.leak||0)+a*.025);};
+const expeditionGrab=DeepSeaRescueGame.prototype.activateGrabberArm;
+DeepSeaRescueGame.prototype.activateGrabberArm=function(){
+ const range=this.getClawMaxLength();
+ const item=[...(this.blackBoxes||[]),...(this.salvage||[])].filter(o=>!o.taken&&o.reveal>0&&dist(o.x,o.y,this.sub.x,this.sub.y)<range).sort((a,b)=>dist(a.x,a.y,this.sub.x,this.sub.y)-dist(b.x,b.y,this.sub.x,this.sub.y))[0];
+ if(item){item.taken=true;this.sound.playRescueBeep();if(item.id!==undefined){this.boxesRecovered++;const logs=['LOG 01: The station heard a signal below the basalt. It answered our sonar.','LOG 02: The creatures hunt active transmissions. The old escape shaft is sealed behind cracked stone.','LOG 03: The research crew survived the first collapse. Keep listening for their emergency beacons.'];this.missionLogs.push(logs[item.id]);this.notify(logs[item.id]);document.getElementById('liveRecording').textContent=logs[item.id];document.getElementById('equipmentMenu').open=true;}else{this.salvageEarned+=35;this.ammo=Math.min(16+this.weaponLevel*2,this.ammo+2);this.notify('Salvage secured: +35 CR on extraction, +2 torpedoes.');}return;}
+ expeditionGrab.call(this);
+};
+DeepSeaRescueGame.prototype.distressTone=function(d){
+ const a=this.sound;if(!a.ctx||!a.masterGain)return;
+ const o=a.ctx.createOscillator(),v=a.ctx.createGain(),p=a.ctx.createStereoPanner();
+ o.frequency.value=740;v.gain.setValueAtTime(.001,a.ctx.currentTime);v.gain.linearRampToValueAtTime(.08*Math.max(.15,1-dist(d.x,d.y,this.sub.x,this.sub.y)/1200),a.ctx.currentTime+.02);v.gain.exponentialRampToValueAtTime(.001,a.ctx.currentTime+.22);p.pan.value=clamp((d.x-this.sub.x)/400,-1,1);o.connect(v);v.connect(p);p.connect(a.masterGain);o.start();o.stop(a.ctx.currentTime+.24);
+};
+const expeditionUpdate=DeepSeaRescueGame.prototype.update;
+DeepSeaRescueGame.prototype.update=function(dt){
+ if(this.state!=='PLAYING')return;
+ this.reload=Math.max(0,this.reload-dt);this.boostCooldown=Math.max(0,this.boostCooldown-dt);this.noticeTimer=Math.max(0,this.noticeTimer-dt);
+ if(this.repairTimer>0){this.repairTimer-=dt;this.sub.vx*=Math.exp(-dt*5);this.sub.vy*=Math.exp(-dt*5);if(this.repairTimer<=0){this.leak=0;this.flood=Math.max(0,this.flood-45);this.sub.hull=Math.min(this.sub.maxHull,this.sub.hull+25);this.notify('Hull patched. Floodwater pumped.');}}
+ this.flood=clamp(this.flood+this.leak*dt-(this.leak===0?dt*.8:0),0,100);
+ this.sub.vy+=this.flood*.13*dt;
+ if(this.flood>=100){this.finishDive(false,'FLOODING // SUBMARINE LOST');return;}
+ if(this.boostTimer>0){this.boostTimer-=dt;this.sub.x+=this.sub.facing*130*dt;}
+ this.radioTimer-=dt;
+ const distress=this.divers.filter(d=>d.state==='STRANDED'&&dist(d.x,d.y,this.sub.x,this.sub.y)<1200).sort((a,b)=>dist(a.x,a.y,this.sub.x,this.sub.y)-dist(b.x,b.y,this.sub.x,this.sub.y))[0];
+ this.distress=distress;
+ if(this.radioTimer<=0){this.radioTimer=3;if(distress)this.distressTone(distress);}
+ if(this.drone){this.droneBattery=Math.max(0,this.droneBattery-dt);const t=this.divers.filter(d=>d.state==='STRANDED').sort((a,b)=>dist(a.x,a.y,this.drone.x,this.drone.y)-dist(b.x,b.y,this.drone.x,this.drone.y))[0];if(t){const a=Math.atan2(t.y-this.drone.y,t.x-this.drone.x);this.drone.x+=Math.cos(a)*100*dt;this.drone.y+=Math.sin(a)*100*dt;}if(this.droneBattery<=0)this.drone=null;}
+ const objects=[...this.divers,...this.domes,...this.predators,...this.creatures,...this.blackBoxes,...this.salvage,...this.barriers];
+ for(const o of objects){let seen=false;
+   for(const ping of this.pings){if(Math.abs(dist(o.x,o.y,ping.x,ping.y)-ping.r)<45)seen=true;}
+   if(this.light&&dist(o.x,o.y,this.sub.x,this.sub.y)<230&&(o.x-this.sub.x)*this.sub.facing>-30)seen=true;
+   if(this.scanner&&dist(o.x,o.y,this.sub.x,this.sub.y)<280)seen=true;
+   if(this.drone&&dist(o.x,o.y,this.drone.x,this.drone.y)<180)seen=true;
+   if(seen){o.reveal=3;o.charted=true;if(this.predators.includes(o))o.lastSeen={x:o.x,y:o.y};}
+ }
+ // The drone and light reveal local terrain as well as contacts.
+ for(const seg of this.segments){const x=(seg.x1+seg.x2)/2,y=(seg.y1+seg.y2)/2;if((this.drone&&dist(x,y,this.drone.x,this.drone.y)<180)||(this.light&&dist(x,y,this.sub.x,this.sub.y)<210&&(x-this.sub.x)*this.sub.facing>0)){seg.reveal=2;seg.charted=true;}}
+ for(const c of this.creatures){c.phase+=dt;c.cooldown=Math.max(0,c.cooldown-dt);const attracted=c.kind==='LANTERN HUNTER'&&(this.light||Math.hypot(this.sub.vx,this.sub.vy)>75)&&dist(c.x,c.y,this.sub.x,this.sub.y)<450;const tx=attracted?this.sub.x:c.homeX+Math.sin(c.phase*.5)*65,ty=attracted?this.sub.y:c.homeY+Math.cos(c.phase*.4)*45;const a=Math.atan2(ty-c.y,tx-c.x);c.x+=Math.cos(a)*(attracted?85:18)*dt;c.y+=Math.sin(a)*(attracted?85:18)*dt;if(attracted&&dist(c.x,c.y,this.sub.x,this.sub.y)<35&&c.cooldown===0){this.damageSub(8,4);c.cooldown=3;}}
+ for(const o of [...this.creatures,...this.blackBoxes,...this.salvage,...this.barriers])o.reveal=Math.max(0,o.reveal-dt);
+ for(const s of this.shots){s.life-=dt;if(s.kind==='guided'&&this.predators.includes(s.target)){const a=Math.atan2(s.target.y-s.y,s.target.x-s.x),speed=310+this.weaponLevel*35;s.vx=Math.cos(a)*speed;s.vy=Math.sin(a)*speed;}
+ const steps=Math.ceil(Math.hypot(s.vx,s.vy)*dt/12)||1;
+ for(let i=0;i<steps&&!s.dead;i++){s.x+=s.vx*dt/steps;s.y+=s.vy*dt/steps;
+ const hit=this.predators.some(p=>dist(s.x,s.y,p.x,p.y)<(p.boss?42:25))||this.segments.some(seg=>{const p=closestPointOnSegment(s.x,s.y,seg.x1,seg.y1,seg.x2,seg.y2);return dist(s.x,s.y,p.x,p.y)<8;});if(hit||s.life<=0){this.explode(s);s.dead=true;}}
+ }
+ this.shots=this.shots.filter(s=>!s.dead);this.blasts.forEach(b=>b.life-=dt);this.blasts=this.blasts.filter(b=>b.life>0);
+ this.routeTimer-=dt;if(this.routeTimer<=0){this.routeTimer=1;this.route.push({x:this.sub.x,y:this.sub.y});if(this.route.length>800)this.route.shift();}
+ expeditionUpdate.call(this,dt);
+ if(this.endless&&this.state==='PLAYING'){const depth=Math.round(Math.max(0,(this.sub.y-80)*CONFIG.METERS_PER_PIXEL));if(depth>(this.saveData.bestEndlessDepth||0)){this.saveData.bestEndlessDepth=depth;}}
+};
+const expeditionFinish=DeepSeaRescueGame.prototype.finishDive;
+DeepSeaRescueGame.prototype.finishDive=function(ok,title){
+ const before=this.saveData.credits,bonus=ok?this.salvageEarned+this.boxesRecovered*100:0;
+ expeditionFinish.call(this,ok,title);
+ const base=this.saveData.credits-before,penalty=ok&&this.emergencyUsed?Math.floor((base+bonus)*.4):0;
+ this.saveData.credits+=bonus-penalty;
+ if(ok){this.saveData.logs=[...new Set([...(this.saveData.logs||[]),...this.missionLogs])];}
+ this.saveProgress();this.renderShopUI();
+ document.getElementById('lblSummaryStats').textContent+=' | RECOVERY: +'+bonus+' CR | ASCENT COST: -'+penalty+' CR | BEST ENDLESS: '+(this.saveData.bestEndlessDepth||0)+'m';
+ document.getElementById('lblSummaryTitle').textContent=ok&&!this.endless&&this.diveNumber===CONFIG.CAMPAIGN_LEVELS?'CAMPAIGN VICTORY // ALL 20 DIVES CLEARED':title;
+ const logs=document.getElementById('expeditionLogs');logs.textContent=(this.saveData.logs||[]).join('\n\n')||'Recover black boxes with E to unlock recordings.';
+ if(ok&&this.endless){const b=document.getElementById('btnNextDive');b.classList.remove('hidden');b.textContent='DESCEND TO ENDLESS '+(this.diveNumber+1);}
+};
+const expeditionSafe=DeepSeaRescueGame.prototype.getSafeDepthMeters;
+DeepSeaRescueGame.prototype.getSafeDepthMeters=function(){return expeditionSafe.call(this)+Math.max(0,this.diveNumber-5)*CONFIG.DEPTH_PER_DIVE*CONFIG.METERS_PER_PIXEL;};
+const equipmentActions=[['T','TORPEDO',g=>g.fireWeapon('straight')],['G','GUIDED',g=>g.fireWeapon('guided')],['B','CHARGE',g=>g.fireWeapon('charge')],['L','LIGHT',g=>g.light=!g.light],['C','SCAN',g=>g.scanner=!g.scanner],['V','DRONE',g=>{if(g.drone)g.drone=null;else if(g.droneBattery>0)g.drone={x:g.sub.x,y:g.sub.y};}],['R','REPAIR',g=>{if(g.repairKits>0&&g.repairTimer<=0&&(g.leak>0||g.flood>0||g.sub.hull<g.sub.maxHull)){g.repairKits--;g.repairTimer=4;g.notify('Repairing for 4 seconds. Steering still available.');}}],['X','BOOST',g=>{if(g.boostCooldown<=0){g.boostTimer=1.3;g.boostCooldown=10;}}],['N','WAYPOINT',g=>{const contacts=g.divers.filter(d=>d.charted&&d.state==='STRANDED').sort((a,b)=>dist(a.x,a.y,g.sub.x,g.sub.y)-dist(b.x,b.y,g.sub.x,g.sub.y));g.waypoint=g.waypoint?null:contacts[0]?{x:contacts[0].x,y:contacts[0].y}:{x:g.sub.x,y:g.sub.y};g.notify(g.waypoint?'Waypoint set. Visible on map and navigation readout.':'Waypoint cleared.');}],['U','ASCEND',g=>g.emergencyAscent()]];
+const expeditionBind=DeepSeaRescueGame.prototype.bindEvents;
+DeepSeaRescueGame.prototype.bindEvents=function(){
+ expeditionBind.call(this);const panel=document.getElementById('equipmentButtons');
+ for(const [key,label,action] of equipmentActions){const b=document.createElement('button');b.textContent=key+' · '+label;b.onclick=()=>{if(this.state==='PLAYING')action(this);};panel.appendChild(b);}
+ window.addEventListener('keydown',e=>{if(e.repeat||this.state!=='PLAYING')return;const a=equipmentActions.find(a=>'Key'+a[0]===e.code);if(a){e.preventDefault();a[2](this);}if(e.code==='KeyH')document.getElementById('equipmentMenu').open=!document.getElementById('equipmentMenu').open;});
+ document.getElementById('btnEndless').onclick=()=>{this.endless=true;this.startDiveSession(CONFIG.CAMPAIGN_LEVELS + 1);};
+ 
+ 
+ document.getElementById('btnNextDive').onclick=()=>this.startDiveSession(this.endless?this.diveNumber+1:Math.min(CONFIG.CAMPAIGN_LEVELS,this.diveNumber+1));
+};
+const expeditionRender=DeepSeaRescueGame.prototype.render;
+DeepSeaRescueGame.prototype.render=function(){
+ expeditionRender.call(this);const panel=document.getElementById('equipmentMenu');panel.hidden=this.state!=='PLAYING';if(this.state!=='PLAYING')return;
+ document.getElementById('equipmentStatus').textContent='TORP '+this.ammo+' | GUIDED '+this.guidedAmmo+' | CHARGES '+this.charges+' | RELOAD '+this.reload.toFixed(1)+'s | LEAK '+this.leak.toFixed(1)+'/s | FLOOD '+Math.round(this.flood)+'% | PATCHES '+this.repairKits+(this.repairTimer>0?' / REPAIR '+this.repairTimer.toFixed(1)+'s':'')+' | BOOST '+Math.ceil(this.boostCooldown)+'s | DRONE '+Math.ceil(this.droneBattery)+'s | BOXES '+this.boxesRecovered+'/3 | LIGHT '+(this.light?'ON':'OFF')+' | SCAN '+(this.scanner?'ON':'OFF');
+ const c=this.ctx;c.save();c.translate(-this.camera.x,-this.camera.y);
+ if(this.light){const x=this.sub.x,y=this.sub.y;c.fillStyle='rgba(255,255,255,.055)';c.beginPath();c.moveTo(x,y);c.lineTo(x+this.sub.facing*230,y-90);c.lineTo(x+this.sub.facing*230,y+90);c.closePath();c.fill();}
+ c.strokeStyle='white';c.fillStyle='white';c.font='12px Courier New';
+ for(const o of [...this.blackBoxes,...this.salvage,...this.barriers,...this.creatures]){if(o.taken||o.hp<=0||o.reveal<=0)continue;c.globalAlpha=Math.min(1,o.reveal);c.strokeRect(o.x-9,o.y-9,18,18);const label=o.id!==undefined?'BLACK BOX [E]':o.kind?o.kind:o.hp?'CRACKED ROCK':'SALVAGE [E]';c.fillText(label,o.x+14,o.y);if(o.hp){c.setLineDash([4,6]);c.strokeRect(o.x-44,o.y-44,88,88);c.setLineDash([]);}}
+ c.globalAlpha=1;for(const s of this.shots){c.fillRect(s.x-5,s.y-2,10,4);}for(const b of this.blasts){c.globalAlpha=b.life*2;c.beginPath();c.arc(b.x,b.y,b.r*(1-b.life),0,Math.PI*2);c.stroke();}c.globalAlpha=1;
+ for(const p of this.predators){if(p.reveal>0){if(p.boss){c.beginPath();c.ellipse(p.x,p.y,44,30,0,0,Math.PI*2);c.stroke();}if(this.scanner)c.fillText((p.boss?'LEVIATHAN':'PREDATOR')+' '+Math.ceil(p.hp)+' HP',p.x-35,p.y-42);}}
+ if(this.scanner){for(const d of this.divers)if(d.reveal>0&&d.state==='STRANDED')c.fillText('SURVIVOR '+Math.ceil(d.o2)+' O2',d.x+15,d.y-10);for(const w of this.wrecks)if(w.reveal>0)c.fillText('WRECK',w.x,w.y-20);}
+ if(this.drone){c.strokeRect(this.drone.x-6,this.drone.y-6,12,12);c.fillText('SCOUT',this.drone.x+10,this.drone.y);}
+ c.restore();
+ document.getElementById('navDirection').textContent=(this.distress?'DISTRESS '+(this.distress.x<this.sub.x?'LEFT':'RIGHT')+' / '+(this.distress.y<this.sub.y?'UP':'DOWN')+' / '+Math.round(dist(this.distress.x,this.distress.y,this.sub.x,this.sub.y))+'u':'Listening for distress signals')+(this.waypoint?' · WAYPOINT '+Math.round(dist(this.waypoint.x,this.waypoint.y,this.sub.x,this.sub.y))+'u':'');
+ document.getElementById('navNotice').textContent=this.noticeTimer>0?this.notice:'';
+
+};
+
+DeepSeaRescueGame.prototype.renderHUD=function(){
+ const sub=this.sub,depth=Math.max(0,Math.round((sub.y-80)*CONFIG.METERS_PER_PIXEL)),safe=this.getSafeDepthMeters();
+ const oxygen=Math.round(100*sub.oxygen/sub.maxOxygen),hull=Math.round(100*sub.hull/sub.maxHull),ready=1-clamp(sub.sonarCooldown/this.getSonarCooldown(),0,1);
+ document.getElementById('hudOxygen').textContent=oxygen+'%';document.getElementById('meterOxygen').value=oxygen;
+ document.getElementById('hudHull').textContent=hull+'%';document.getElementById('meterHull').value=hull;
+ document.getElementById('hudSonar').textContent=ready>=1?'READY':Math.ceil(sub.sonarCooldown)+'s';document.getElementById('meterSonar').value=ready*100;
+ document.getElementById('hudTelemetry').textContent=(this.endless?'ENDLESS '+this.diveNumber:'DIVE '+this.diveNumber+'/20')+' · '+depth+'m · CREW '+sub.onboardCount+' · FLOOD '+Math.round(this.flood||0)+'%';
+ document.getElementById('hudWarning').textContent=depth>safe?'CRUSH DEPTH — ASCEND':oxygen<25?'LOW OXYGEN':sub.inSilt?'SILT — SONAR LIMITED':'';
+};
+DeepSeaRescueGame.prototype.renderSonarMap=function(){
+ const c=this.ctx,W=this.canvas.width,H=this.canvas.height,short=H<500;
+ const hud=document.getElementById('navigationReadout').getBoundingClientRect();
+ const touch=matchMedia('(max-width:768px), (any-pointer:coarse)').matches;
+ const w=Math.min(short?210:300,W-24),y=short?76:Math.max(154,hud.bottom+10),reserve=touch?(short?105:145):65;
+ const h=Math.min(short?H-y-16:330,H-y-reserve);if(h<65)return;
+ const x=W-w-12,scale=Math.min((w-24)/CONFIG.WORLD_WIDTH,(h-45)/this.worldHeight),ox=x+w/2-CONFIG.WORLD_WIDTH*scale/2,oy=y+25;
+ c.save();c.fillStyle='rgba(0,0,0,.96)';c.strokeStyle='#888';c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.font='11px Courier New';c.fillStyle='white';c.fillText('SONAR MEMORY',x+10,y+16);
+ c.strokeStyle='#666';c.beginPath();for(const seg of this.segments){if(!seg.charted)continue;c.moveTo(ox+seg.x1*scale,oy+seg.y1*scale);c.lineTo(ox+seg.x2*scale,oy+seg.y2*scale);}c.stroke();
+ c.strokeStyle='#aaa';c.setLineDash([2,3]);c.beginPath();this.route.forEach((p,i)=>{if(i)c.lineTo(ox+p.x*scale,oy+p.y*scale);else c.moveTo(ox+p.x*scale,oy+p.y*scale);});c.stroke();c.setLineDash([]);
+ c.fillStyle='white';for(const d of this.divers)if(d.charted&&d.state==='STRANDED')c.fillText('+',ox+d.x*scale-3,oy+d.y*scale+3);
+ for(const d of this.domes)if(d.charted)c.strokeRect(ox+d.x*scale-3,oy+d.y*scale-3,6,6);
+ for(const p of this.predators)if(p.lastSeen)c.fillText('x',ox+p.lastSeen.x*scale-3,oy+p.lastSeen.y*scale+3);
+ if(this.waypoint)c.fillText('W',ox+this.waypoint.x*scale-3,oy+this.waypoint.y*scale+3);
+ c.beginPath();c.arc(ox+this.sub.x*scale,oy+this.sub.y*scale,3,0,Math.PI*2);c.fill();c.font='9px Courier New';c.fillText('+ RESCUE  [] O2  x LAST ENEMY',x+8,y+h-8);c.restore();
+};
+const responsiveRender=DeepSeaRescueGame.prototype.render;
+DeepSeaRescueGame.prototype.render=function(){
+ responsiveRender.call(this);const active=this.state==='PLAYING';document.getElementById('compactHUD').hidden=!active;document.getElementById('navigationReadout').hidden=!active;
+ if(active&&this.mapVisible)this.renderSonarMap();
+};
+const responsiveBind=DeepSeaRescueGame.prototype.bindEvents;
+DeepSeaRescueGame.prototype.bindEvents=function(){
+ responsiveBind.call(this);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>this.resize());
+ const release=()=>{this.keys={};this.joystick.active=false;this.joystick.dx=0;this.joystick.dy=0;document.getElementById('joystickKnob').style.transform='translate(0,0)';if(this.state==='PLAYING')this.togglePause();};
+ window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
+};
+
+// Boot the Game
+window.addEventListener("DOMContentLoaded", () => {
+  new DeepSeaRescueGame();
+});
+</script>
+</body>
+</html>

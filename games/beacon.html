@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BEACON // Lighthouse Keeper Survival</title>
+<style>
+  :root {
+    --bg: #050508;
+    --fg: #ffffff;
+    --dim: #777788;
+    --danger: #ff4444;
+    --safe: #88ffaa;
+    --warn: #ffcc44;
+  }
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    max-width: 1280px;
+    max-height: 720px;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 2px solid #333;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.05);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    cursor: crosshair;
+  }
+  /* UI OVERLAYS */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 5, 8, 0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    z-index: 20;
+    text-align: center;
+  }
+  .hidden {
+    display: none !important;
+  }
+  h1 {
+    font-size: 36px;
+    letter-spacing: 6px;
+    margin: 0 0 8px 0;
+    text-shadow: 0 0 12px rgba(255,255,255,0.6);
+  }
+  h2 {
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin: 0 0 16px 0;
+    color: var(--fg);
+  }
+  p, .subtext {
+    font-size: 14px;
+    color: var(--dim);
+    max-width: 640px;
+    line-height: 1.5;
+    margin: 6px 0;
+  }
+  .btn-group {
+    display: flex;
+     gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button {
+    background: #000;
+    color: var(--fg);
+    border: 2px solid var(--fg);
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    text-transform: uppercase;
+  }
+  button:hover:not(:disabled) {
+    background: var(--fg);
+    color: #000;
+    box-shadow: 0 0 12px rgba(255,255,255,0.5);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  button:disabled {
+    border-color: #444;
+    color: #444;
+    cursor: not-allowed;
+  }
+  /* HUD */
+  #hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 18px;
+  }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .hud-panel {
+    background: rgba(0, 0, 0, 0.78);
+    border: 1px solid #555;
+    padding: 8px 12px;
+    pointer-events: auto;
+    font-size: 13px;
+  }
+  .bar-container {
+    width: 150px;
+    height: 12px;
+    border: 1px solid #fff;
+    background: #111;
+    margin-top: 4px;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: #fff;
+    width: 100%;
+    transition: width 0.08s linear;
+  }
+  .hud-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .controls-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+    user-select: none;
+  }
+  .action-btn.active-hold {
+    background: var(--warn);
+    color: #000;
+    border-color: var(--warn);
+  }
+  #touch-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid #555;
+    padding: 6px 10px;
+    pointer-events: auto;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 140px;
+    height: 6px;
+    background: #333;
+    outline: none;
+    border: 1px solid #888;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 18px;
+    background: #fff;
+    cursor: pointer;
+  }
+  /* TABLES & LOGS */
+  .summary-columns {
+    display: flex;
+    gap: 24px;
+    margin: 14px 0;
+    max-height: 220px;
+    width: 100%;
+    max-width: 680px;
+    justify-content: center;
+  }
+  .ship-list-box {
+    flex: 1;
+    border: 1px solid #444;
+    background: #08080c;
+    padding: 10px;
+    overflow-y: auto;
+    text-align: left;
+    font-size: 12px;
+  }
+  .ship-list-box h3 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    border-bottom: 1px dashed #444;
+    padding-bottom: 4px;
+  }
+  .ship-item {
+    margin: 4px 0;
+  }
+  .upgrade-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 660px;
+    width: 100%;
+    margin: 14px 0;
+  }
+  .upgrade-card {
+    border: 1px solid #666;
+    padding: 12px;
+    background: #07070c;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .upgrade-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+  }
+  .upgrade-card p {
+    font-size: 12px;
+    margin: 0 0 10px 0;
+  }
+  .settings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 340px;
+    margin: 16px 0;
+    text-align: left;
+  }
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+  .instructions-box {
+    max-width: 680px;
+    text-align: left;
+    border: 1px solid #444;
+    padding: 16px;
+    background: #07070c;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .key-badge {
+    display: inline-block;
+    border: 1px solid #aaa;
+    padding: 1px 6px;
+    font-size: 11px;
+    background: #1a1a22;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-panel">
+        <div><strong>NIGHT <span id="hud-night">1</span>/5</strong> &bull; <span id="hud-timer">03:00</span></div>
+        <div style="margin-top:4px; font-size:12px; color:#ccc;">
+          SAVED: <span id="hud-saved" style="color:var(--safe)">0</span> |
+          LOST: <span id="hud-lost" style="color:var(--danger)">0</span> |
+          SCORE: <span id="hud-score">0</span>
+        </div>
+        <div style="margin-top:4px; font-size:11px; color:#aaa;">
+          SAFE CHANNEL: <span style="color:#fff;">MARKED BY BUOYS</span>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <span>LAMP FUEL</span>
+          <span id="hud-fuel-pct">100%</span>
+        </div>
+        <div class="bar-container">
+          <div id="hud-fuel-bar" class="bar-fill"></div>
+        </div>
+        <div id="hud-lamp-status" style="margin-top:5px; font-size:11px; color:#ccc;">
+          MODE: NARROW [SPACE]
+        </div>
+      </div>
+
+      <div class="hud-panel" style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+        <button class="action-btn" id="btn-pause">PAUSE [ESC]</button>
+        <div style="font-size:11px; color:#999;">HIGH SCORE: <span id="hud-highscore">0</span></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="controls-bar">
+        <button class="action-btn" id="btn-mode">BEAM: NARROW [SPACE]</button>
+        <button class="action-btn" id="btn-refill">HOLD [R] REFILL LAMP</button>
+        <button class="action-btn" id="btn-horn">FOGHORN [F] (READY)</button>
+      </div>
+
+      <div id="touch-slider-wrap">
+        <span style="font-size:11px;">AIM BEAM</span>
+        <input type="range" id="beam-slider" min="-82" max="82" value="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- START MENU -->
+  <div id="menu-start" class="overlay">
+    <h1>BEACON</h1>
+    <p class="subtext">A LIGHTHOUSE KEEPER SURVIVAL GAME</p>
+    <p style="margin-top:12px;">Guide ships away from the jagged shoals into the buoyed safe channel.<br>Watch your oil reserves. Survive 5 nights of worsening storms.</p>
+    <div style="margin-top:10px; font-size:13px; color:#aaa;">
+      RECORD SCORE: <span id="menu-highscore" style="color:#fff;">0</span> &bull;
+      FURTHEST NIGHT: <span id="menu-maxnight" style="color:#fff;">1</span>
+    </div>
+    <div class="btn-group">
+      <button id="btn-start-new">NEW WATCH (NIGHT 1)</button>
+      <button id="btn-continue" class="hidden">CONTINUE WATCH</button>
+      <button id="btn-instructions">INSTRUCTIONS</button>
+      <button id="btn-settings">SETTINGS</button>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS OVERLAY -->
+  <div id="menu-instructions" class="overlay hidden">
+    <h2>KEEPER'S MANUAL</h2>
+    <div class="instructions-box">
+      <p><strong>1. AIMING THE LIGHT:</strong> Move your <strong>Mouse</strong> across the sea, press <span class="key-badge">A</span> / <span class="key-badge">D</span> or <span class="key-badge">&larr;</span> / <span class="key-badge">&rarr;</span>, or drag the <strong>Aim Slider</strong>.</p>
+      <p><strong>2. GUIDING SHIPS:</strong> Ships enter from both horizons and drift toward fatal rocks. Keep a ship inside your beam so it steers toward the central <strong>Safe Channel Buoys</strong>. Unlit ships panic; at 100% panic they strike the rocks and sink.</p>
+      <p><strong>3. BEAM FOCUS (<span class="key-badge">SPACE</span>):</strong> Toggle between a <strong>Narrow Beam</strong> (long reach, low fuel burn) and a <strong>Wide Beam</strong> (broad coverage, rapid fuel drain).</p>
+      <p><strong>4. REFILLING OIL (Hold <span class="key-badge">R</span>):</strong> Leaving the lens to pump oil turns OFF the main beam while you hold <span class="key-badge">R</span>. Time your refills carefully! If the tank hits 0%, the lamp blacks out until the slow emergency generator primes it.</p>
+      <p><strong>5. HAZARDS &amp; FOGHORN (<span class="key-badge">F</span>):</strong> Fog banks choke your beam's reach. Sound the <strong>Foghorn</strong> to briefly calm panicking vessels across the entire sea. Watch out for lightning bolts that jolt the lens off-target!</p>
+    </div>
+    <div class="btn-group">
+      <button id="btn-inst-back">BACK</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS OVERLAY -->
+  <div id="menu-settings" class="overlay hidden">
+    <h2>STATION SETTINGS</h2>
+    <div class="settings-grid">
+      <div class="setting-row">
+        <span>MASTER VOLUME</span>
+        <input type="range" id="set-volume" min="0" max="100" value="70">
+      </div>
+      <div class="setting-row">
+        <span>REDUCED SCREEN SHAKE</span>
+        <button id="set-shake" class="action-btn">OFF</button>
+      </div>
+      <div class="setting-row">
+        <span>DIFFICULTY</span>
+        <button id="set-diff" class="action-btn">NORMAL</button>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button id="btn-settings-back">SAVE &amp; RETURN</button>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="menu-pause" class="overlay hidden">
+    <h2>WATCH PAUSED</h2>
+    <div class="btn-group">
+      <button id="btn-resume">RESUME WATCH</button>
+      <button id="btn-pause-settings">SETTINGS</button>
+      <button id="btn-quit">ABANDON WATCH</button>
+    </div>
+  </div>
+
+  <!-- NIGHT SUMMARY & UPGRADE SCREEN -->
+  <div id="menu-summary" class="overlay hidden">
+    <h2 id="summary-title">NIGHT 1 COMPLETE</h2>
+    <div id="summary-stats" style="font-size:14px; color:#ccc;"></div>
+
+    <div class="summary-columns">
+      <div class="ship-list-box">
+        <h3 style="color:var(--safe)">VESSELS GUIDED TO SAFETY</h3>
+        <div id="list-saved"></div>
+      </div>
+      <div class="ship-list-box">
+        <h3 style="color:var(--danger)">VESSELS LOST TO THE ROCKS</h3>
+        <div id="list-lost"></div>
+      </div>
+    </div>
+
+    <div style="font-size:14px; margin-top:4px;">
+      UPGRADE CREDITS AVAILABLE: <strong id="upgrade-points" style="color:var(--warn)">0</strong>
+    </div>
+    <div class="upgrade-grid" id="upgrade-container"></div>
+
+    <div class="btn-group">
+      <button id="btn-next-night">BEGIN NEXT NIGHT</button>
+    </div>
+  </div>
+
+  <!-- END GAME (WIN / LOSE) OVERLAY -->
+  <div id="menu-gameover" class="overlay hidden">
+    <h1 id="end-title">WATCH ENDED</h1>
+    <p id="end-subtitle" class="subtext"></p>
+    <div id="end-stats" style="margin: 14px 0; font-size: 15px; line-height: 1.6;"></div>
+    <div class="btn-group">
+      <button id="btn-retry">RETRY WATCH</button>
+      <button id="btn-end-menu">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * TWEAKABLE GAME CONSTANTS
+ * ============================================================================
+ */
+const CONFIG = {
+  CANVAS_W: 960,
+  CANVAS_H: 540,
+  HORIZON_Y: 190,
+  SEA_BOTTOM_Y: 500,
+
+  // Lighthouse & Channel Coordinates
+  LIGHTHOUSE_X: 135,
+  LIGHTHOUSE_TOP_Y: 132,
+  SAFE_CHANNEL_X: 555,
+  SAFE_CHANNEL_W: 130,
+
+  // Progression & Timing
+  TOTAL_NIGHTS: 5,
+  NIGHT_DURATION_SEC: 180, // 3 minutes per night
+  MAX_LOST_SHIPS_PER_NIGHT: 6, // Losing more than this triggers game over
+
+  // Beam & Fuel Mechanics
+  BASE_MAX_FUEL: 100,
+  FUEL_DRAIN_NARROW: 2.3,      // units per second
+  FUEL_DRAIN_WIDE: 5.4,        // units per second
+  FUEL_REFILL_RATE: 24.0,      // units per second while holding R
+  EMERGENCY_GEN_TIME: 5.5,     // seconds of total blackout when fuel hits 0%
+   EMERGENCY_RESTORE_FUEL: 30, // % fuel given by emergency generator
+
+  // Beam Geometry
+  NARROW_ANGLE_DEG: 15,
+  WIDE_ANGLE_DEG: 36,
+  NARROW_REACH_PX: 790,
+  WIDE_REACH_PX: 540,
+  BASE_ROTATION_SPEED_DEG: 85, // degrees per second with keyboard/target
+
+  // Foghorn
+  BASE_HORN_COOLDOWN: 20.0,
+  BASE_HORN_CALM_AMOUNT: 35,   // instant panic reduction
+  BASE_HORN_BUFF_TIME: 4.5,    // seconds of zero panic growth
+
+  // Hazard Timings
+  LIGHTNING_MIN_INTERVAL: 14,
+  LIGHTNING_MAX_INTERVAL: 28,
+  LIGHTNING_KNOCK_DEG: 28,
+  LIGHTNING_FLICKER_TIME: 1.6,
+
+  // Ship Types
+  SHIP_TYPES: {
+    SMALL: {
+      label: 'Cutter',
+      speedMin: 34,
+      speedMax: 48,
+      turnRate: 0.95,
+      panicFillSec: 13.5,     // Panics fast
+      panicDecayRate: 26,     // Calms quickly in beam
+      scale: 1
+    },
+    CARGO: {
+      label: 'Freighter',
+      speedMin: 18,
+      speedMax: 26,
+      turnRate: 0.35,         // Turns slowly, needs early guidance
+      panicFillSec: 23.0,
+      panicDecayRate: 15,
+      scale: 2
+    }
+  },
+
+  // Difficulty Multipliers
+  DIFFICULTY: {
+    EASY:   { label: 'EASY',   spawnMult: 0.78, panicMult: 0.8,  fuelMult: 0.8  },
+    NORMAL: { label: 'NORMAL', spawnMult: 1.0,  panicMult: 1.0,  fuelMult: 1.0  },
+    HARD:   { label: 'HARD',   spawnMult: 1.28, panicMult: 1.25, fuelMult: 1.2  }
+  },
+
+  // Radio Messages & Ship Names
+  RADIO_LINES: [
+    "I CANNOT SEE THE ROCKS!",
+    "LIGHT, PLEASE, WHERE IS THE LIGHT?",
+    "BREAKERS AHEAD! GUIDE US!",
+    "FOG IS TOO THICK! SHINE THE LAMP!",
+    "STEERING BLIND IN THIS SWELL!",
+    "SHOALS ON OUR BOW! HELP US!",
+    "KEEPER! GIVE US A BEARING!"
+  ],
+  SHIP_NAMES: [
+    "SS CORMORANT", "MV NORTHERN STAR", "FV SEAWOLF", "HMS EREBUS",
+    "SS ALBATROSS", "MV IRON DUKE", "FV TEMPEST", "SS VALKYRIE",
+    "MV OCEANIC", "FV MARINER", "SS HYPERION", "MV BOREALIS",
+    "FV KESTREL", "SS ENDURANCE", "MV LEVIATHAN", "FV HALCYON",
+    "SS PROMETHEUS", "MV VANGUARD", "FV PETREL", "SS NAUTILUS",
+    "MV TITAN", "FV GULL", "SS ASTERIA", "MV ORION"
+  ],
+
+  // Upgrades Config
+  UPGRADES: [
+    { id: 'tank',  name: 'LARGER OIL TANK',   desc: '+25% Max Lamp Fuel & Faster Refill', maxLvl: 3, cost: 2 },
+    { id: 'lamp',  name: 'ARC LENS OPTICS',   desc: '+18% Beam Reach & Fog Penetration',  maxLvl: 3, cost: 2 },
+    { id: 'gear',  name: 'BRASS GEARING',     desc: '+30% Beam Rotation & Knock Resist',  maxLvl: 3, cost: 1 },
+    { id: 'horn',  name: 'DIAPHONE FOGHORN',  desc: '-3s Cooldown & Stronger Calm Effect', maxLvl: 3, cost: 1 }
+  ]
+};
+
+/**
+ * ============================================================================
+ * WEB AUDIO API SYNTHESIZER (No external audio files)
+ * ============================================================================
+ */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.ambientGain = null;
+    this.droneOsc = null;
+    this.droneGain = null;
+    this.volume = 0.7;
+    this.initialized = false;
+  }
+
+  init() {
+    if (this.initialized) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = this.volume;
+    this.masterGain.connect(this.ctx.destination);
+
+    // Create shared white noise buffer (3 seconds)
+    const sampleRate = this.ctx.sampleRate;
+    this.noiseBuffer = this.ctx.createBuffer(1, sampleRate * 3, sampleRate);
+    const data = this.noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    this.setupAmbience();
+    this.setupTensionDrone();
+    this.initialized = true;
+  }
+
+  setVolume(val) {
+    this.volume = val;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(val, this.ctx.currentTime, 0.05);
+    }
+  }
+
+  setupAmbience() {
+    // Filtered noise loop for ocean waves, wind, and rain
+    this.ambientGain = this.ctx.createGain();
+    this.ambientGain.gain.value = 0.01;
+    this.ambientGain.connect(this.masterGain);
+
+    // Wave / Wind Lowpass Noise
+    const waveSource = this.ctx.createBufferSource();
+    waveSource.buffer = this.noiseBuffer;
+    waveSource.loop = true;
+
+    const waveFilter = this.ctx.createBiquadFilter();
+    waveFilter.type = 'bandpass';
+    waveFilter.frequency.value = 260;
+    waveFilter.Q.value = 1.2;
+
+    // LFO to modulate wave surf frequency
+    const waveLfo = this.ctx.createOscillator();
+    waveLfo.frequency.value = 0.16; // Every ~6 seconds a wave swells
+    const lfoGain = this.ctx.createGain();
+    lfoGain.gain.value = 160;
+    waveLfo.connect(lfoGain);
+    lfoGain.connect(waveFilter.frequency);
+
+    // Rain Highpass Noise
+    const rainSource = this.ctx.createBufferSource();
+    rainSource.buffer = this.noiseBuffer;
+    rainSource.loop = true;
+
+    const rainFilter = this.ctx.createBiquadFilter();
+    rainFilter.type = 'highpass';
+    rainFilter.frequency.value = 1800;
+    const rainGain = this.ctx.createGain();
+    rainGain.gain.value = 0.18;
+
+    waveSource.connect(waveFilter);
+    waveFilter.connect(this.ambientGain);
+
+    rainSource.connect(rainFilter);
+    rainFilter.connect(rainGain);
+    rainGain.connect(this.ambientGain);
+
+    waveSource.start();
+    waveLfo.start();
+    rainSource.start();
+  }
+
+  setAmbientActive(active) {
+    if (!this.initialized) return;
+    const target = active ? 0.25 : 0.04;
+    this.ambientGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+  }
+
+  setupTensionDrone() {
+    // Rising tension drone when multiple ships are panicking
+    this.droneOsc = this.ctx.createOscillator();
+    this.droneOsc.type = 'sawtooth';
+    this.droneOsc.frequency.value = 55;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 190;
+
+    this.droneGain = this.ctx.createGain();
+    this.droneGain.gain.value = 0.0;
+
+    this.droneOsc.connect(filter);
+    filter.connect(this.droneGain);
+    this.droneGain.connect(this.masterGain);
+    this.droneOsc.start();
+  }
+
+  updateTension(dangerRatio) {
+    if (!this.initialized) return;
+    const clamped = Math.max(0, Math.min(1, dangerRatio));
+    const gainVal = clamped * 0.14;
+    const freqVal = 52 + clamped * 38;
+    this.droneGain.gain.setTargetAtTime(gainVal, this.ctx.currentTime, 0.2);
+    this.droneOsc.frequency.setTargetAtTime(freqVal, this.ctx.currentTime, 0.2);
+  }
+
+  playFoghorn() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(92, now);
+    osc1.frequency.exponentialRampToValueAtTime(68, now + 2.1);
+    osc2.frequency.setValueAtTime(138, now);
+    osc2.frequency.exponentialRampToValueAtTime(102, now + 2.1);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 340;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.35, now + 0.18);
+    gain.gain.setValueAtTime(0.35, now + 1.3);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 2.25);
+    osc2.stop(now + 2.25);
+  }
+
+  playThunder() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, now);
+    filter.frequency.exponentialRampToValueAtTime(65, now + 2.4);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.55, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 2.4);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 2.5);
+  }
+
+  playRadioCrackle() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    // Short burst of bandpass noise + high beep
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1600;
+    filter.Q.value = 4.0;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    src.start(now);
+    src.stop(now + 0.24);
+  }
+
+  playShipSaved() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, now); // C5
+    osc.frequency.setValueAtTime(659.25, now + 0.11); // E5
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.46);
+  }
+
+  playShipLost() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(145, now);
+    osc.frequency.linearRampToValueAtTime(72, now + 0.85);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 260;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.92);
+  }
+
+  playToggleClick() {
+    if (!this.initialized) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(320, now);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+}
+
+/**
+ * ============================================================================
+ * PIXEL SPRITE MATRICES (1 = White Pixel, 0 = Transparent)
+ * ============================================================================
+ */
+const SPRITES = {
+  SMALL_SHIP: [
+    "0000100000",
+    "0001100000",
+    "0011100000",
+    "0111111000",
+    "1111111111",
+    "0111111110"
+  ],
+  CARGO_SHIP: [
+    "000000000000110000",
+    "000000000000110000",
+    "001110011100111100",
+    "111111111111111111",
+    "011111111111111110",
+    "001111111111111100"
+  ]
+};
+
+/**
+ * ============================================================================
+ * MAIN GAME STATE & LOGIC
+ * ============================================================================
+ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const sound = new SoundEngine();
+
+// Persistent Save Data
+let saveData = {
+  highScore: 0,
+  maxNightReached: 1,
+  savedNight: 1,
+  savedScore: 0,
+  upgradeCredits: 0,
+  upgrades: { tank: 0, lamp: 0, gear: 0, horn: 0 },
+  settings: { volume: 70, reducedShake: false, difficulty: 'NORMAL' }
+};
+
+function loadSaveData() {
+  try {
+    const raw = localStorage.getItem('beacon_keeper_save_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      saveData = Object.assign(saveData, parsed);
+      saveData.upgrades = Object.assign({ tank: 0, lamp: 0, gear: 0, horn: 0 }, parsed.upgrades);
+      saveData.settings = Object.assign({ volume: 70, reducedShake: false, difficulty: 'NORMAL' }, parsed.settings);
+    }
+  } catch (e) {
+    console.warn('localStorage unavailable:', e);
+  }
+  applySettingsToUI();
+}
+
+function writeSaveData() {
+  try {
+    localStorage.setItem('beacon_keeper_save_v1', JSON.stringify(saveData));
+  } catch (e) {}
+}
+
+// Active Runtime State
+const state = {
+  mode: 'MENU', // MENU, PLAYING, PAUSED, SUMMARY, GAMEOVER
+  night: 1,
+  nightTimer: CONFIG.NIGHT_DURATION_SEC,
+  totalScore: 0,
+  nightSavedList: [],
+  nightLostList: [],
+  usedNames: new Set(),
+
+  // Beam & Lamp
+  beamAngleDeg: 22,       // 0 = straight East along sea, positive = down/foreground, negative = horizon
+  targetBeamDeg: null,    // set by mouse when hovering canvas
+  isWideBeam: false,
+  fuel: 100,
+  maxFuel: 100,
+  isRefilling: false,
+  isEmergencyBlackout: false,
+  emergencyTimer: 0,
+  flickerTimer: 0,
+
+  // Foghorn
+  hornCooldown: 0,
+
+  // Entities & Environment
+  ships: [],
+  rocks: [],
+  fogBanks: [],
+  explosions: [],
+  rainDrops: [],
+  waveLines: [],
+
+  // Spawners & Timers
+  shipSpawnTimer: 2.0,
+  lightningTimer: 16.0,
+  lightningFlashAlpha: 0,
+  lightningBoltPoints: null,
+  screenShake: 0,
+
+  // Input flags
+  keys: { left: false, right: false, refill: false }
+};
+
+/**
+ * ============================================================================
+ * INITIALIZATION & ENVIRONMENT GENERATION
+ * ============================================================================
+ */
+function initEnvironment() {
+  // Generate Rain
+  state.rainDrops = [];
+  for (let i = 0; i < 110; i++) {
+    state.rainDrops.push({
+      x: Math.random() * CONFIG.CANVAS_W,
+      y: Math.random() * CONFIG.CANVAS_H,
+      len: 8 + Math.random() * 10,
+      speed: 380 + Math.random() * 160
+    });
+  }
+
+  // Generate Dashed Wave Lines
+  state.waveLines = [];
+  for (let i = 0; i < 38; i++) {
+    state.waveLines.push({
+      x: Math.random() * CONFIG.CANVAS_W,
+      y: CONFIG.HORIZON_Y + 12 + Math.random() * (CONFIG.SEA_BOTTOM_Y - CONFIG.HORIZON_Y - 24),
+      width: 18 + Math.random() * 34,
+      speed: 12 + Math.random() * 18,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function setupNight(nightNum) {
+  state.night = nightNum;
+  state.nightTimer = CONFIG.NIGHT_DURATION_SEC;
+  state.nightSavedList = [];
+  state.nightLostList = [];
+  state.usedNames.clear();
+
+  // Compute upgraded stats
+  const tankLvl = saveData.upgrades.tank;
+  state.maxFuel = CONFIG.BASE_MAX_FUEL * (1 + tankLvl * 0.25);
+  state.fuel = state.maxFuel;
+  state.isRefilling = false;
+  state.isEmergencyBlackout = false;
+  state.emergencyTimer = 0;
+  state.flickerTimer = 0;
+  state.hornCooldown = 0;
+  state.beamAngleDeg = 12;
+
+  state.ships = [];
+  state.explosions = [];
+  state.shipSpawnTimer = 1.5;
+  state.lightningTimer = 10 + Math.random() * 12;
+  state.lightningFlashAlpha = 0;
+  state.screenShake = 0;
+
+  // Build jagged reef hazards outside the safe channel
+  state.rocks = [
+    { x: 295, y: 265, r: 18 },
+    { x: 370, y: 415, r: 22 },
+    { x: 435, y: 315, r: 19 },
+    { x: 705, y: 365, r: 22 },
+    { x: 790, y: 255, r: 19 },
+    { x: 855, y: 425, r: 21 }
+  ];
+
+  // Build drifting fog banks (more and denser on later nights)
+  state.fogBanks = [];
+  const fogCount = 2 + nightNum;
+  for (let i = 0; i < fogCount; i++) {
+    state.fogBanks.push({
+      x: 240 + Math.random() * 650,
+      y: CONFIG.HORIZON_Y + 20 + Math.random() * (CONFIG.SEA_BOTTOM_Y - CONFIG.HORIZON_Y - 60),
+      w: 130 + Math.random() * 90,
+      h: 44 + Math.random() * 30,
+      vx: (Math.random() < 0.5 ? -1 : 1) * (8 + nightNum * 2.5),
+      density: 0.32 + nightNum * 0.06
+    });
+  }
+
+  updateHUD();
+}
+
+function pickShipName() {
+  const pool = CONFIG.SHIP_NAMES.filter(n => !state.usedNames.has(n));
+  const chosen = pool.length > 0
+    ? pool[Math.floor(Math.random() * pool.length)]
+    : "VESSEL #" + Math.floor(100 + Math.random() * 899);
+  state.usedNames.add(chosen);
+  return chosen;
+}
+
+function spawnShip() {
+  const isCargo = Math.random() < (0.25 + state.night * 0.06);
+  const spec = isCargo ? CONFIG.SHIP_TYPES.CARGO : CONFIG.SHIP_TYPES.SMALL;
+  const fromLeft = Math.random() < 0.45;
+
+  const startX = fromLeft ? 215 : CONFIG.CANVAS_W - 15;
+  const startY = CONFIG.HORIZON_Y + 28 + Math.random() * (CONFIG.SEA_BOTTOM_Y - CONFIG.HORIZON_Y - 65);
+
+  // Pick a dangerous rock to drift toward when unlit
+  const targetRock = state.rocks[Math.floor(Math.random() * state.rocks.length)];
+  const speed = spec.speedMin + Math.random() * (spec.speedMax - spec.speedMin);
+  const angleToRock = Math.atan2(targetRock.y - startY, targetRock.x - startX);
+
+  state.ships.push({
+    name: pickShipName(),
+    typeKey: isCargo ? 'CARGO' : 'SMALL',
+    spec: spec,
+    x: startX,
+    y: startY,
+    vx: Math.cos(angleToRock) * speed,
+    vy: Math.sin(angleToRock) * speed,
+    speed: speed,
+    heading: angleToRock,
+    targetRock: targetRock,
+    panic: 10,
+    isLit: false,
+    calmTimer: 0,
+    radioText: "",
+    radioTimer: 0,
+    radioCooldown: 3 + Math.random() * 4
+  });
+}
+
+/**
+ * ============================================================================
+ * CORE UPDATE LOOP
+ * ============================================================================
+ */
+function getEffectiveBeamReach() {
+  if (state.isRefilling || state.isEmergencyBlackout) return 0;
+  if (state.flickerTimer > 0 && Math.floor(state.flickerTimer * 20) % 2 === 0) return 0;
+
+  const lampLvl = saveData.upgrades.lamp;
+  const baseReach = state.isWideBeam ? CONFIG.WIDE_REACH_PX : CONFIG.NARROW_REACH_PX;
+  let reach = baseReach * (1 + lampLvl * 0.18);
+
+  // Check if beam passes through fog banks
+  const rad = (state.beamAngleDeg * Math.PI) / 180;
+  const dirX = Math.cos(rad);
+  const dirY = Math.sin(rad);
+
+  let fogPenalty = 0;
+  for (const fog of state.fogBanks) {
+    // Project fog center onto beam ray
+    const fx = fog.x - CONFIG.LIGHTHOUSE_X;
+    const fy = fog.y - CONFIG.LIGHTHOUSE_TOP_Y;
+    const proj = fx * dirX + fy * dirY;
+    if (proj > 0 && proj < reach) {
+      const perpDist = Math.abs(fx * (-dirY) + fy * dirX);
+      if (perpDist < fog.h * 0.85) {
+        fogPenalty += fog.density * (1 - lampLvl * 0.18);
+      }
+    }
+  }
+  fogPenalty = Math.min(0.55, Math.max(0, fogPenalty));
+  return reach * (1 - fogPenalty);
+}
+
+function isPointInBeam(px, py, effectiveReach) {
+  if (effectiveReach <= 10) return false;
+  const dx = px - CONFIG.LIGHTHOUSE_X;
+  const dy = py - CONFIG.LIGHTHOUSE_TOP_Y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > effectiveReach) return false;
+
+  const angleToPoint = (Math.atan2(dy, dx) * 180) / Math.PI;
+  let diff = angleToPoint - state.beamAngleDeg;
+  while (diff > 180) diff -= 360;
+  while (diff < -180) diff += 360;
+
+  const halfCone = (state.isWideBeam ? CONFIG.WIDE_ANGLE_DEG : CONFIG.NARROW_ANGLE_DEG) * 0.5;
+  return Math.abs(diff) <= halfCone;
+}
+
+function triggerLightning() {
+  state.lightningFlashAlpha = 0.85;
+  sound.playThunder();
+  if (!saveData.settings.reducedShake) {
+    state.screenShake = 10;
+  }
+
+  // Generate jagged lightning bolt geometry in sky
+  const startX = 250 + Math.random() * 600;
+  state.lightningBoltPoints = [{ x: startX, y: 0 }];
+  let currX = startX;
+  let currY = 0;
+  while (currY < CONFIG.HORIZON_Y) {
+    currX += (Math.random() - 0.5) * 45;
+    currY += 22 + Math.random() * 25;
+    state.lightningBoltPoints.push({ x: currX, y: Math.min(CONFIG.HORIZON_Y, currY) });
+  }
+
+  // Knock beam off target or flicker lamp
+  const gearLvl = saveData.upgrades.gear;
+  const resist = 1 - gearLvl * 0.22;
+  const knock = (Math.random() < 0.5 ? -1 : 1) * CONFIG.LIGHTNING_KNOCK_DEG * resist;
+  state.beamAngleDeg = Math.max(-25, Math.min(68, state.beamAngleDeg + knock));
+  document.getElementById('beam-slider').value = state.beamAngleDeg;
+  state.flickerTimer = CONFIG.LIGHTNING_FLICKER_TIME * resist;
+}
+
+function triggerFoghorn() {
+  if (state.hornCooldown > 0 || state.mode !== 'PLAYING') return;
+  const hornLvl = saveData.upgrades.horn;
+  state.hornCooldown = CONFIG.BASE_HORN_COOLDOWN - hornLvl * 3.0;
+  const calmAmount = CONFIG.BASE_HORN_CALM_AMOUNT + hornLvl * 10;
+  const buffTime = CONFIG.BASE_HORN_BUFF_TIME + hornLvl * 1.2;
+
+  sound.playFoghorn();
+  if (!saveData.settings.reducedShake) state.screenShake = 4;
+
+  for (const ship of state.ships) {
+    ship.panic = Math.max(0, ship.panic - calmAmount);
+    ship.calmTimer = buffTime;
+  }
+}
+
+function spawnExplosion(x, y) {
+  const particles = [];
+  for (let i = 0; i < 24; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 15 + Math.random() * 55;
+    particles.push({
+      x: x,
+      y: y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      size: 2 + Math.floor(Math.random() * 3),
+      life: 0.6 + Math.random() * 0.6
+    });
+  }
+  state.explosions.push({ particles });
+}
+
+function updatePlaying(dt) {
+  const diff = CONFIG.DIFFICULTY[saveData.settings.difficulty];
+
+  // 1. Night Timer
+  state.nightTimer -= dt;
+  if (state.nightTimer <= 0) {
+    state.nightTimer = 0;
+    completeNight();
+    return;
+  }
+
+  // 2. Beam Rotation
+  const gearLvl = saveData.upgrades.gear;
+  const rotSpeed = CONFIG.BASE_ROTATION_SPEED_DEG * (1 + gearLvl * 0.30);
+
+  if (state.keys.left) {
+    state.beamAngleDeg -= rotSpeed * dt;
+    state.targetBeamDeg = null;
+    document.getElementById('beam-slider').value = state.beamAngleDeg;
+  } else if (state.keys.right) {
+    state.beamAngleDeg += rotSpeed * dt;
+    state.targetBeamDeg = null;
+    document.getElementById('beam-slider').value = state.beamAngleDeg;
+  } else if (state.targetBeamDeg !== null) {
+    const diffAng = state.targetBeamDeg - state.beamAngleDeg;
+    const maxStep = rotSpeed * 1.35 * dt;
+    if (Math.abs(diffAng) <= maxStep) {
+      state.beamAngleDeg = state.targetBeamDeg;
+    } else {
+      state.beamAngleDeg += Math.sign(diffAng) * maxStep;
+    }
+    document.getElementById('beam-slider').value = state.beamAngleDeg;
+  }
+  // Constrain beam angle to sea area
+  state.beamAngleDeg = Math.max(-22, Math.min(65, state.beamAngleDeg));
+
+  // 3. Fuel & Refill Mechanics
+  const tankLvl = saveData.upgrades.tank;
+  if (state.isEmergencyBlackout) {
+    state.emergencyTimer -= dt;
+    if (state.emergencyTimer <= 0) {
+      state.isEmergencyBlackout = false;
+      state.fuel = state.maxFuel * (CONFIG.EMERGENCY_RESTORE_FUEL / 100);
+      sound.playToggleClick();
+    }
+  } else if (state.isRefilling) {
+    const refillRate = CONFIG.FUEL_REFILL_RATE * (1 + tankLvl * 0.2);
+    state.fuel = Math.min(state.maxFuel, state.fuel + refillRate * dt);
+  } else {
+    const drainBase = state.isWideBeam ? CONFIG.FUEL_DRAIN_WIDE : CONFIG.FUEL_DRAIN_NARROW;
+    state.fuel -= drainBase * diff.fuelMult * dt;
+    if (state.fuel <= 0) {
+      state.fuel = 0;
+      state.isEmergencyBlackout = true;
+      state.emergencyTimer = CONFIG.EMERGENCY_GEN_TIME;
+      sound.playShipLost();
+    }
+  }
+
+  // 4. Cooldowns & Lightning
+  if (state.hornCooldown > 0) state.hornCooldown = Math.max(0, state.hornCooldown - dt);
+  if (state.flickerTimer > 0) state.flickerTimer = Math.max(0, state.flickerTimer - dt);
+  if (state.lightningFlashAlpha > 0) state.lightningFlashAlpha = Math.max(0, state.lightningFlashAlpha - dt * 1.8);
+  if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 22);
+
+  state.lightningTimer -= dt;
+  if (state.lightningTimer <= 0) {
+    triggerLightning();
+    const minL = Math.max(7, CONFIG.LIGHTNING_MIN_INTERVAL - state.night * 1.3);
+    const maxL = Math.max(13, CONFIG.LIGHTNING_MAX_INTERVAL - state.night * 2.0);
+    state.lightningTimer = minL + Math.random() * (maxL - minL);
+  }
+
+  // 5. Fog Banks Movement
+  for (const fog of state.fogBanks) {
+    fog.x += fog.vx * dt;
+    if (fog.x < 220) { fog.x = 220; fog.vx *= -1; }
+    if (fog.x > CONFIG.CANVAS_W - 80) { fog.x = CONFIG.CANVAS_W - 80; fog.vx *= -1; }
+  }
+
+  // 6. Ship Spawning
+  state.shipSpawnTimer -= dt;
+  const maxConcurrentShips = 2 + state.night;
+  if (state.shipSpawnTimer <= 0 && state.ships.length < maxConcurrentShips) {
+    spawnShip();
+    const baseInterval = Math.max(5.5, 13.0 - state.night * 1.4) / diff.spawnMult;
+    state.shipSpawnTimer = baseInterval * (0.8 + Math.random() * 0.4);
+  }
+
+  // 7. Update Ships
+  const effectiveReach = getEffectiveBeamReach();
+  let highDangerCount = 0;
+
+  for (let i = state.ships.length - 1; i >= 0; i--) {
+    const s = state.ships[i];
+    s.isLit = isPointInBeam(s.x, s.y, effectiveReach);
+    if (s.calmTimer > 0) s.calmTimer -= dt;
+
+    // Desired steering target: Safe Channel center if lit, otherwise target rock
+    let desiredX, desiredY;
+    if (s.isLit) {
+      desiredX = CONFIG.SAFE_CHANNEL_X;
+      desiredY = CONFIG.HORIZON_Y + 45;
+    } else {
+      desiredX = s.targetRock.x;
+      desiredY = s.targetRock.y;
+    }
+
+    const desiredAngle = Math.atan2(desiredY - s.y, desiredX - s.x);
+    let angleDiff = desiredAngle - s.heading;
+    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+    const turnStep = s.spec.turnRate * dt;
+    if (Math.abs(angleDiff) <= turnStep) {
+      s.heading = desiredAngle;
+    } else {
+      s.heading += Math.sign(angleDiff) * turnStep;
+    }
+
+    s.x += Math.cos(s.heading) * s.speed * dt;
+    s.y += Math.sin(s.heading) * s.speed * dt;
+
+    // Keep inside sea bounds unless entering safe channel
+    if (s.y < CONFIG.HORIZON_Y + 18) s.y = CONFIG.HORIZON_Y + 18;
+    if (s.y > CONFIG.SEA_BOTTOM_Y - 12) s.y = CONFIG.SEA_BOTTOM_Y - 12;
+    if (s.x < 195) s.x = 195;
+    if (s.x > CONFIG.CANVAS_W - 12) s.x = CONFIG.CANVAS_W - 12;
+
+    // Panic meter update
+    if (s.isLit) {
+      s.panic = Math.max(0, s.panic - s.spec.panicDecayRate * dt);
+    } else if (s.calmTimer <= 0) {
+      const panicRate = (100 / s.spec.panicFillSec) * diff.panicMult;
+      s.panic = Math.min(100, s.panic + panicRate * dt);
+    }
+
+    if (s.panic >= 55) highDangerCount++;
+
+    // Radio Speech Bubbles when panicking
+    if (s.radioTimer > 0) {
+      s.radioTimer -= dt;
+    } else if (!s.isLit && s.panic > 48) {
+      s.radioCooldown -= dt;
+      if (s.radioCooldown <= 0) {
+        s.radioText = CONFIG.RADIO_LINES[Math.floor(Math.random() * CONFIG.RADIO_LINES.length)];
+        s.radioTimer = 3.2;
+        s.radioCooldown = 5.5 + Math.random() * 4.0;
+        sound.playRadioCrackle();
+      }
+    }
+
+    // Check Safe Channel Rescue
+    const inChannelX = Math.abs(s.x - CONFIG.SAFE_CHANNEL_X) < CONFIG.SAFE_CHANNEL_W * 0.42;
+    const inChannelY = s.y <= CONFIG.HORIZON_Y + 55;
+    if (inChannelX && inChannelY) {
+      state.nightSavedList.push(s.name + " (" + s.spec.label + ")");
+      state.totalScore += 1;
+      sound.playShipSaved();
+      state.ships.splice(i, 1);
+      continue;
+    }
+
+    // Check Rock Collision or 100% Panic Crash
+    let hitRock = false;
+    for (const r of state.rocks) {
+      if (Math.hypot(s.x - r.x, s.y - r.y) < r.r + (s.spec.scale === 2 ? 10 : 6)) {
+        hitRock = true;
+        break;
+      }
+    }
+
+    if (hitRock || s.panic >= 100) {
+      state.nightLostList.push(s.name + " (" + s.spec.label + ")");
+      state.totalScore -= 1;
+      spawnExplosion(s.x, s.y);
+      sound.playShipLost();
+      if (!saveData.settings.reducedShake) state.screenShake = 8;
+      state.ships.splice(i, 1);
+
+      if (state.nightLostList.length >= CONFIG.MAX_LOST_SHIPS_PER_NIGHT) {
+        triggerGameOver(false);
+        return;
+      }
+    }
+  }
+
+  // Update dynamic tension audio drone
+  sound.updateTension(highDangerCount / 3);
+
+  // 8. Update Explosions & Weather
+  for (let i = state.explosions.length - 1; i >= 0; i--) {
+    const exp = state.explosions[i];
+    for (let j = exp.particles.length - 1; j >= 0; j--) {
+      const p = exp.particles[j];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) exp.particles.splice(j, 1);
+    }
+    if (exp.particles.length === 0) state.explosions.splice(i, 1);
+  }
+
+  updateWeatherParticles(dt);
+  updateHUD();
+}
+
+function updateWeatherParticles(dt) {
+  const stormFactor = 1 + (state.night - 1) * 0.22;
+  for (const r of state.rainDrops) {
+    r.x -= r.speed * 0.35 * stormFactor * dt;
+    r.y += r.speed * stormFactor * dt;
+    if (r.y > CONFIG.CANVAS_H) {
+      r.y = -15;
+      r.x = Math.random() * (CONFIG.CANVAS_W + 200);
+    }
+    if (r.x < -20) {
+      r.x = CONFIG.CANVAS_W + Math.random() * 60;
+    }
+  }
+
+  for (const w of state.waveLines) {
+    w.x -= w.speed * stormFactor * dt;
+    if (w.x + w.width < 160) {
+      w.x = CONFIG.CANVAS_W + Math.random() * 40;
+    }
+  }
+}
+
+/**
+ * ============================================================================
+ * RENDERING PIPELINE (Pure Monochrome Pixel Aesthetic)
+ * ============================================================================
+ */
+function render() {
+  ctx.save();
+
+  // Apply Screen Shake
+  if (state.screenShake > 0 && !saveData.settings.reducedShake) {
+    const dx = (Math.random() - 0.5) * state.screenShake * 1.5;
+    const dy = (Math.random() - 0.5) * state.screenShake * 1.5;
+    ctx.translate(dx, dy);
+  }
+
+  // 1. Pitch Black Background
+  ctx.fillStyle = '#050508';
+  ctx.fillRect(0, 0, CONFIG.CANVAS_W, CONFIG.CANVAS_H);
+
+  // 2. Horizon Line & Safe Channel Buoys
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(0, CONFIG.HORIZON_Y);
+  ctx.lineTo(CONFIG.CANVAS_W, CONFIG.HORIZON_Y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  drawSafeChannel();
+
+  // 3. Dashed White Wave Lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  ctx.lineWidth = 2;
+  const chopAmp = 1.5 + state.night * 0.9;
+  const nowSec = performance.now() * 0.003;
+  for (const w of state.waveLines) {
+    const wy = w.y + Math.sin(nowSec + w.phase) * chopAmp;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(w.x, wy);
+    ctx.lineTo(w.x + w.width, wy);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // 4. Jagged Sea Rocks
+  for (const r of state.rocks) {
+    drawPixelRock(r.x, r.y, r.r);
+  }
+
+  // 5. Lighthouse Beam Cone
+  if (state.mode === 'PLAYING' || state.mode === 'PAUSED') {
+    drawBeamCone();
+  }
+
+  // 6. Ships & Speech Bubbles
+  for (const s of state.ships) {
+    drawShip(s);
+  }
+
+  // 7. Pixel Explosions
+  ctx.fillStyle = '#ffffff';
+  for (const exp of state.explosions) {
+    for (const p of exp.particles) {
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+  }
+
+  // 8. Drifting Fog Banks
+  for (const fog of state.fogBanks) {
+    drawFogBank(fog);
+  }
+
+  // 9. Rocky Cliff & White Pixel Lighthouse
+  drawCliffAndLighthouse();
+
+  // 10. Slanted Rain Lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const r of state.rainDrops) {
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(r.x - r.len * 0.35, r.y + r.len);
+  }
+  ctx.stroke();
+
+  // 11. Lightning Bolt & Sky Flash
+  if (state.lightningFlashAlpha > 0) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${state.lightningFlashAlpha * 0.5})`;
+    ctx.fillRect(0, 0, CONFIG.CANVAS_W, CONFIG.CANVAS_H);
+
+    if (state.lightningBoltPoints) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      state.lightningBoltPoints.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawSafeChannel() {
+  const leftX = CONFIG.SAFE_CHANNEL_X - CONFIG.SAFE_CHANNEL_W * 0.5;
+  const rightX = CONFIG.SAFE_CHANNEL_X + CONFIG.SAFE_CHANNEL_W * 0.5;
+  const blink = Math.floor(performance.now() / 500) % 2 === 0;
+
+  // Channel guide lane near horizon
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath();
+  ctx.moveTo(leftX, CONFIG.HORIZON_Y + 8);
+  ctx.lineTo(leftX - 25, CONFIG.HORIZON_Y + 75);
+  ctx.moveTo(rightX, CONFIG.HORIZON_Y + 8);
+  ctx.lineTo(rightX + 25, CONFIG.HORIZON_Y + 75);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Left and Right blinking pixel buoys
+  [leftX, rightX].forEach(bx => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx - 4, CONFIG.HORIZON_Y + 18, 8, 6);
+    ctx.fillRect(bx - 2, CONFIG.HORIZON_Y + 12, 4, 6);
+    if (blink) {
+      ctx.fillStyle = '#88ffaa';
+      ctx.fillRect(bx - 2, CONFIG.HORIZON_Y + 7, 4, 4);
+    }
+  });
+
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.font = '10px Courier New';
+  ctx.textAlign = 'center';
+  ctx.fillText('SAFE CHANNEL', CONFIG.SAFE_CHANNEL_X, CONFIG.HORIZON_Y + 14);
+}
+
+function drawPixelRock(x, y, r) {
+  ctx.fillStyle = '#14141c';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(x - r, y + r * 0.5);
+  ctx.lineTo(x - r * 0.6, y - r * 0.7);
+  ctx.lineTo(x - r * 0.1, y - r * 0.2);
+  ctx.lineTo(x + r * 0.35, y - r * 0.9);
+  ctx.lineTo(x + r, y + r * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // White surf foam at base
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - r - 3, y + r * 0.5 + 2, r * 2 + 6, 2);
+}
+
+function drawBeamCone() {
+  const reach = getEffectiveBeamReach();
+  if (reach <= 10) return;
+
+  const halfCone = (state.isWideBeam ? CONFIG.WIDE_ANGLE_DEG : CONFIG.NARROW_ANGLE_DEG) * 0.5;
+  const rad1 = ((state.beamAngleDeg - halfCone) * Math.PI) / 180;
+  const rad2 = ((state.beamAngleDeg + halfCone) * Math.PI) / 180;
+
+  const grad = ctx.createRadialGradient(
+    CONFIG.LIGHTHOUSE_X, CONFIG.LIGHTHOUSE_TOP_Y, 6,
+    CONFIG.LIGHTHOUSE_X, CONFIG.LIGHTHOUSE_TOP_Y, reach
+  );
+  const startAlpha = state.isWideBeam ? 0.32 : 0.48;
+  grad.addColorStop(0, `rgba(255, 255, 255, ${startAlpha})`);
+  grad.addColorStop(0.65, `rgba(255, 255, 255, ${startAlpha * 0.45})`);
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(CONFIG.LIGHTHOUSE_X, CONFIG.LIGHTHOUSE_TOP_Y);
+  ctx.arc(CONFIG.LIGHTHOUSE_X, CONFIG.LIGHTHOUSE_TOP_Y, reach, rad1, rad2);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawShip(s) {
+  const matrix = s.typeKey === 'CARGO' ? SPRITES.CARGO_SHIP : SPRITES.SMALL_SHIP;
+  const pxSize = 3;
+  const rows = matrix.length;
+  const cols = matrix[0].length;
+  const flipX = Math.cos(s.heading) < 0;
+
+  // Draw Pixel Silhouette
+  ctx.fillStyle = s.isLit ? '#ffffff' : 'rgba(255, 255, 255, 0.72)';
+  const startX = Math.round(s.x - (cols * pxSize) / 2);
+  const startY = Math.round(s.y - (rows * pxSize) / 2);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const colIdx = flipX ? (cols - 1 - c) : c;
+      if (matrix[r][colIdx] === '1') {
+        ctx.fillRect(startX + c * pxSize, startY + r * pxSize, pxSize, pxSize);
+      }
+    }
+  }
+
+  // Draw Panic Meter Bar under Ship
+  const barW = 36;
+  const barH = 5;
+  const bx = Math.round(s.x - barW / 2);
+  const by = startY + rows * pxSize + 5;
+
+  ctx.fillStyle = '#000';
+  ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+  ctx.strokeStyle = '#aaa';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx - 1, by - 1, barW + 2, barH + 2);
+
+  const fillW = Math.round((s.panic / 100) * barW);
+  ctx.fillStyle = s.panic > 70 ? '#ff4444' : (s.isLit ? '#88ffaa' : '#ffffff');
+  ctx.fillRect(bx, by, fillW, barH);
+
+  // Draw Pixel Speech Bubble when radioing
+  if (s.radioTimer > 0 && s.radioText) {
+    ctx.font = 'bold 10px Courier New';
+    const textW = ctx.measureText(s.radioText).width;
+    const pad = 5;
+    const bw = textW + pad * 2;
+    const bh = 18;
+    const bubbleX = Math.max(190, Math.min(CONFIG.CANVAS_W - bw - 8, Math.round(s.x - bw / 2)));
+    const bubbleY = startY - bh - 8;
+
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(bubbleX, bubbleY, bw, bh);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bubbleX, bubbleY, bw, bh);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.fillText(s.radioText, bubbleX + pad, bubbleY + 12);
+  }
+}
+
+function drawFogBank(fog) {
+  ctx.fillStyle = `rgba(200, 205, 215, ${fog.density * 0.45})`;
+  const rx = Math.round(fog.x - fog.w / 2);
+  const ry = Math.round(fog.y - fog.h / 2);
+  // Layered pixel rectangles for retro fog look
+  ctx.fillRect(rx, ry + 8, fog.w, fog.h - 16);
+  ctx.fillRect(rx + 16, ry, fog.w - 32, fog.h);
+}
+
+function drawCliffAndLighthouse() {
+  // Craggy black & white cliff face on the left
+  ctx.fillStyle = '#09090e';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 250);
+  ctx.lineTo(155, 250);
+  ctx.lineTo(175, 310);
+  ctx.lineTo(162, 375);
+  ctx.lineTo(192, 445);
+  ctx.lineTo(178, CONFIG.CANVAS_H);
+  ctx.lineTo(0, CONFIG.CANVAS_H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // White Pixel Lighthouse Tower
+  const lx = CONFIG.LIGHTHOUSE_X;
+  ctx.fillStyle = '#ffffff';
+  // Base & tapered tower segments
+  ctx.fillRect(lx - 18, 200, 36, 50);
+  ctx.fillRect(lx - 15, 160, 30, 40);
+  ctx.fillRect(lx - 13, 138, 26, 22);
+
+  // Dark stripes for pixel detail
+  ctx.fillStyle = '#050508';
+  ctx.fillRect(lx - 15, 178, 30, 8);
+  ctx.fillRect(lx - 4, 215, 8, 14); // Keeper door
+
+  // Gallery deck & Lantern room
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(lx - 17, 134, 34, 4);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(lx - 10, 118, 20, 16);
+
+  // Lantern dome roof
+  ctx.beginPath();
+  ctx.moveTo(lx - 13, 118);
+  ctx.lineTo(lx, 106);
+  ctx.lineTo(lx + 13, 118);
+  ctx.closePath();
+  ctx.fill();
+
+  // Glowing lamp core if active
+  if (getEffectiveBeamReach() > 10) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(lx - 5, 122, 10, 8);
+  }
+
+  // Fuel Tank Shed next to tower
+  ctx.fillStyle = '#050508';
+  ctx.strokeStyle = '#ffffff';
+  ctx.fillRect(50, 222, 44, 28);
+  ctx.strokeRect(50, 222, 44, 28);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '9px Courier New';
+  ctx.textAlign = 'center';
+  ctx.fillText('OIL', 72, 239);
+
+  // Keeper status label over lighthouse
+  if (state.isRefilling) {
+    ctx.fillStyle = '#ffcc44';
+    ctx.fillText('REFILLING...', lx, 98);
+  } else if (state.isEmergencyBlackout) {
+    ctx.fillStyle = '#ff4444';
+    ctx.fillText(`GEN PRIMING (${state.emergencyTimer.toFixed(1)}s)`, lx, 98);
+  }
+}
+
+/**
+ * ============================================================================
+ * UI & HUD MANAGEMENT
+ * ============================================================================
+ */
+function updateHUD() {
+  document.getElementById('hud-night').textContent = state.night;
+
+  const mins = Math.floor(state.nightTimer / 60);
+  const secs = Math.floor(state.nightTimer % 60);
+  document.getElementById('hud-timer').textContent =
+    String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+
+  document.getElementById('hud-saved').textContent = state.nightSavedList.length;
+  document.getElementById('hud-lost').textContent =
+    `${state.nightLostList.length}/${CONFIG.MAX_LOST_SHIPS_PER_NIGHT}`;
+  document.getElementById('hud-score').textContent = state.totalScore;
+  document.getElementById('hud-highscore').textContent = Math.max(saveData.highScore, state.totalScore);
+
+  const fuelPct = Math.round((state.fuel / state.maxFuel) * 100);
+  document.getElementById('hud-fuel-pct').textContent = fuelPct + '%';
+  const bar = document.getElementById('hud-fuel-bar');
+  bar.style.width = fuelPct + '%';
+  bar.style.background = fuelPct < 25 ? 'var(--danger)' : '#ffffff';
+
+  const statusEl = document.getElementById('hud-lamp-status');
+  const modeBtn = document.getElementById('btn-mode');
+  if (state.isEmergencyBlackout) {
+    statusEl.textContent = `BLACKOUT! GEN: ${state.emergencyTimer.toFixed(1)}s`;
+    statusEl.style.color = 'var(--danger)';
+  } else if (state.isRefilling) {
+    statusEl.textContent = 'PUMPING OIL (BEAM OFF)';
+    statusEl.style.color = 'var(--warn)';
+  } else {
+    const modeStr = state.isWideBeam ? 'WIDE' : 'NARROW';
+    statusEl.textContent = `MODE: ${modeStr} [SPACE]`;
+    statusEl.style.color = '#ccc';
+    modeBtn.textContent = `BEAM: ${modeStr} [SPACE]`;
+  }
+
+  const hornBtn = document.getElementById('btn-horn');
+  if (state.hornCooldown > 0) {
+    hornBtn.textContent = `FOGHORN [F] (${Math.ceil(state.hornCooldown)}s)`;
+    hornBtn.disabled = true;
+  } else {
+    hornBtn.textContent = 'FOGHORN [F] (READY)';
+    hornBtn.disabled = false;
+  }
+}
+
+function showOverlay(id) {
+  ['menu-start', 'menu-instructions', 'menu-settings', 'menu-pause', 'menu-summary', 'menu-gameover'].forEach(oid => {
+    document.getElementById(oid).classList.add('hidden');
+  });
+  if (id) document.getElementById(id).classList.remove('hidden');
+}
+
+function refreshStartMenu() {
+  document.getElementById('menu-highscore').textContent = saveData.highScore;
+  document.getElementById('menu-maxnight').textContent = saveData.maxNightReached;
+  const contBtn = document.getElementById('btn-continue');
+  if (saveData.savedNight > 1 && saveData.savedNight <= CONFIG.TOTAL_NIGHTS) {
+    contBtn.textContent = `CONTINUE WATCH (NIGHT ${saveData.savedNight})`;
+    contBtn.classList.remove('hidden');
+  } else {
+    contBtn.classList.add('hidden');
+  }
+}
+
+function startNewGame(fromNight = 1) {
+  sound.init();
+  sound.setAmbientActive(true);
+  if (fromNight === 1) {
+    state.totalScore = 0;
+    saveData.upgrades = { tank: 0, lamp: 0, gear: 0, horn: 0 };
+    saveData.upgradeCredits = 0;
+  } else {
+    state.totalScore = saveData.savedScore;
+  }
+  setupNight(fromNight);
+  state.mode = 'PLAYING';
+  showOverlay(null);
+  document.getElementById('hud').classList.remove('hidden');
+}
+
+function completeNight() {
+  sound.updateTension(0);
+  if (state.totalScore > saveData.highScore) {
+    saveData.highScore = state.totalScore;
+  }
+
+  if (state.night >= CONFIG.TOTAL_NIGHTS) {
+    writeSaveData();
+    triggerGameOver(true);
+    return;
+  }
+
+  // Award upgrade credits based on ships saved
+  const earnedCredits = Math.max(1, Math.floor(state.nightSavedList.length / 2));
+  saveData.upgradeCredits += earnedCredits;
+  saveData.savedNight = state.night + 1;
+  saveData.savedScore = state.totalScore;
+  saveData.maxNightReached = Math.max(saveData.maxNightReached, state.night + 1);
+  writeSaveData();
+
+  state.mode = 'SUMMARY';
+  document.getElementById('hud').classList.add('hidden');
+  renderSummaryScreen(earnedCredits);
+  showOverlay('menu-summary');
+}
+
+function renderSummaryScreen(earnedCredits) {
+  document.getElementById('summary-title').textContent = `NIGHT ${state.night} SURVIVED`;
+  document.getElementById('summary-stats').textContent =
+    `TOTAL SCORE: ${state.totalScore}  |  CREDITS EARNED TONIGHT: +${earnedCredits}`;
+
+  const savedContainer = document.getElementById('list-saved');
+  savedContainer.innerHTML = state.nightSavedList.length
+    ? state.nightSavedList.map(n => `<div class="ship-item">&bull; ${n}</div>`).join('')
+    : '<div class="ship-item" style="color:#666">None</div>';
+
+  const lostContainer = document.getElementById('list-lost');
+  lostContainer.innerHTML = state.nightLostList.length
+    ? state.nightLostList.map(n => `<div class="ship-item">&bull; ${n}</div>`).join('')
+    : '<div class="ship-item" style="color:#666">None</div>';
+
+  renderUpgradeCards();
+}
+
+function renderUpgradeCards() {
+  document.getElementById('upgrade-points').textContent = saveData.upgradeCredits;
+  const container = document.getElementById('upgrade-container');
+  container.innerHTML = '';
+
+  CONFIG.UPGRADES.forEach(up => {
+    const lvl = saveData.upgrades[up.id];
+    const isMax = lvl >= up.maxLvl;
+    const canAfford = saveData.upgradeCredits >= up.cost && !isMax;
+
+    const card = document.createElement('div');
+    card.className = 'upgrade-card';
+    card.innerHTML = `
+      <div>
+        <h4>${up.name} (LVL ${lvl}/${up.maxLvl})</h4>
+        <p>${up.desc}</p>
+      </div>
+      <button ${canAfford ? '' : 'disabled'}>
+        ${isMax ? 'MAXED OUT' : `UPGRADE (${up.cost} CR)`}
+      </button>
+    `;
+    card.querySelector('button').addEventListener('click', () => {
+      if (saveData.upgradeCredits >= up.cost && saveData.upgrades[up.id] < up.maxLvl) {
+        saveData.upgradeCredits -= up.cost;
+        saveData.upgrades[up.id]++;
+        sound.playToggleClick();
+        writeSaveData();
+        renderUpgradeCards();
+      }
+    });
+    container.appendChild(card);
+  });
+}
+
+function triggerGameOver(isVictory) {
+  state.mode = 'GAMEOVER';
+  sound.updateTension(0);
+  sound.setAmbientActive(false);
+  document.getElementById('hud').classList.add('hidden');
+
+  if (state.totalScore > saveData.highScore) {
+    saveData.highScore = state.totalScore;
+  }
+  if (isVictory) {
+    saveData.savedNight = 1;
+  }
+  writeSaveData();
+
+  document.getElementById('end-title').textContent = isVictory
+    ? 'ALL 5 NIGHTS SURVIVED'
+    : 'THE LIGHT HAS FAILED';
+  document.getElementById('end-subtitle').textContent = isVictory
+    ? 'Dawn breaks over the reef. The fleet owes its survival to your watch.'
+    : `Too many vessels were lost to the rocks on Night ${state.night}.`;
+
+  document.getElementById('end-stats').innerHTML = `
+    FINAL SCORE: <strong>${state.totalScore}</strong><br>
+    HIGH SCORE: <strong>${saveData.highScore}</strong><br>
+    NIGHTS COMPLETED: <strong>${isVictory ? 5 : state.night - 1} / 5</strong>
+  `;
+  showOverlay('menu-gameover');
+}
+
+/**
+ * ============================================================================
+ * INPUT & EVENT LISTENERS
+ * ============================================================================
+ */
+function applySettingsToUI() {
+  document.getElementById('set-volume').value = saveData.settings.volume;
+  document.getElementById('set-shake').textContent = saveData.settings.reducedShake ? 'ON' : 'OFF';
+  document.getElementById('set-diff').textContent = saveData.settings.difficulty;
+  sound.setVolume(saveData.settings.volume / 100);
+}
+
+// Mouse aiming on canvas
+canvas.addEventListener('mousemove', (e) => {
+  if (state.mode !== 'PLAYING') return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = CONFIG.CANVAS_W / rect.width;
+  const scaleY = CONFIG.CANVAS_H / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+
+  if (mx > CONFIG.LIGHTHOUSE_X + 20) {
+    const ang = (Math.atan2(my - CONFIG.LIGHTHOUSE_TOP_Y, mx - CONFIG.LIGHTHOUSE_X) * 180) / Math.PI;
+    state.targetBeamDeg = Math.max(-22, Math.min(65, ang));
+  }
+});
+
+// Touch / Slider Aiming
+document.getElementById('beam-slider').addEventListener('input', (e) => {
+  state.targetBeamDeg = null;
+  state.beamAngleDeg = parseFloat(e.target.value);
+});
+
+// Keyboard Controls
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') {
+    if (state.mode === 'PLAYING') {
+      state.mode = 'PAUSED';
+      sound.updateTension(0);
+      showOverlay('menu-pause');
+    } else if (state.mode === 'PAUSED') {
+      state.mode = 'PLAYING';
+      showOverlay(null);
+    }
+    return;
+  }
+
+  if (state.mode !== 'PLAYING') return;
+
+  if (e.code === 'KeyA' || e.code === 'ArrowLeft') state.keys.left = true;
+  if (e.code === 'KeyD' || e.code === 'ArrowRight') state.keys.right = true;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    state.isWideBeam = !state.isWideBeam;
+    sound.playToggleClick();
+  }
+  if (e.code === 'KeyR') {
+    if (!state.isEmergencyBlackout) {
+      state.isRefilling = true;
+      document.getElementById('btn-refill').classList.add('active-hold');
+    }
+  }
+  if (e.code === 'KeyF') {
+    triggerFoghorn();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyA' || e.code === 'ArrowLeft') state.keys.left = false;
+  if (e.code === 'KeyD' || e.code === 'ArrowRight') state.keys.right = false;
+  if (e.code === 'KeyR') {
+    state.isRefilling = false;
+    document.getElementById('btn-refill').classList.remove('active-hold');
+  }
+});
+
+// HUD Action Buttons
+document.getElementById('btn-mode').addEventListener('click', () => {
+  if (state.mode !== 'PLAYING') return;
+  state.isWideBeam = !state.isWideBeam;
+  sound.playToggleClick();
+});
+
+const refillBtn = document.getElementById('btn-refill');
+const startRefillHold = (e) => {
+  e.preventDefault();
+  if (state.mode === 'PLAYING' && !state.isEmergencyBlackout) {
+    state.isRefilling = true;
+    refillBtn.classList.add('active-hold');
+  }
+};
+const stopRefillHold = () => {
+  state.isRefilling = false;
+  refillBtn.classList.remove('active-hold');
+};
+refillBtn.addEventListener('mousedown', startRefillHold);
+refillBtn.addEventListener('touchstart', startRefillHold);
+window.addEventListener('mouseup', stopRefillHold);
+window.addEventListener('touchend', stopRefillHold);
+
+document.getElementById('btn-horn').addEventListener('click', () => triggerFoghorn());
+document.getElementById('btn-pause').addEventListener('click', () => {
+  if (state.mode === 'PLAYING') {
+    state.mode = 'PAUSED';
+    sound.updateTension(0);
+    showOverlay('menu-pause');
+  }
+});
+
+// Menu Navigation Buttons
+document.getElementById('btn-start-new').addEventListener('click', () => startNewGame(1));
+document.getElementById('btn-continue').addEventListener('click', () => startNewGame(saveData.savedNight));
+
+document.getElementById('btn-instructions').addEventListener('click', () => showOverlay('menu-instructions'));
+document.getElementById('btn-inst-back').addEventListener('click', () => showOverlay('menu-start'));
+
+let settingsReturnOverlay = 'menu-start';
+document.getElementById('btn-settings').addEventListener('click', () => {
+  settingsReturnOverlay = 'menu-start';
+  showOverlay('menu-settings');
+});
+document.getElementById('btn-pause-settings').addEventListener('click', () => {
+  settingsReturnOverlay = 'menu-pause';
+  showOverlay('menu-settings');
+});
+document.getElementById('btn-settings-back').addEventListener('click', () => {
+  writeSaveData();
+  showOverlay(settingsReturnOverlay);
+});
+
+document.getElementById('set-volume').addEventListener('input', (e) => {
+  saveData.settings.volume = parseInt(e.target.value, 10);
+  sound.setVolume(saveData.settings.volume / 100);
+});
+document.getElementById('set-shake').addEventListener('click', () => {
+  saveData.settings.reducedShake = !saveData.settings.reducedShake;
+  applySettingsToUI();
+});
+document.getElementById('set-diff').addEventListener('click', () => {
+  const order = ['EASY', 'NORMAL', 'HARD'];
+  const nextIdx = (order.indexOf(saveData.settings.difficulty) + 1) % order.length;
+  saveData.settings.difficulty = order[nextIdx];
+  applySettingsToUI();
+});
+
+document.getElementById('btn-resume').addEventListener('click', () => {
+  state.mode = 'PLAYING';
+  showOverlay(null);
+});
+document.getElementById('btn-quit').addEventListener('click', () => {
+  state.mode = 'MENU';
+  sound.updateTension(0);
+  sound.setAmbientActive(false);
+  document.getElementById('hud').classList.add('hidden');
+  refreshStartMenu();
+  showOverlay('menu-start');
+});
+
+document.getElementById('btn-next-night').addEventListener('click', () => {
+  setupNight(state.night + 1);
+  state.mode = 'PLAYING';
+  showOverlay(null);
+  document.getElementById('hud').classList.remove('hidden');
+});
+
+document.getElementById('btn-retry').addEventListener('click', () => startNewGame(1));
+document.getElementById('btn-end-menu').addEventListener('click', () => {
+  state.mode = 'MENU';
+  refreshStartMenu();
+  showOverlay('menu-start');
+});
+
+/**
+ * ============================================================================
+ * 60FPS DELTA-TIME GAME LOOP
+ * ============================================================================
+ */
+let lastFrameTime = performance.now();
+
+function gameLoop(now) {
+  const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (state.mode === 'PLAYING') {
+    updatePlaying(dt);
+  } else {
+    updateWeatherParticles(dt);
+  }
+
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+// Boot Game
+loadSaveData();
+initEnvironment();
+refreshStartMenu();
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
