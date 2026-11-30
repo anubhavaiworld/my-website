@@ -1,0 +1,10 @@
+{
+  "name": "heartzo-leisure-system",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A retro desktop for games, living worlds and interactive experiments.",
+  "scripts": {
+    "start": "node serve.cjs",
+    "check": "node --check app.js && node --check projects.js && node verify.cjs"
+  }
+}

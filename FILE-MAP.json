@@ -1,0 +1,156 @@
+[
+  {
+    "name": "The Shape of Quiet",
+    "source": "the shape of quiet/the-shape-of-quiet (2).html",
+    "packagedFile": "games/quiet.html",
+    "screenshot": "previews/quiet.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "The Crossing",
+    "source": "The Crossing/The Crossing.html",
+    "packagedFile": "games/crossing.html",
+    "screenshot": "previews/crossing.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Draw the Lights",
+    "source": "draw the lights/draw-the-lights-upgraded.html",
+    "packagedFile": "games/lights.html",
+    "screenshot": "previews/lights.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Fish Tracking",
+    "source": "dipole school/dipole_school_eye_tracking (2).html",
+    "packagedFile": "games/fish.html",
+    "screenshot": "previews/fish.jpg",
+    "changes": "Display heading and page title renamed to Fish Tracking. Source file unchanged."
+  },
+  {
+    "name": "Ant Colony",
+    "source": "Ant Colony/Ant Colony (3).html",
+    "packagedFile": "games/ants.html",
+    "screenshot": "previews/ants.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Japanese Koi Garden",
+    "source": "Japanese Koi Garden/index (2).html",
+    "packagedFile": "games/koi.html",
+    "screenshot": "previews/koi.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Coastkeeper",
+    "source": "Coastkeeper.html",
+    "packagedFile": "games/coast.html",
+    "screenshot": "previews/coast.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Halcyon Bay — Seaplane",
+    "source": "3d_seaplane_flight_simulator (3).html",
+    "packagedFile": "games/seaplane.html",
+    "screenshot": "previews/seaplane.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Beyond — A Window That Fogs",
+    "source": "New Folder/glass_window.html",
+    "packagedFile": "games/window.html",
+    "screenshot": "previews/window.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Snap Ignition",
+    "source": "snap ignition/snap-ignition (2).html",
+    "packagedFile": "games/snap.html",
+    "screenshot": "previews/snap.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Type Garden",
+    "source": "type garden/type-garden-studio-mobile (2).html",
+    "packagedFile": "games/type.html",
+    "screenshot": "previews/type.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Storm Winch",
+    "source": "Storm_Winch_30_Sectors.html",
+    "packagedFile": "games/storm.html",
+    "screenshot": "previews/storm.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Tank Battle — Ironfield",
+    "source": "TANK/TANK (2).HTML",
+    "packagedFile": "games/tank.html",
+    "screenshot": "previews/tank.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Beacon — Lighthouse Keeper",
+    "source": "gemini-code-1792646865110.html",
+    "packagedFile": "games/beacon.html",
+    "screenshot": "previews/beacon.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Abyssal Echo",
+    "source": "abyssal-echo-20-levels.html",
+    "packagedFile": "games/abyss.html",
+    "screenshot": "previews/abyss.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Endless Asteroid Run",
+    "source": "endless_asteroid_run_galactic_overdrive_fixed.html",
+    "packagedFile": "games/asteroid.html",
+    "screenshot": "previews/asteroid.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Galactic Overdrive — 60 Sectors",
+    "source": "galactic_overdrive_60_sectors (2).html",
+    "packagedFile": "games/galactic.html",
+    "screenshot": "previews/galactic.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Dustline Mobile",
+    "source": "DUSTLINE-MOBILE (2).html",
+    "packagedFile": "games/dustline.html",
+    "screenshot": "previews/dustline.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Swamp Hunter — Bloodlines",
+    "source": "swamp_hunter_bloodlines_mobile.html",
+    "packagedFile": "games/swamp.html",
+    "screenshot": "previews/swamp.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Capture the Flag 3D",
+    "source": "capture_the_flag_3d (2).html",
+    "packagedFile": "games/flag.html",
+    "screenshot": "previews/flag.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Night Water",
+    "source": "night-water.html",
+    "packagedFile": "games/night.html",
+    "screenshot": "previews/night.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  },
+  {
+    "name": "Starforge — Salvage Squadron",
+    "source": "Starforge-Expanded.html",
+    "packagedFile": "games/starforge.html",
+    "screenshot": "previews/starforge.jpg",
+    "changes": "Copied as supplied. Source file unchanged."
+  }
+]

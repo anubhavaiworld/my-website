@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ecc3ca"><meta name="description" content="Heartzo: a little desktop of games, living worlds and interactive experiments by Anubhav.">
+  <title>Heartzo — A little room for curiosity</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c74561' d='M4 4h8v4h8V4h8v12h-4v4h-4v4h-4v4h-4v-4H8v-4H4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css"><script src="projects.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#collection">Skip to experiments</a>
+  <svg class="symbols" aria-hidden="true"><defs>
+    <symbol id="heart" viewBox="0 0 32 32"><path d="M4 4h8v4h8V4h8v12h-4v4h-4v4h-4v4h-4v-4H8v-4H4z"/></symbol>
+    <symbol id="folder" viewBox="0 0 32 32"><path d="M3 9V5h11l4 4h11v19H3z"/><path d="M3 13h26"/></symbol>
+    <symbol id="dice" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M9 9h2v2H9zm12 0h2v2h-2zM15 15h2v2h-2zM9 21h2v2H9zm12 0h2v2h-2z"/></symbol>
+    <symbol id="sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6"/><path d="M16 1v5m0 20v5M1 16h5m20 0h5M5 5l4 4m14 14 4 4M5 27l4-4M23 9l4-4"/></symbol>
+    <symbol id="note" viewBox="0 0 32 32"><path d="M12 23V7l15-4v17M12 10l15-4"/><ellipse cx="7" cy="25" rx="5" ry="3"/><ellipse cx="22" cy="22" rx="5" ry="3"/></symbol>
+  </defs></svg>
+  <header class="menubar">
+    <button class="brand" data-open="welcome" aria-label="Open Heartzo welcome"><svg><use href="#heart"/></svg><b>HEARTZO</b></button>
+    <nav aria-label="Desktop menu"><button data-open="collection">Playground</button><button data-open="about">About</button><button id="arrange">Tidy desktop</button></nav>
+    <span class="menu-message">A little room for curiosity</span><time id="clock"></time>
+  </header>
+  <main id="desktop" aria-label="Heartzo desktop">
+    <div class="wallpaper-word" aria-hidden="true">heartzo<span>© A place for playful things.</span></div>
+    <aside class="desktop-icons" aria-label="Desktop shortcuts">
+      <button data-open="collection"><svg><use href="#folder"/></svg><span>All experiments</span></button>
+      <button data-random><svg><use href="#dice"/></svg><span>Lucky dip</span></button>
+      <button data-open="about"><svg><use href="#heart"/></svg><span>About Anubhav</span></button>
+      <button data-open="sound"><svg><use href="#note"/></svg><span>Quiet hours</span></button>
+    </aside>
+    <section class="window welcome-window" id="welcome" aria-labelledby="welcome-title">
+      <header class="titlebar"><button class="window-close" aria-label="Close welcome window" data-close></button><h2 id="welcome-title">Welcome to Heartzo</h2><span class="window-mark">♥</span></header>
+      <div class="welcome-content"><div class="eyebrow">ANUBHAV'S LEISURE SYSTEM · VOL. 01</div><h1>Less scrolling.<br>More <em>playing.</em></h1><p>A collection of games, living worlds & little experiments. Pick a window. Follow your curiosity.</p><div class="welcome-actions"><button class="retro-button primary" data-open="collection">Explore the collection</button><button class="icon-button" data-random aria-label="Open a random experiment"><svg><use href="#dice"/></svg></button></div><div class="welcome-foot"><span>Made with <i>♥</i> & a little code.</span><span>Stay a while.</span></div></div>
+    </section>
+    <section class="window garden-window" id="garden" aria-labelledby="garden-title">
+      <header class="titlebar"><button class="window-close" aria-label="Close garden preview" data-close></button><h2 id="garden-title">A moment by the water</h2><button class="window-expand" data-launch="koi" aria-label="Launch Japanese Koi Garden">▣</button></header>
+      <div class="garden-preview"><img id="featured-image" src="previews/koi.jpg" alt="Actual screenshot of Japanese Koi Garden"><div class="preview-tag" id="featured-kind">SIMULATOR · ACTUAL SCREENSHOT</div><button class="preview-play" id="featured-launch">Enter the koi garden <span>▶</span></button></div>
+      <div class="garden-caption"><b id="featured-name">Japanese Koi Garden</b><div class="feature-controls"><button id="feature-prev" aria-label="Previous featured project">‹</button><span id="feature-count">1 / 22</span><button id="feature-next" aria-label="Next featured project">›</button></div></div>
+    </section>
+    <section class="window collection-window" id="collection" aria-labelledby="collection-title" tabindex="-1">
+      <header class="titlebar"><button class="window-close" aria-label="Close experiment browser" data-close></button><h2 id="collection-title">Experiment browser</h2><button class="window-expand" id="expand-library" aria-label="Expand experiment library" aria-pressed="false">▣</button></header>
+      <div class="browser-toolbar"><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Find a little something…" aria-label="Search experiments"></label><select id="filter" aria-label="Filter experiments"><option value="all">All kinds</option><option value="Simulator">Simulators</option><option value="Creative corner">Creative corner</option><option value="Game">Games</option></select></div>
+      <div class="library-options"><div class="scope-tabs" aria-label="Collection scope"><button data-scope="all" aria-pressed="true">All projects</button><button data-scope="saved" aria-pressed="false">♥ Saved</button><button data-scope="recent" aria-pressed="false">Recent</button></div><button id="view-toggle" aria-label="Switch to list view" aria-pressed="false">☷ List</button></div>
+      <div id="project-list" class="project-list project-grid"></div><p class="empty" id="empty" hidden>No experiments found. Try another search.</p>
+      <footer class="browser-footer"><span id="result-count"></span><a href="previews.html" target="_blank" rel="noopener" style="color:inherit">Screenshot gallery</a><button data-random>Surprise me <span aria-hidden="true">⚄</span></button></footer>
+    </section>
+    <section class="window sound-window" id="sound" aria-labelledby="sound-title">
+      <header class="titlebar"><button class="window-close" aria-label="Close quiet hours" data-close></button><h2 id="sound-title">Quiet hours</h2><span class="window-mark">♫</span></header>
+      <div class="sound-content"><div class="album-art" aria-hidden="true"><svg><use href="#sun"/></svg><span>SLOW<br>AFTERNOONS</span></div><div class="sound-details"><span class="eyebrow">DESKTOP AMBIENCE</span><h3>A softer frequency</h3><p id="sound-status">A little rain for your day.</p><div class="sound-controls"><button id="sound-toggle" aria-label="Play ambient rain" aria-pressed="false">▶</button><label>VOL <input id="volume" type="range" min="0" max="100" value="25" aria-label="Ambient volume"></label></div></div></div>
+      <div class="sound-footer">Original generated rain · no streaming required</div>
+    </section>
+    <section class="window about-window" id="about" hidden aria-labelledby="about-title">
+      <header class="titlebar"><button class="window-close" aria-label="Close about" data-close></button><h2 id="about-title">A note from Anubhav</h2><span class="window-mark">♥</span></header>
+      <div class="about-content"><svg class="about-heart"><use href="#heart"/></svg><h2>Hello, curious person.</h2><p>I'm Anubhav. I make browser games, living simulations, and experiments that respond to you.</p><p>Heartzo is my little corner of the internet to collect them. Some are quiet. Some are chaotic. All are here to be explored.</p><p class="signature">Made with heart,<br><em>Anubhav</em></p><button class="retro-button" data-open="collection">Find something to play</button></div>
+    </section>
+    <div class="desktop-note"><span>✳</span><p>Nothing to finish.<br>Something to discover.</p></div>
+  </main>
+  <footer class="taskbar"><button data-open="welcome" class="start-button"><svg><use href="#heart"/></svg>Start here</button><div id="task-list" aria-label="Open desktop windows"></div><span class="footer-note">Built for the joy of it.</span></footer>
+  <dialog id="player" aria-labelledby="player-title"><header class="titlebar"><button id="player-close" class="window-close" aria-label="Close experiment"></button><h2 id="player-title">Experiment</h2><button id="fullscreen" class="window-expand" aria-label="Expand experiment fullscreen">▣</button></header><div class="player-info"><span id="player-description"></span><button id="restart">Restart</button><a id="new-tab" target="_blank" rel="noopener">Open in new tab</a></div><div id="frame-host"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body></html>
