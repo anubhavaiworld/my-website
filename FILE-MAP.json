@@ -137,7 +137,7 @@
     "source": "capture_the_flag_3d (2).html",
     "packagedFile": "games/flag.html",
     "screenshot": "previews/flag.jpg",
-    "changes": "Copied as supplied. Source file unchanged."
+    "changes": "Updated with player selection, venues, camera modes, replays and mobile controls."
   },
   {
     "name": "Night Water",

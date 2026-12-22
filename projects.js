@@ -197,7 +197,7 @@ const projects = [
     "icon": "✣",
     "file": "flag.html",
     "preview": "previews/flag.jpg",
-    "description": "Play or spectate a three-dimensional paintball match.",
+    "description": "Choose a player and team or watch a paintball match with automatic cameras and capture replays.",
     "camera": false
   },
   {
