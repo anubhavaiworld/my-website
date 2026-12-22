@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stylized Low-Poly Magic Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a1f;
+        }
+        canvas.webgl {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            outline: none;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Full-screen WebGL canvas -->
+    <canvas class="webgl"></canvas>
+
+    <!-- Pinned Three.js r128 UMD builds (zero build step, works via file://) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        window.addEventListener('load', () => {
+            // =========================================================================
+            // 1. Base
+            // =========================================================================
+
+            // Centralized parameters for easy visual & animation tweaking
+            const PARAMS = {
+                backgroundColor: '#0a0a1f',
+                fogColor: 0x120a28,
+                fogDensity: 0.045,
+
+                // Portal shader & light colors
+                portalColorStart: '#c026d3',
+                portalColorEnd: '#ffe6ff',
+                portalLightColor: 0xd946ef,
+                portalLightIntensity: 2.2,
+
+                // Lantern colors
+                lanternCoreColor: '#ffcf66',
+                lanternLightColor: 0xffb84d,
+                lanternLightIntensity: 0.85,
+
+                // Fireflies
+                fireflyCount: 30,
+                fireflySize: 135,
+
+                // Camera & OrbitControls
+                autoRotate: true,
+                autoRotateSpeed: 0.55
+            };
+
+            const canvas = document.querySelector('canvas.webgl');
+            const scene = new THREE.Scene();
+
+            // Dark navy night sky with faint purple atmospheric fog
+            scene.background = new THREE.Color(PARAMS.backgroundColor);
+            scene.fog = new THREE.FogExp2(PARAMS.fogColor, PARAMS.fogDensity);
+
+            // Viewport dimensions
+            const sizes = {
+                width: window.innerWidth,
+                height: window.innerHeight
+            };
+
+            // Deterministic pseudo-random helper so the diorama layout is consistent
+            let seed = 4219;
+            function seededRandom() {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            }
+
+            // Key world-space light anchor points used for painterly vertex-color baking
+            const PORTAL_CENTER = new THREE.Vector3(0, 1.85, 1.55);
+            const LANTERN_POSITIONS = [
+                new THREE.Vector3(-2.1, 2.05, 0.55),
+                new THREE.Vector3(2.1, 2.05, 0.55)
+            ];
+
+            // =========================================================================
+            // 2. Textures/Materials
+            // =========================================================================
+
+            // Uniform ambient light keeps baked painterly vertex colors crisp and vibrant,
+            // while MeshLambertMaterial still receives soft dynamic glow from PointLights.
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.92);
+            scene.add(ambientLight);
+
+            const bakedMaterial = new THREE.MeshLambertMaterial({
+                vertexColors: true,
+                flatShading: true
+            });
+
+            const lanternCoreMaterial = new THREE.MeshBasicMaterial({
+                color: new THREE.Color(PARAMS.lanternCoreColor)
+            });
+
+            const crystalMaterial = new THREE.MeshBasicMaterial({
+                color: new THREE.Color('#e879f9')
+            });
+
+            /**
+             * Procedural painterly "baked" lighting helper.
+             * Converts geometry to non-indexed flat facets, evaluates world-space normals,
+             * and bakes soft magenta portal highlights, warm lantern bounce, deep indigo
+             * shadows, moonlight tint, ground AO, and subtle per-face hand-painted variation.
+             */
+            function bakePainterlyLighting(geometry, baseHex, matrix = null, options = {}) {
+                const geom = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+                geom.computeVertexNormals();
+
+                const posAttr = geom.attributes.position;
+                const normAttr = geom.attributes.normal;
+                const count = posAttr.count;
+                const colors = new Float32Array(count * 3);
+
+                const baseColor = new THREE.Color(baseHex);
+                const portalHighlight = new THREE.Color('#f472b6');
+                const portalCoreTint = new THREE.Color('#ff9ef5');
+                const lanternWarm = new THREE.Color('#ffcf7d');
+                const shadowColor = new THREE.Color('#161030');
+                const moonlightColor = new THREE.Color('#3b2f6e');
+
+                const normalMatrix = matrix ? new THREE.Matrix3().getNormalMatrix(matrix) : null;
+                const vPos = new THREE.Vector3();
+                const vNorm = new THREE.Vector3();
+                const dirToPortal = new THREE.Vector3();
+                const dirToLantern = new THREE.Vector3();
+                const faceColor = new THREE.Color();
+                const tmpColor = new THREE.Color();
+
+                const portalStrength = options.portalStrength !== undefined ? options.portalStrength : 1.0;
+                const aoStrength = options.aoStrength !== undefined ? options.aoStrength : 0.35;
+
+                // Iterate triangle by triangle for flat-shaded painterly face variation
+                for (let i = 0; i < count; i += 3) {
+                    const faceJitter = (seededRandom() - 0.5) * 0.06;
+
+                    for (let j = 0; j < 3; j++) {
+                        const idx = i + j;
+                        vPos.fromBufferAttribute(posAttr, idx);
+                        vNorm.fromBufferAttribute(normAttr, idx);
+
+                        if (matrix) {
+                            vPos.applyMatrix4(matrix);
+                            vNorm.applyMatrix3(normalMatrix).normalize();
+                        }
+
+                        // Start from base color with slight per-face hue/value shift
+                        faceColor.copy(baseColor);
+                        faceColor.offsetHSL(faceJitter * 0.25, faceJitter * 0.15, faceJitter);
+
+                        // 1. Top-down moonlight vs deep indigo underside shadow
+                        const upFactor = THREE.MathUtils.clamp(vNorm.y * 0.5 + 0.5, 0, 1);
+                        faceColor.lerp(shadowColor, (1.0 - upFactor) * 0.52);
+                        faceColor.lerp(moonlightColor, Math.max(0, vNorm.y) * 0.18);
+
+                        // 2. Soft pink/magenta highlight facing the magic portal
+                        dirToPortal.subVectors(PORTAL_CENTER, vPos);
+                        const distPortal = dirToPortal.length();
+                        dirToPortal.normalize();
+                        const portalDot = Math.max(0, vNorm.dot(dirToPortal));
+                        const portalAtten = 1.0 / (1.0 + distPortal * distPortal * 0.24);
+                        const portalGlow = THREE.MathUtils.clamp(portalDot * portalAtten * 2.35 * portalStrength, 0, 0.92);
+
+                        tmpColor.copy(portalHighlight).lerp(portalCoreTint, THREE.MathUtils.clamp(portalGlow * 0.7, 0, 1));
+                        faceColor.lerp(tmpColor, portalGlow);
+
+                        // 3. Warm golden-peach rim/bounce near the two hanging lanterns
+                        for (let l = 0; l < LANTERN_POSITIONS.length; l++) {
+                            dirToLantern.subVectors(LANTERN_POSITIONS[l], vPos);
+                            const distLantern = dirToLantern.length();
+                            dirToLantern.normalize();
+                            const lDot = Math.max(0, vNorm.dot(dirToLantern)) * 0.8 + 0.2;
+                            const lAtten = 1.0 / (1.0 + distLantern * distLantern * 0.75);
+                            const lGlow = THREE.MathUtils.clamp(lDot * lAtten * 0.85, 0, 0.55);
+                            faceColor.lerp(lanternWarm, lGlow);
+                        }
+
+                        // 4. Subtle height-based ambient occlusion near ground (y ≈ 0)
+                        if (vPos.y >= -0.05 && vPos.y < 0.45) {
+                            const ao = (1.0 - THREE.MathUtils.clamp(vPos.y / 0.45, 0, 1)) * aoStrength;
+                            faceColor.lerp(shadowColor, ao);
+                        }
+
+                        colors[idx * 3] = faceColor.r;
+                        colors[idx * 3 + 1] = faceColor.g;
+                        colors[idx * 3 + 2] = faceColor.b;
+                    }
+                }
+
+                geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                return geom;
+            }
+
+            /**
+             * Convenience builder: creates a positioned/rotated mesh and bakes its vertex colors
+             * using its world transform matrix.
+             */
+            function createBakedMesh(geometry, baseHex, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], options = {}) {
+                const dummy = new THREE.Object3D();
+                dummy.position.set(pos[0], pos[1], pos[2]);
+                dummy.rotation.set(rot[0], rot[1], rot[2]);
+                dummy.scale.set(scale[0], scale[1], scale[2]);
+                dummy.updateMatrix();
+
+                const bakedGeom = bakePainterlyLighting(geometry, baseHex, dummy.matrix, options);
+                const mesh = new THREE.Mesh(bakedGeom, bakedMaterial);
+                mesh.position.set(pos[0], pos[1], pos[2]);
+                mesh.rotation.set(rot[0], rot[1], rot[2]);
+                mesh.scale.set(scale[0], scale[1], scale[2]);
+                return mesh;
+            }
+
+            /**
+             * Jitters vertices of a geometry while keeping shared vertex positions welded
+             * so low-poly rocks and island crags stay watertight.
+             */
+            function jitterGeometry(geometry, amount) {
+                const pos = geometry.attributes.position;
+                const map = new Map();
+                for (let i = 0; i < pos.count; i++) {
+                    const key = `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`;
+                    if (!map.has(key)) {
+                        map.set(key, [
+                            (seededRandom() - 0.5) * amount,
+                            (seededRandom() - 0.5) * amount,
+                            (seededRandom() - 0.5) * amount
+                        ]);
+                    }
+                    const offset = map.get(key);
+                    pos.setXYZ(i, pos.getX(i) + offset[0], pos.getY(i) + offset[1], pos.getZ(i) + offset[2]);
+                }
+                pos.needsUpdate = true;
+                geometry.computeVertexNormals();
+                return geometry;
+            }
+
+            // =========================================================================
+            // 3. Model
+            // =========================================================================
+
+            const dioramaGroup = new THREE.Group();
+            scene.add(dioramaGroup);
+
+            // --- 3A. Floating Island Platform (top y = 0, craggy underside to y ≈ -2.6) ---
+            const islandTopGeom = new THREE.CylinderGeometry(4.0, 3.65, 0.42, 12, 1);
+            jitterGeometry(islandTopGeom, 0.16);
+            // Flatten top vertices near y = 0 for a clean playable floor
+            const topPos = islandTopGeom.attributes.position;
+            for (let i = 0; i < topPos.count; i++) {
+                if (topPos.getY(i) > 0.05) {
+                    topPos.setY(i, 0.21 + (seededRandom() - 0.5) * 0.03);
+                }
+            }
+            topPos.needsUpdate = true;
+            const islandTop = createBakedMesh(islandTopGeom, '#2d2250', [0, -0.21, 0], [0, 0.2, 0], [1, 1, 1], { aoStrength: 0.1 });
+            dioramaGroup.add(islandTop);
+
+            // Tapered craggy underside cone
+            const islandBaseGeom = new THREE.ConeGeometry(3.65, 2.35, 11, 3);
+            islandBaseGeom.rotateX(Math.PI);
+            jitterGeometry(islandBaseGeom, 0.34);
+            const islandBase = createBakedMesh(islandBaseGeom, '#1f183a', [0, -1.55, 0], [0, 0.3, 0], [1, 1, 1], { aoStrength: 0.0 });
+            dioramaGroup.add(islandBase);
+
+            // 5 small floating rock chunks hovering underneath/around the island rim
+            const floatingRocks = [];
+            const floatingSpecs = [
+                { pos: [-3.9, -0.85, -1.4], scale: [0.42, 0.32, 0.38], speed: 0.9, phase: 0.2 },
+                { pos: [3.8, -1.1, 1.3], scale: [0.48, 0.36, 0.42], speed: 0.75, phase: 1.7 },
+                { pos: [-2.4, -1.9, 2.5], scale: [0.35, 0.28, 0.32], speed: 1.1, phase: 3.1 },
+                { pos: [2.2, -1.75, -2.6], scale: [0.38, 0.30, 0.34], speed: 0.85, phase: 4.4 },
+                { pos: [0.3, -2.85, -0.4], scale: [0.32, 0.44, 0.30], speed: 1.0, phase: 2.3 }
+            ];
+            floatingSpecs.forEach((spec) => {
+                const rockGeom = jitterGeometry(new THREE.DodecahedronGeometry(1, 0), 0.25);
+                const rockMesh = createBakedMesh(rockGeom, '#261e45', spec.pos, [seededRandom(), seededRandom(), seededRandom()], spec.scale, { aoStrength: 0 });
+                dioramaGroup.add(rockMesh);
+                floatingRocks.push({ mesh: rockMesh, baseY: spec.pos[1], speed: spec.speed, phase: spec.phase });
+            });
+
+            // --- 3B. Tall Stone Portal Archway (at z = 1.6, centered x = 0, facing -Z) ---
+            const archZ = 1.6;
+            const stoneColor = '#3f365c';
+            const stoneDark = '#302849';
+
+            // Raised stone threshold pad
+            const thresholdPad = createBakedMesh(
+                jitterGeometry(new THREE.BoxGeometry(3.5, 0.36, 1.35, 2, 1, 2), 0.05),
+                stoneDark,
+                [0, 0.18, archZ],
+                [0, 0, 0]
+            );
+            dioramaGroup.add(thresholdPad);
+
+            // Pillar plinths on left and right
+            [-1.38, 1.38].forEach((xPos) => {
+                const plinth = createBakedMesh(
+                    jitterGeometry(new THREE.BoxGeometry(0.76, 0.52, 0.82), 0.04),
+                    stoneDark,
+                    [xPos, 0.54, archZ]
+                );
+                dioramaGroup.add(plinth);
+            });
+
+            // Procedurally stacked low-poly stone blocks forming an octagonal/arched frame
+            // Inner opening radius ≈ 1.15 centered at (0, 1.85, 1.6)
+            const archCenterY = 1.85;
+            const archRadius = 1.42;
+            const archBlockCount = 11; // From lower-left up and over to lower-right
+            for (let i = 0; i < archBlockCount; i++) {
+                const t = i / (archBlockCount - 1);
+                // Angle from -0.22*PI (lower right) through PI/2 (top keystone) to 1.22*PI (lower left)
+                const angle = THREE.MathUtils.lerp(-0.18 * Math.PI, 1.18 * Math.PI, t);
+                const bx = Math.cos(angle) * archRadius;
+                const by = archCenterY + Math.sin(angle) * archRadius;
+                const isKeystone = i === Math.floor(archBlockCount / 2);
+
+                const w = isKeystone ? 0.62 : 0.56 + (seededRandom() - 0.5) * 0.06;
+                const h = isKeystone ? 0.68 : 0.54 + (seededRandom() - 0.5) * 0.06;
+                const d = isKeystone ? 0.68 : 0.58 + (seededRandom() - 0.5) * 0.06;
+
+                const blockGeom = jitterGeometry(new THREE.BoxGeometry(w, h, d), 0.045);
+                const block = createBakedMesh(
+                    blockGeom,
+                    isKeystone ? '#4b406e' : stoneColor,
+                    [bx, by, archZ + (seededRandom() - 0.5) * 0.04],
+                    [0, 0, angle - Math.PI * 0.5 + (seededRandom() - 0.5) * 0.06]
+                );
+                dioramaGroup.add(block);
+            }
+
+            // Side vertical pillar blocks connecting plinths to the arch springings
+            [-1.36, 1.36].forEach((xPos) => {
+                const lowerBlock = createBakedMesh(
+                    jitterGeometry(new THREE.BoxGeometry(0.62, 0.68, 0.64), 0.04),
+                    stoneColor,
+                    [xPos, 1.05, archZ],
+                    [0, (seededRandom() - 0.5) * 0.08, (seededRandom() - 0.5) * 0.04]
+                );
+                dioramaGroup.add(lowerBlock);
+            });
+
+            // --- 3C. Short Flight of Stone Steps (leading from -Z up to portal threshold +Z) ---
+            const stepsConfig = [
+                { z: 0.72, y: 0.24, w: 2.35, h: 0.22, d: 0.58, slabs: 3 },
+                { z: 0.16, y: 0.14, w: 2.65, h: 0.20, d: 0.58, slabs: 4 },
+                { z: -0.40, y: 0.06, w: 2.95, h: 0.16, d: 0.56, slabs: 4 }
+            ];
+            stepsConfig.forEach((step) => {
+                const slabWidth = step.w / step.slabs;
+                for (let s = 0; s < step.slabs; s++) {
+                    const sx = -step.w * 0.5 + slabWidth * (s + 0.5) + (seededRandom() - 0.5) * 0.04;
+                    const sy = step.y + (seededRandom() - 0.5) * 0.025;
+                    const sz = step.z + (seededRandom() - 0.5) * 0.05;
+                    const slabGeom = jitterGeometry(
+                        new THREE.BoxGeometry(slabWidth - 0.05, step.h, step.d),
+                        0.035
+                    );
+                    const slab = createBakedMesh(
+                        slabGeom,
+                        s % 2 === 0 ? '#423861' : '#382f54',
+                        [sx, sy, sz],
+                        [(seededRandom() - 0.5) * 0.03, (seededRandom() - 0.5) * 0.05, (seededRandom() - 0.5) * 0.02]
+                    );
+                    dioramaGroup.add(slab);
+                }
+            });
+
+            // --- 3D. Rustic Wooden Benches & Split-Rail Fence Pieces (deep red-magenta wood) ---
+            const woodMain = '#6b2747';
+            const woodDark = '#4e1b35';
+
+            // Helper to build a rustic low-poly wooden fence section
+            function addWoodenFence(x, z, rotY) {
+                const fenceGroup = new THREE.Group();
+                fenceGroup.position.set(x, 0, z);
+                fenceGroup.rotation.y = rotY;
+                fenceGroup.updateMatrixWorld(true);
+
+                // Two vertical fence posts
+                [-0.75, 0.75].forEach((px, idx) => {
+                    const postGeom = jitterGeometry(new THREE.BoxGeometry(0.14, 0.88, 0.14), 0.02);
+                    const worldMat = new THREE.Matrix4().compose(
+                        new THREE.Vector3(px, 0.42, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY).add(new THREE.Vector3(x, 0, z)),
+                        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, idx === 0 ? 0.05 : -0.06)),
+                        new THREE.Vector3(1, 1, 1)
+                    );
+                    const mesh = new THREE.Mesh(bakePainterlyLighting(postGeom, woodDark, worldMat), bakedMaterial);
+                    mesh.position.set(px, 0.42, 0);
+                    mesh.rotation.z = idx === 0 ? 0.05 : -0.06;
+                    fenceGroup.add(mesh);
+                });
+
+                // Two horizontal split rails
+                [0.34, 0.66].forEach((ry, idx) => {
+                    const railGeom = jitterGeometry(new THREE.BoxGeometry(1.75, 0.11, 0.09), 0.02);
+                    const worldMat = new THREE.Matrix4().compose(
+                        new THREE.Vector3(0, ry, 0.04).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY).add(new THREE.Vector3(x, 0, z)),
+                        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, idx === 0 ? -0.02 : 0.03)),
+                        new THREE.Vector3(1, 1, 1)
+                    );
+                    const mesh = new THREE.Mesh(bakePainterlyLighting(railGeom, woodMain, worldMat), bakedMaterial);
+                    mesh.position.set(0, ry, 0.04);
+                    mesh.rotation.z = idx === 0 ? -0.02 : 0.03;
+                    fenceGroup.add(mesh);
+                });
+
+                dioramaGroup.add(fenceGroup);
+            }
+
+            // Helper to build a rustic low-poly wooden bench
+            function addWoodenBench(x, z, rotY) {
+                const benchGroup = new THREE.Group();
+                benchGroup.position.set(x, 0, z);
+                benchGroup.rotation.y = rotY;
+
+                // Bench legs
+                [-0.55, 0.55].forEach((lx) => {
+                    const legGeom = jitterGeometry(new THREE.BoxGeometry(0.16, 0.36, 0.42), 0.02);
+                    const worldMat = new THREE.Matrix4().compose(
+                        new THREE.Vector3(lx, 0.18, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY).add(new THREE.Vector3(x, 0, z)),
+                        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, 0)),
+                        new THREE.Vector3(1, 1, 1)
+                    );
+                    const leg = new THREE.Mesh(bakePainterlyLighting(legGeom, woodDark, worldMat), bakedMaterial);
+                    leg.position.set(lx, 0.18, 0);
+                    benchGroup.add(leg);
+                });
+
+                // Bench seat plank
+                const seatGeom = jitterGeometry(new THREE.BoxGeometry(1.52, 0.1, 0.48), 0.02);
+                const seatMat = new THREE.Matrix4().compose(
+                    new THREE.Vector3(0, 0.39, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY).add(new THREE.Vector3(x, 0, z)),
+                    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, 0.01)),
+                    new THREE.Vector3(1, 1, 1)
+                );
+                const seat = new THREE.Mesh(bakePainterlyLighting(seatGeom, woodMain, seatMat), bakedMaterial);
+                seat.position.set(0, 0.39, 0);
+                seat.rotation.z = 0.01;
+                benchGroup.add(seat);
+
+                dioramaGroup.add(benchGroup);
+            }
+
+            // Place benches & fence pieces naturally around the steps
+            addWoodenFence(-2.35, -0.95, 0.55);
+            addWoodenBench(2.15, -1.05, -0.52);
+            addWoodenFence(2.65, 1.15, -1.15);
+
+            // --- 3E. Wooden Lantern Posts (one on each side of the portal) ---
+            const lanternLights = [];
+            function addLanternPost(side) {
+                const px = side * 2.1;
+                const pz = 0.6;
+                const lean = -side * 0.05;
+
+                // Main vertical rustic wooden post
+                const post = createBakedMesh(
+                    jitterGeometry(new THREE.BoxGeometry(0.18, 2.55, 0.18), 0.025),
+                    woodDark,
+                    [px, 1.25, pz],
+                    [0.03, 0, lean]
+                );
+                dioramaGroup.add(post);
+
+                // Overhanging cross-arm pointing slightly inward/forward
+                const armX = px - side * 0.26;
+                const arm = createBakedMesh(
+                    jitterGeometry(new THREE.BoxGeometry(0.75, 0.13, 0.13), 0.02),
+                    woodMain,
+                    [armX, 2.38, pz - 0.04],
+                    [0, side * 0.12, side * 0.04]
+                );
+                dioramaGroup.add(arm);
+
+                // Diagonal brace
+                const brace = createBakedMesh(
+                    new THREE.BoxGeometry(0.45, 0.09, 0.09),
+                    woodDark,
+                    [px - side * 0.15, 2.15, pz - 0.02],
+                    [0, 0, side * 0.78]
+                );
+                dioramaGroup.add(brace);
+
+                // Hanging chain/hook
+                const lx = px - side * 0.45;
+                const lz = pz - 0.06;
+                const chain = createBakedMesh(
+                    new THREE.CylinderGeometry(0.02, 0.02, 0.24, 5),
+                    '#1e1833',
+                    [lx, 2.22, lz]
+                );
+                dioramaGroup.add(chain);
+
+                // Lantern cap & base
+                const cap = createBakedMesh(
+                    new THREE.ConeGeometry(0.19, 0.14, 4),
+                    '#221a38',
+                    [lx, 2.10, lz],
+                    [0, Math.PI * 0.25, 0]
+                );
+                dioramaGroup.add(cap);
+
+                const base = createBakedMesh(
+                    new THREE.BoxGeometry(0.24, 0.06, 0.24),
+                    '#221a38',
+                    [lx, 1.78, lz],
+                    [0, Math.PI * 0.25, 0]
+                );
+                dioramaGroup.add(base);
+
+                // Warm glowing inner core
+                const core = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.17, 0.24, 0.17),
+                    lanternCoreMaterial
+                );
+                core.position.set(lx, 1.94, lz);
+                core.rotation.y = Math.PI * 0.25;
+                dioramaGroup.add(core);
+
+                // Subtle warm PointLight for gentle golden accent on posts & ground
+                const lLight = new THREE.PointLight(PARAMS.lanternLightColor, PARAMS.lanternLightIntensity, 4.2, 2.0);
+                lLight.position.set(lx, 1.92, lz);
+                scene.add(lLight);
+                lanternLights.push(lLight);
+            }
+
+            addLanternPost(-1);
+            addLanternPost(1);
+
+            // --- 3F. Scattered Low-Poly Rocks, Boulders & Tiny Crystal Shards ---
+            const rockPlacements = [
+                { pos: [-2.6, 0.18, 1.7], scale: [0.55, 0.42, 0.48], hex: '#352b52' },
+                { pos: [2.5, 0.22, 1.85], scale: [0.62, 0.48, 0.52], hex: '#3b3059' },
+                { pos: [-1.85, 0.12, 2.3], scale: [0.38, 0.28, 0.35], hex: '#2e2547' },
+                { pos: [1.75, 0.14, 2.45], scale: [0.42, 0.30, 0.38], hex: '#342952' },
+                { pos: [-3.1, 0.12, 0.35], scale: [0.44, 0.32, 0.40], hex: '#2c2345' },
+                { pos: [3.15, 0.15, -0.25], scale: [0.48, 0.35, 0.42], hex: '#32284d' },
+                { pos: [-1.45, 0.08, -1.65], scale: [0.28, 0.20, 0.26], hex: '#392e57' },
+                { pos: [1.35, 0.07, -1.95], scale: [0.24, 0.18, 0.22], hex: '#33294f' },
+                { pos: [-0.85, 0.06, -2.55], scale: [0.32, 0.22, 0.30], hex: '#2d2447' },
+                { pos: [0.65, 0.05, -2.75], scale: [0.22, 0.15, 0.20], hex: '#382d54' },
+                { pos: [-2.75, 0.08, -1.95], scale: [0.34, 0.24, 0.32], hex: '#2a2142' },
+                { pos: [2.75, 0.09, -1.85], scale: [0.36, 0.26, 0.30], hex: '#30264a' }
+            ];
+
+            rockPlacements.forEach((r, idx) => {
+                const geom = idx % 2 === 0
+                    ? jitterGeometry(new THREE.IcosahedronGeometry(1, 0), 0.22)
+                    : jitterGeometry(new THREE.DodecahedronGeometry(1, 0), 0.22);
+                const rock = createBakedMesh(
+                    geom,
+                    r.hex,
+                    r.pos,
+                    [seededRandom() * Math.PI, seededRandom() * Math.PI, seededRandom() * Math.PI],
+                    r.scale
+                );
+                dioramaGroup.add(rock);
+            });
+
+            // A few tiny stylized low-poly glowing magenta crystal shards near the archway
+            const crystalSpecs = [
+                { pos: [-1.95, 0.16, 1.35], rot: [0.15, 0.4, 0.25], scale: [0.09, 0.28, 0.09] },
+                { pos: [-1.82, 0.12, 1.25], rot: [-0.1, 1.1, -0.2], scale: [0.07, 0.20, 0.07] },
+                { pos: [1.92, 0.16, 1.42], rot: [0.1, -0.5, -0.22], scale: [0.08, 0.26, 0.08] }
+            ];
+            crystalSpecs.forEach((c) => {
+                const shard = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), crystalMaterial);
+                shard.position.set(c.pos[0], c.pos[1], c.pos[2]);
+                shard.rotation.set(c.rot[0], c.rot[1], c.rot[2]);
+                shard.scale.set(c.scale[0], c.scale[1], c.scale[2]);
+                dioramaGroup.add(shard);
+            });
+
+            // =========================================================================
+            // 4. Portal
+            // =========================================================================
+
+            // Vertex shader: passes UV coordinates to fragment shader
+            const portalVertexShader = /* glsl */ `
+                varying vec2 vUv;
+
+                void main() {
+                    vec4 modelPosition = modelMatrix * vec4(position, 1.0);
+                    vec4 viewPosition = viewMatrix * modelPosition;
+                    vec4 projectionPosition = projectionMatrix * viewPosition;
+
+                    gl_Position = projectionPosition;
+                    vUv = uv;
+                }
+            `;
+
+            // Fragment shader: swirling, layered 3D Perlin noise (cnoise) magic vortex
+            const portalFragmentShader = /* glsl */ `
+                uniform float uTime;
+                uniform vec3 uColorStart;
+                uniform vec3 uColorEnd;
+
+                varying vec2 vUv;
+
+                // Classic 3D Perlin Noise by Stefan Gustavson
+                vec4 permute(vec4 x) {
+                    return mod(((x * 34.0) + 1.0) * x, 289.0);
+                }
+                vec4 taylorInvSqrt(vec4 r) {
+                    return 1.79284291400159 - 0.85373472095314 * r;
+                }
+                vec3 fade(vec3 t) {
+                    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+                }
+
+                float cnoise(vec3 P) {
+                    vec3 Pi0 = floor(P);
+                    vec3 Pi1 = Pi0 + vec3(1.0);
+                    Pi0 = mod(Pi0, 289.0);
+                    Pi1 = mod(Pi1, 289.0);
+                    vec3 Pf0 = fract(P);
+                    vec3 Pf1 = Pf0 - vec3(1.0);
+                    vec4 ix = vec4(Pi0.x, Pi1.x, Pi0.x, Pi1.x);
+                    vec4 iy = vec4(Pi0.yy, Pi1.yy);
+                    vec4 iz0 = Pi0.zzzz;
+                    vec4 iz1 = Pi1.zzzz;
+
+                    vec4 ixy = permute(permute(ix) + iy);
+                    vec4 ixy0 = permute(ixy + iz0);
+                    vec4 ixy1 = permute(ixy + iz1);
+
+                    vec4 gx0 = ixy0 / 7.0;
+                    vec4 gy0 = fract(floor(gx0) / 7.0) - 0.5;
+                    gx0 = fract(gx0);
+                    vec4 gz0 = vec4(0.5) - abs(gx0) - abs(gy0);
+                    vec4 sz0 = step(gz0, vec4(0.0));
+                    gx0 -= sz0 * (step(0.0, gx0) - 0.5);
+                    gy0 -= sz0 * (step(0.0, gy0) - 0.5);
+
+                    vec4 gx1 = ixy1 / 7.0;
+                    vec4 gy1 = fract(floor(gx1) / 7.0) - 0.5;
+                    gx1 = fract(gx1);
+                    vec4 gz1 = vec4(0.5) - abs(gx1) - abs(gy1);
+                    vec4 sz1 = step(gz1, vec4(0.0));
+                    gx1 -= sz1 * (step(0.0, gx1) - 0.5);
+                    gy1 -= sz1 * (step(0.0, gy1) - 0.5);
+
+                    vec3 g000 = vec3(gx0.x, gy0.x, gz0.x);
+                    vec3 g100 = vec3(gx0.y, gy0.y, gz0.y);
+                    vec3 g010 = vec3(gx0.z, gy0.z, gz0.z);
+                    vec3 g110 = vec3(gx0.w, gy0.w, gz0.w);
+                    vec3 g001 = vec3(gx1.x, gy1.x, gz1.x);
+                    vec3 g101 = vec3(gx1.y, gy1.y, gz1.y);
+                    vec3 g011 = vec3(gx1.z, gy1.z, gz1.z);
+                    vec3 g111 = vec3(gx1.w, gy1.w, gz1.w);
+
+                    vec4 norm0 = taylorInvSqrt(vec4(dot(g000, g000), dot(g010, g010), dot(g100, g100), dot(g110, g110)));
+                    g000 *= norm0.x;
+                    g010 *= norm0.y;
+                    g100 *= norm0.z;
+                    g110 *= norm0.w;
+                    vec4 norm1 = taylorInvSqrt(vec4(dot(g001, g001), dot(g011, g011), dot(g101, g101), dot(g111, g111)));
+                    g001 *= norm1.x;
+                    g011 *= norm1.y;
+                    g101 *= norm1.z;
+                    g111 *= norm1.w;
+
+                    float n000 = dot(g000, Pf0);
+                    float n100 = dot(g100, vec3(Pf1.x, Pf0.yz));
+                    float n010 = dot(g010, vec3(Pf0.x, Pf1.y, Pf0.z));
+                    float n110 = dot(g110, vec3(Pf1.xy, Pf0.z));
+                    float n001 = dot(g001, vec3(Pf0.xy, Pf1.z));
+                    float n101 = dot(g101, vec3(Pf1.x, Pf0.y, Pf1.z));
+                    float n011 = dot(g011, vec3(Pf0.x, Pf1.yz));
+                    float n111 = dot(g111, Pf1);
+
+                    vec3 fade_xyz = fade(Pf0);
+                    vec4 n_z = mix(vec4(n000, n100, n010, n110), vec4(n001, n101, n011, n111), fade_xyz.z);
+                    vec2 n_yz = mix(n_z.xy, n_z.zw, fade_xyz.y);
+                    float n_xyz = mix(n_yz.x, n_yz.y, fade_xyz.x);
+                    return 2.2 * n_xyz;
+                }
+
+                void main() {
+                    // Centered coordinates & radial distance
+                    vec2 centeredUv = vUv - 0.5;
+                    float dist = length(centeredUv) * 2.0;
+
+                    // Swirling angular rotation around portal center
+                    float angle = atan(centeredUv.y, centeredUv.x);
+                    float swirl = angle + (1.0 - dist) * 2.2 - uTime * 0.45;
+                    vec2 swirledUv = vec2(cos(swirl), sin(swirl)) * dist * 0.5 + 0.5;
+
+                    // Layer 1: primary UV displacement
+                    vec2 displacedUv = swirledUv + cnoise(vec3(swirledUv * 4.5, uTime * 0.22)) * 0.16;
+
+                    // Layer 2: domain-warped turbulent noise
+                    float n1 = cnoise(vec3(displacedUv * 5.0, uTime * 0.28));
+
+                    // Layer 3: fine bright energy streaks
+                    float n2 = cnoise(vec3(displacedUv * 9.5 + n1 * 0.45, uTime * 0.42));
+
+                    float strength = n1 * 0.65 + n2 * 0.35;
+
+                    // Intense bright glowing ring near the outer edge
+                    float outerGlow = smoothstep(0.62, 0.94, dist) * 1.15;
+                    // Brighter, whiter converging streaks toward the center
+                    float centerGlow = (1.0 - smoothstep(0.0, 0.68, dist)) * 0.65;
+
+                    strength += outerGlow + centerGlow;
+                    strength = clamp(strength * 0.72 + 0.28, 0.0, 1.0);
+
+                    // Mix deep magenta with near-white pink-white
+                    vec3 color = mix(uColorStart, uColorEnd, smoothstep(0.15, 0.95, strength));
+
+                    // Smooth circular feathering at the very edge
+                    float alpha = 1.0 - smoothstep(0.92, 1.0, dist);
+                    if (alpha < 0.01) discard;
+
+                    gl_FragColor = vec4(color, alpha);
+                }
+            `;
+
+            const portalMaterial = new THREE.ShaderMaterial({
+                vertexShader: portalVertexShader,
+                fragmentShader: portalFragmentShader,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uColorStart: { value: new THREE.Color(PARAMS.portalColorStart) },
+                    uColorEnd: { value: new THREE.Color(PARAMS.portalColorEnd) }
+                },
+                transparent: true,
+                side: THREE.DoubleSide
+            });
+
+            // Circular portal mesh centered inside the stone archway, facing -Z
+            const portalMesh = new THREE.Mesh(new THREE.CircleGeometry(1.12, 48), portalMaterial);
+            portalMesh.position.set(0, 1.85, archZ);
+            portalMesh.rotation.y = Math.PI;
+            scene.add(portalMesh);
+
+            // Portal PointLight placed in front of the portal to cast magenta glow on steps & benches
+            const portalLight = new THREE.PointLight(
+                PARAMS.portalLightColor,
+                PARAMS.portalLightIntensity,
+                7.5,
+                1.8
+            );
+            portalLight.position.set(0, 1.5, 0.7);
+            scene.add(portalLight);
+
+            // =========================================================================
+            // 5. Fireflies
+            // =========================================================================
+
+            // Vertex shader: gentle bobbing & horizontal drift with perspective size attenuation
+            const firefliesVertexShader = /* glsl */ `
+                uniform float uTime;
+                uniform float uPixelRatio;
+                uniform float uSize;
+
+                attribute float aScale;
+
+                void main() {
+                    vec4 modelPosition = modelMatrix * vec4(position, 1.0);
+
+                    // Vertical bobbing and subtle x/z drift
+                    modelPosition.y += sin(uTime + modelPosition.x * 100.0) * aScale * 0.2;
+                    modelPosition.x += cos(uTime * 0.6 + modelPosition.z * 50.0) * aScale * 0.12;
+                    modelPosition.z += sin(uTime * 0.5 + modelPosition.y * 50.0) * aScale * 0.12;
+
+                    vec4 viewPosition = viewMatrix * modelPosition;
+                    vec4 projectionPosition = projectionMatrix * viewPosition;
+
+                    gl_Position = projectionPosition;
+                    gl_PointSize = uSize * aScale * uPixelRatio;
+                    gl_PointSize *= (1.0 / -viewPosition.z);
+                }
+            `;
+
+            // Fragment shader: soft warm yellow-white circular glow
+            const firefliesFragmentShader = /* glsl */ `
+                void main() {
+                    float distanceToCenter = distance(gl_PointCoord, vec2(0.5));
+                    float strength = clamp(0.05 / distanceToCenter - 0.1, 0.0, 1.0);
+
+                    gl_FragColor = vec4(1.0, 0.95, 0.72, strength);
+                }
+            `;
+
+            const fireflyCount = PARAMS.fireflyCount;
+            const firefliesGeometry = new THREE.BufferGeometry();
+            const positionArray = new Float32Array(fireflyCount * 3);
+            const scaleArray = new Float32Array(fireflyCount);
+
+            for (let i = 0; i < fireflyCount; i++) {
+                positionArray[i * 3 + 0] = (Math.random() - 0.5) * 8.0; // x in [-4, 4]
+                positionArray[i * 3 + 1] = Math.random() * 3.0;         // y in [0, 3]
+                positionArray[i * 3 + 2] = (Math.random() - 0.5) * 8.0; // z in [-4, 4]
+                scaleArray[i] = 0.3 + Math.random() * 0.7;              // 0.3 to 1.0
+            }
+
+            firefliesGeometry.setAttribute('position', new THREE.BufferAttribute(positionArray, 3));
+            firefliesGeometry.setAttribute('aScale', new THREE.BufferAttribute(scaleArray, 1));
+
+            const firefliesMaterial = new THREE.ShaderMaterial({
+                vertexShader: firefliesVertexShader,
+                fragmentShader: firefliesFragmentShader,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+                    uSize: { value: PARAMS.fireflySize }
+                },
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            const fireflies = new THREE.Points(firefliesGeometry, firefliesMaterial);
+            scene.add(fireflies);
+
+            // =========================================================================
+            // 6. Camera
+            // =========================================================================
+
+            const camera = new THREE.PerspectiveCamera(45, sizes.width / sizes.height, 0.1, 100);
+            camera.position.set(4, 2, -4);
+            camera.lookAt(0, 1.4, 0.8);
+            scene.add(camera);
+
+            // OrbitControls with damping, slow showcase auto-rotate, and clamped polar angle
+            const controls = new THREE.OrbitControls(camera, canvas);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.autoRotate = PARAMS.autoRotate;
+            controls.autoRotateSpeed = PARAMS.autoRotateSpeed;
+            controls.target.set(0, 1.35, 0.6);
+            controls.maxPolarAngle = Math.PI * 0.48;
+            controls.minDistance = 2.8;
+            controls.maxDistance = 12;
+            controls.update();
+
+            // =========================================================================
+            // 7. Renderer
+            // =========================================================================
+
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true
+            });
+            renderer.setSize(sizes.width, sizes.height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setClearColor(PARAMS.backgroundColor);
+
+            // Responsive resize handler
+            window.addEventListener('resize', () => {
+                sizes.width = window.innerWidth;
+                sizes.height = window.innerHeight;
+
+                camera.aspect = sizes.width / sizes.height;
+                camera.updateProjectionMatrix();
+
+                renderer.setSize(sizes.width, sizes.height);
+                const pixelRatio = Math.min(window.devicePixelRatio, 2);
+                renderer.setPixelRatio(pixelRatio);
+
+                // Keep firefly point sizes consistent across DPI changes
+                firefliesMaterial.uniforms.uPixelRatio.value = pixelRatio;
+            });
+
+            // =========================================================================
+            // 8. Animate
+            // =========================================================================
+
+            const clock = new THREE.Clock();
+
+            const tick = () => {
+                const elapsedTime = clock.getElapsedTime();
+
+                // Update shader time uniforms
+                portalMaterial.uniforms.uTime.value = elapsedTime;
+                firefliesMaterial.uniforms.uTime.value = elapsedTime;
+
+                // Subtle breathing pulse on the portal PointLight
+                portalLight.intensity = PARAMS.portalLightIntensity + Math.sin(elapsedTime * 2.1) * 0.25;
+
+                // Gentle warm flicker on the two hanging lanterns
+                lanternLights[0].intensity = PARAMS.lanternLightIntensity + Math.sin(elapsedTime * 5.3) * 0.06;
+                lanternLights[1].intensity = PARAMS.lanternLightIntensity + Math.cos(elapsedTime * 4.7 + 1.2) * 0.06;
+
+                // Subtle hover motion for the floating underside rock chunks
+                for (let i = 0; i < floatingRocks.length; i++) {
+                    const fr = floatingRocks[i];
+                    fr.mesh.position.y = fr.baseY + Math.sin(elapsedTime * fr.speed + fr.phase) * 0.08;
+                }
+
+                // Update OrbitControls and render
+                controls.update();
+                renderer.render(scene, camera);
+
+                window.requestAnimationFrame(tick);
+            };
+
+            tick();
+        });
+    </script>
+</body>
+</html>

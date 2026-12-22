@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Howrah Bridge — Generative Code-Art Fireworks</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      font-family: 'Courier New', Consolas, Monaco, 'Liberation Mono', monospace;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000000;
+      cursor: crosshair;
+    }
+
+    /* Compact Top-Right Interactive HUD */
+    #hud-controls {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      max-width: calc(100vw - 20px);
+      pointer-events: none;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: rgba(8, 10, 16, 0.78);
+      color: #ffd36b;
+      border: 1px solid rgba(255, 211, 107, 0.36);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-family: 'Courier New', Consolas, Monaco, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 211, 107, 0.14);
+      border-color: rgba(255, 211, 107, 0.78);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.active {
+      color: #34f5ff;
+      border-color: rgba(52, 245, 255, 0.75);
+      background: rgba(8, 24, 34, 0.85);
+    }
+
+    .hud-btn.accent {
+      color: #ff6b8a;
+      border-color: rgba(255, 107, 138, 0.5);
+    }
+
+    .hud-btn.accent:hover {
+      background: rgba(255, 68, 102, 0.16);
+      border-color: rgba(255, 107, 138, 0.88);
+    }
+
+    .hud-btn.recording {
+      color: #ff4466;
+      border-color: rgba(255, 68, 102, 0.9);
+      background: rgba(45, 8, 16, 0.88);
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 68, 102, 0); }
+      50% { box-shadow: 0 0 12px rgba(255, 68, 102, 0.6); }
+    }
+
+    /* Compact Floating Sky-Writing Input Bar */
+    #sky-text-bar {
+      position: fixed;
+      top: 50px;
+      right: 10px;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(10, 12, 18, 0.9);
+      border: 1px solid rgba(255, 211, 107, 0.48);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    #sky-text-bar.open {
+      display: flex;
+    }
+
+    #sky-text-input {
+      width: 132px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffd36b;
+      border: 1px solid rgba(255, 211, 107, 0.34);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-family: 'Courier New', Consolas, Monaco, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #sky-text-input:focus {
+      border-color: rgba(255, 211, 107, 0.9);
+    }
+
+    /* Dark macOS-Style Code Overlay (Non-blocking body, clickable titlebar) */
+    #code-window {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(500px, calc(100vw - 24px));
+      z-index: 20;
+      pointer-events: none;
+      background: rgba(10, 12, 18, 0.72);
+      border: 1px solid rgba(255, 211, 107, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    #code-titlebar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 11px;
+      background: rgba(20, 24, 34, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    .mac-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mac-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .dot-r { background: #ff5f56; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #27c93f; }
+
+    .code-title {
+      font-size: 11px;
+      color: rgba(235, 240, 255, 0.82);
+      letter-spacing: 0.04em;
+    }
+
+    #code-toggle-hint {
+      font-size: 9.5px;
+      color: rgba(255, 211, 107, 0.68);
+      letter-spacing: 0.05em;
+    }
+
+    #code-body {
+      padding: 8px 12px 10px;
+      font-size: 11px;
+      line-height: 1.48;
+      color: #d8e2ff;
+      white-space: pre;
+      overflow: hidden;
+      min-height: 98px;
+      max-height: 122px;
+      transition: max-height 0.22s ease, min-height 0.22s ease, padding 0.22s ease;
+    }
+
+    #code-window.collapsed #code-body {
+      min-height: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .code-line {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .code-ln {
+      display: inline-block;
+      width: 24px;
+      color: rgba(145, 162, 196, 0.42);
+      margin-right: 6px;
+      text-align: right;
+    }
+
+    .cursor-caret {
+      display: inline-block;
+      width: 6px;
+      height: 11px;
+      background: #ffd36b;
+      vertical-align: -1px;
+      margin-left: 2px;
+      animation: caretBlink 0.75s step-end infinite;
+    }
+
+    @keyframes caretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Syntax Highlighting Tokens */
+    .tok-kw { color: #c792ea; }
+    .tok-fn { color: #82aaff; }
+    .tok-const { color: #ffd36b; }
+    .tok-num { color: #f78c6c; }
+    .tok-str { color: #c3e88d; }
+    .tok-cm { color: #677694; font-style: italic; }
+
+    @media (max-width: 600px) {
+      #hud-controls {
+        top: 8px;
+        right: 8px;
+        gap: 4px;
+      }
+      .hud-btn {
+        padding: 5px 7px;
+        font-size: 9.5px;
+      }
+      #sky-text-bar {
+        top: 68px;
+        right: 8px;
+      }
+      #code-window {
+        bottom: 10px;
+        width: calc(100vw - 18px);
+      }
+      #code-body {
+        font-size: 10px;
+        min-height: 86px;
+        max-height: 106px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- Interactive Controls HUD -->
+  <div id="hud-controls">
+    <button id="theme-toggle" class="hud-btn" type="button" aria-label="Switch Bridge Lighting Theme">THEME: CLASSIC</button>
+    <button id="brush-toggle" class="hud-btn" type="button" aria-label="Select Firework Brush">BRUSH: AUTO</button>
+    <button id="say-btn" class="hud-btn" type="button" aria-label="Sky-Write Custom Text">SAY</button>
+    <button id="slowmo-toggle" class="hud-btn" type="button" aria-label="Toggle Slow Motion">SLOW-MO</button>
+    <button id="finale-btn" class="hud-btn accent" type="button" aria-label="Launch Finale">FINALE</button>
+    <button id="mic-toggle" class="hud-btn" type="button" aria-label="Toggle Mic Beat Mode">MIC: OFF</button>
+    <button id="rec-toggle" class="hud-btn" type="button" aria-label="Record Video Clip">REC</button>
+    <button id="snap-btn" class="hud-btn" type="button" aria-label="Save Snapshot">SNAP</button>
+    <button id="sound-toggle" class="hud-btn" type="button" aria-label="Toggle Sound">SOUND: OFF</button>
+  </div>
+
+  <!-- Floating Sky-Writing Word Input -->
+  <div id="sky-text-bar">
+    <input id="sky-text-input" type="text" maxlength="12" value="KOLKATA" placeholder="TYPE WORD" aria-label="Sky Writing Word" />
+    <button id="sky-text-fire" class="hud-btn active" type="button">FIRE</button>
+    <button id="sky-text-close" class="hud-btn" type="button">X</button>
+  </div>
+
+  <!-- Non-Blocking macOS Code Overlay -->
+  <div id="code-window" aria-hidden="true">
+    <div id="code-titlebar" title="Tap to minimize or expand">
+      <div class="mac-dots">
+        <span class="mac-dot dot-r"></span>
+        <span class="mac-dot dot-y"></span>
+        <span class="mac-dot dot-g"></span>
+      </div>
+      <div class="code-title">fireworks.py — howrah_bridge</div>
+      <div id="code-toggle-hint">MINIMIZE</div>
+    </div>
+    <div id="code-body"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CANVAS SETUP, COLOR PALETTE & THEMES
+      // =========================================================================
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const FONT_FAMILY = "'Courier New', Consolas, Monaco, monospace";
+      let W = 0;
+      let H = 0;
+      let dpr = 1;
+      let fontSize = 11;
+      let sceneReady = false;
+      let deckY = 0;
+      let towerHeight = 0;
+      let waterTop = 0;
+      let waterBottom = 0;
+
+      const PALETTE = {
+        gold: '#ffd36b',
+        cream: '#fff4cf',
+        amber: '#ff9e2c',
+        red: '#ff3b5c',
+        blue: '#3b8eff',
+        green: '#34ff8a',
+        magenta: '#ff3be0',
+        purple: '#b86bff',
+        cyan: '#34f5ff',
+        white: '#ffffff'
+      };
+
+      const HEX_TO_RGB = {
+        '#ffd36b': [255, 211, 107],
+        '#fff4cf': [255, 244, 207],
+        '#ff9e2c': [255, 158, 44],
+        '#ff3b5c': [255, 59, 92],
+        '#3b8eff': [59, 142, 255],
+        '#34ff8a': [52, 255, 138],
+        '#ff3be0': [255, 59, 224],
+        '#b86bff': [184, 107, 255],
+        '#34f5ff': [52, 245, 255],
+        '#ffffff': [255, 255, 255]
+      };
+
+      const ACCENT_COLORS = [
+        PALETTE.gold, PALETTE.red, PALETTE.blue,
+        PALETTE.green, PALETTE.magenta, PALETTE.cyan,
+        PALETTE.purple, PALETTE.white
+      ];
+
+      function randColor() {
+        return ACCENT_COLORS[Math.floor(Math.random() * ACCENT_COLORS.length)];
+      }
+
+      // Bridge lighting presets inspired by Howrah Bridge illuminations
+      const BRIDGE_THEMES = [
+        {
+          id: 'classic',
+          label: 'CLASSIC',
+          beamColor: '#8ec8ff',
+          zones: [
+            [48, 128, 255],  // Electric Blue
+            [255, 62, 92],   // Festive Crimson
+            [236, 244, 255], // Crisp White
+            [44, 232, 132]   // Emerald Green
+          ]
+        },
+        {
+          id: 'tricolor',
+          label: 'TRICOLOR',
+          beamColor: '#ffe3a8',
+          zones: [
+            [255, 148, 42],  // Saffron
+            [250, 252, 255], // Pure White
+            [38, 220, 108],  // India Green
+            [70, 140, 255]   // Ashoka Blue
+          ]
+        },
+        {
+          id: 'puja',
+          label: 'PUJA GOLD',
+          beamColor: '#ffd984',
+          zones: [
+            [255, 206, 86],  // Warm Gold
+            [255, 118, 48],  // Deep Marigold
+            [255, 242, 198], // Soft Cream
+            [255, 68, 92]    // Sindoor Red
+          ]
+        },
+        {
+          id: 'cyber',
+          label: 'CYBER NEON',
+          beamColor: '#6af8ff',
+          zones: [
+            [52, 245, 255],  // Neon Cyan
+            [255, 59, 224],  // Hot Magenta
+            [168, 92, 255],  // Electric Violet
+            [52, 255, 168]   // Mint Laser
+          ]
+        }
+      ];
+      let currentThemeIdx = 0;
+
+      const BRUSH_MODES = [
+        { id: 'auto', label: 'AUTO' },
+        { id: 'willow', label: 'WILLOW' },
+        { id: 'heart', label: 'HEART' },
+        { id: 'star', label: 'STAR' },
+        { id: 'double', label: 'DOUBLE' },
+        { id: 'text', label: 'SKY-TEXT' }
+      ];
+      let currentBrushIdx = 0;
+
+      const SKY_WORDS = ['KOLKATA', '2026', 'HOWRAH', 'JOY', 'SHUBHO'];
+      let skyWordIdx = 0;
+      let customSkyWord = 'KOLKATA';
+      let slowMoEnabled = false;
+      let timeScale = 1.0;
+      let shakeIntensity = 0;
+
+      // 64-bin quantized bridge color LUT updated once per frame
+      const BRIDGE_LUT_SIZE = 64;
+      const bridgeLutR = new Float32Array(BRIDGE_LUT_SIZE);
+      const bridgeLutG = new Float32Array(BRIDGE_LUT_SIZE);
+      const bridgeLutB = new Float32Array(BRIDGE_LUT_SIZE);
+      const bridgeLutCss = new Array(BRIDGE_LUT_SIZE);
+
+      function getBridgeColorRGB(nx, t) {
+        const zones = BRIDGE_THEMES[currentThemeIdx].zones;
+        const len = zones.length;
+        const safeNx = Number.isFinite(nx) ? nx : 0;
+        const safeT = Number.isFinite(t) ? t : 0;
+        const pos = ((safeNx * 2.4 - safeT * 0.12) % len + len) % len;
+        const idx0 = Math.floor(pos) % len;
+        const idx1 = (idx0 + 1) % len;
+        const frac = pos - Math.floor(pos);
+        const c0 = zones[idx0] || zones[0];
+        const c1 = zones[idx1] || zones[0];
+        return [
+          c0[0] + (c1[0] - c0[0]) * frac,
+          c0[1] + (c1[1] - c0[1]) * frac,
+          c0[2] + (c1[2] - c0[2]) * frac
+        ];
+      }
+
+      function updateBridgeColorLut(t) {
+        for (let i = 0; i < BRIDGE_LUT_SIZE; i++) {
+          const nx = i / (BRIDGE_LUT_SIZE - 1);
+          const rgb = getBridgeColorRGB(nx, t);
+          bridgeLutR[i] = rgb[0];
+          bridgeLutG[i] = rgb[1];
+          bridgeLutB[i] = rgb[2];
+          bridgeLutCss[i] = `rgb(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0})`;
+        }
+      }
+
+      // =========================================================================
+      // 2. WEB AUDIO SYNTHESIZER, MIC BEAT DETECTOR, RECORDER & HUD CONTROLS
+      // =========================================================================
+      const soundBtn = document.getElementById('sound-toggle');
+      const themeBtn = document.getElementById('theme-toggle');
+      const brushBtn = document.getElementById('brush-toggle');
+      const sayBtn = document.getElementById('say-btn');
+      const slowMoBtn = document.getElementById('slowmo-toggle');
+      const finaleBtn = document.getElementById('finale-btn');
+      const micBtn = document.getElementById('mic-toggle');
+      const recBtn = document.getElementById('rec-toggle');
+      const snapBtn = document.getElementById('snap-btn');
+      const skyTextBar = document.getElementById('sky-text-bar');
+      const skyTextInput = document.getElementById('sky-text-input');
+      const skyTextFire = document.getElementById('sky-text-fire');
+      const skyTextClose = document.getElementById('sky-text-close');
+      const codeWindow = document.getElementById('code-window');
+      const codeTitlebar = document.getElementById('code-titlebar');
+      const codeToggleHint = document.getElementById('code-toggle-hint');
+      const codeBody = document.getElementById('code-body');
+
+      let audioEnabled = false;
+      let audioCtx = null;
+      let noiseBuffer = null;
+
+      let micActive = false;
+      let micStream = null;
+      let micAnalyser = null;
+      let micData = null;
+      let micEnergyAvg = 0.08;
+      let micCooldown = 0;
+      let micPulse = 0;
+
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+            const sampleRate = audioCtx.sampleRate;
+            const length = sampleRate * 1.6;
+            noiseBuffer = audioCtx.createBuffer(1, length, sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (err) {
+          audioEnabled = false;
+        }
+      }
+
+      function playLaunchSound() {
+        if (!audioEnabled || !audioCtx || !noiseBuffer) return;
+        try {
+          const now = audioCtx.currentTime;
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(520, now);
+          filter.frequency.exponentialRampToValueAtTime(1650, now + 0.34);
+          filter.Q.value = 3.2;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(now);
+          src.stop(now + 0.38);
+        } catch (err) {}
+      }
+
+      function playBoomSound(intensity = 1.0) {
+        if (!audioEnabled || !audioCtx || !noiseBuffer) return;
+        try {
+          const now = audioCtx.currentTime;
+          const clamped = Math.max(0.4, Math.min(1.35, intensity));
+
+          // Low sub thump
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(112, now);
+          osc.frequency.exponentialRampToValueAtTime(30, now + 0.42);
+          const oscGain = audioCtx.createGain();
+          oscGain.gain.setValueAtTime(0.18 * clamped, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(oscGain);
+          oscGain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+
+          // Filtered explosion noise burst
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(760 * clamped, now);
+          filter.frequency.exponentialRampToValueAtTime(120, now + 0.72);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.16 * clamped, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(now);
+          src.stop(now + 0.8);
+        } catch (err) {}
+      }
+
+      function playCrackleSound() {
+        if (!audioEnabled || !audioCtx || !noiseBuffer) return;
+        try {
+          const now = audioCtx.currentTime;
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(2200, now);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(now);
+          src.stop(now + 0.15);
+        } catch (err) {}
+      }
+
+      // Prevent HUD interactions from launching canvas shells
+      const hudButtons = [soundBtn, themeBtn, brushBtn, sayBtn, slowMoBtn, finaleBtn, micBtn, recBtn, snapBtn];
+      for (let i = 0; i < hudButtons.length; i++) {
+        hudButtons[i].addEventListener('pointerdown', (e) => e.stopPropagation());
+      }
+      skyTextBar.addEventListener('pointerdown', (e) => e.stopPropagation());
+      codeTitlebar.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) initAudio();
+        soundBtn.textContent = audioEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+        soundBtn.classList.toggle('active', audioEnabled);
+      });
+
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentThemeIdx = (currentThemeIdx + 1) % BRIDGE_THEMES.length;
+        const th = BRIDGE_THEMES[currentThemeIdx];
+        themeBtn.textContent = `THEME: ${th.label}`;
+        pushCodeLines([`bridge.set_lighting("${th.id}")`]);
+      });
+
+      brushBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentBrushIdx = (currentBrushIdx + 1) % BRUSH_MODES.length;
+        const b = BRUSH_MODES[currentBrushIdx];
+        brushBtn.textContent = `BRUSH: ${b.label}`;
+        brushBtn.classList.toggle('active', b.id !== 'auto');
+        pushCodeLines([`brush = ShellBrush("${b.id}")`]);
+      });
+
+      sayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = skyTextBar.classList.toggle('open');
+        sayBtn.classList.toggle('active', isOpen);
+        if (isOpen) {
+          skyTextInput.focus();
+          skyTextInput.select();
+        }
+      });
+
+      function fireCustomSkyText() {
+        const clean = (skyTextInput.value || 'KOLKATA').toUpperCase().replace(/[^A-Z0-9 !&]/g, '').trim() || 'KOLKATA';
+        customSkyWord = clean;
+        skyTextInput.value = clean;
+        const tx = W * (0.44 + Math.random() * 0.12);
+        const ty = H * (0.22 + Math.random() * 0.06);
+        launchShell(W * 0.5, tx, ty, 'text', PALETTE.gold, PALETTE.cyan, 1.15, 0, clean);
+        pushCodeLines([`sky.write("${clean}", pos=(${Math.round(tx)}, ${Math.round(ty)}))`]);
+        skyTextBar.classList.remove('open');
+        sayBtn.classList.remove('active');
+      }
+
+      skyTextFire.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fireCustomSkyText();
+      });
+
+      skyTextClose.addEventListener('click', (e) => {
+        e.stopPropagation();
+        skyTextBar.classList.remove('open');
+        sayBtn.classList.remove('active');
+      });
+
+      skyTextInput.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          fireCustomSkyText();
+        } else if (e.key === 'Escape') {
+          skyTextBar.classList.remove('open');
+          sayBtn.classList.remove('active');
+        }
+      });
+
+      slowMoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        slowMoEnabled = !slowMoEnabled;
+        slowMoBtn.textContent = slowMoEnabled ? 'SLOW-MO: 0.25x' : 'SLOW-MO';
+        slowMoBtn.classList.toggle('active', slowMoEnabled);
+        pushCodeLines([`engine.time_scale = ${slowMoEnabled ? '0.25  # bullet time' : '1.0'}`]);
+      });
+
+      finaleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerFinaleSalvo();
+      });
+
+      function stopMicMode() {
+        micActive = false;
+        micPulse = 0;
+        if (micStream) {
+          try {
+            micStream.getTracks().forEach((tr) => tr.stop());
+          } catch (err) {}
+          micStream = null;
+        }
+        micAnalyser = null;
+        micData = null;
+        micBtn.textContent = 'MIC: OFF';
+        micBtn.classList.remove('active');
+      }
+
+      micBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (micActive) {
+          stopMicMode();
+          pushCodeLines(['mic.listen(False)']);
+          return;
+        }
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('No mediaDevices');
+          }
+          initAudio();
+          if (!audioCtx) throw new Error('No AudioContext');
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          const source = audioCtx.createMediaStreamSource(micStream);
+          micAnalyser = audioCtx.createAnalyser();
+          micAnalyser.fftSize = 256;
+          micAnalyser.smoothingTimeConstant = 0.65;
+          source.connect(micAnalyser);
+          micData = new Uint8Array(micAnalyser.frequencyBinCount);
+          micActive = true;
+          micEnergyAvg = 0.08;
+          micBtn.textContent = 'MIC: LIVE';
+          micBtn.classList.add('active');
+          pushCodeLines(['mic.beat_trigger(threshold="adaptive")']);
+        } catch (err) {
+          stopMicMode();
+          micBtn.textContent = 'MIC: N/A';
+          setTimeout(() => {
+            if (!micActive) micBtn.textContent = 'MIC: OFF';
+          }, 1800);
+        }
+      });
+
+      recBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isRecording && mediaRecorder) {
+          try {
+            mediaRecorder.stop();
+          } catch (err) {}
+          return;
+        }
+        try {
+          if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+            throw new Error('Recording unsupported');
+          }
+          const stream = canvas.captureStream(30);
+          const mimes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+          let selectedMime = '';
+          for (let i = 0; i < mimes.length; i++) {
+            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mimes[i])) {
+              selectedMime = mimes[i];
+              break;
+            }
+          }
+          recordedChunks = [];
+          mediaRecorder = selectedMime
+            ? new MediaRecorder(stream, { mimeType: selectedMime, videoBitsPerSecond: 4500000 })
+            : new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = () => {
+            isRecording = false;
+            recBtn.textContent = 'REC';
+            recBtn.classList.remove('recording');
+            if (recordedChunks.length > 0) {
+              const ext = selectedMime.includes('mp4') ? 'mp4' : 'webm';
+              const blob = new Blob(recordedChunks, { type: selectedMime || 'video/webm' });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = `howrah_bridge_fireworks_${Date.now()}.${ext}`;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              setTimeout(() => URL.revokeObjectURL(url), 4000);
+              pushCodeLines([`recorder.save("howrah_show.${ext}")`]);
+            }
+            stream.getTracks().forEach((tr) => tr.stop());
+            mediaRecorder = null;
+          };
+
+          mediaRecorder.start(250);
+          isRecording = true;
+          recBtn.textContent = 'STOP REC';
+          recBtn.classList.add('recording');
+          pushCodeLines(['recorder.start(fps=30, codec="webm")']);
+        } catch (err) {
+          isRecording = false;
+          recBtn.textContent = 'REC: N/A';
+          recBtn.classList.remove('recording');
+          setTimeout(() => {
+            if (!isRecording) recBtn.textContent = 'REC';
+          }, 1800);
+        }
+      });
+
+      let snapResetTimer = null;
+      snapBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        try {
+          const link = document.createElement('a');
+          link.download = `howrah_bridge_fireworks_${Date.now()}.png`;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          snapBtn.textContent = 'SAVED!';
+          snapBtn.classList.add('active');
+          pushCodeLines(['canvas.export_png("howrah_show.png")']);
+          clearTimeout(snapResetTimer);
+          snapResetTimer = setTimeout(() => {
+            snapBtn.textContent = 'SNAP';
+            snapBtn.classList.remove('active');
+          }, 1400);
+        } catch (err) {}
+      });
+
+      codeTitlebar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const collapsed = codeWindow.classList.toggle('collapsed');
+        codeToggleHint.textContent = collapsed ? 'EXPAND' : 'MINIMIZE';
+      });
+
+      // =========================================================================
+      // 3. LIVE SYNTAX-HIGHLIGHTED CODE OVERLAY (fireworks.py)
+      // =========================================================================
+      const MAX_VISIBLE_CODE_LINES = 6;
+      let displayedCodeLines = [
+        '# Howrah Bridge — Kolkata Glyph Fireworks',
+        'sky = GlyphCanvas(bridge="RabindraSetu")',
+        'fall = gravity(age) * drag(0.96)'
+      ];
+      let codeQueue = [];
+      let activeTypingLine = '';
+      let activeTypingPos = 0;
+      let typingAccumulator = 0;
+      let lineNumberCounter = 1;
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function highlightPython(line) {
+        const escaped = escapeHtml(line);
+        const cmIdx = escaped.indexOf('#');
+        let codePart = escaped;
+        let commentPart = '';
+        if (cmIdx !== -1) {
+          codePart = escaped.slice(0, cmIdx);
+          commentPart = `<span class="tok-cm">${escaped.slice(cmIdx)}</span>`;
+        }
+        codePart = codePart
+          .replace(/(&quot;|")([^"]*)("|&quot;)/g, '<span class="tok-str">"$2"</span>')
+          .replace(/\b(def|for|in|if|return|while|True|False)\b/g, '<span class="tok-kw">$1</span>')
+          .replace(/\b(CENTER|GOLD|RED|CYAN|WILLOW|HEART|STAR)\b/g, '<span class="tok-const">$1</span>')
+          .replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\()/g, '<span class="tok-fn">$1</span>')
+          .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+        return codePart + commentPart;
+      }
+
+      function renderCodeOverlay() {
+        let html = '';
+        const startNum = Math.max(1, lineNumberCounter - displayedCodeLines.length);
+        for (let i = 0; i < displayedCodeLines.length; i++) {
+          html += `<span class="code-line"><span class="code-ln">${startNum + i}</span>${highlightPython(displayedCodeLines[i])}</span>`;
+        }
+        if (activeTypingLine) {
+          const partial = activeTypingLine.slice(0, activeTypingPos);
+          html += `<span class="code-line"><span class="code-ln">${lineNumberCounter}</span>${highlightPython(partial)}<span class="cursor-caret"></span></span>`;
+        }
+        codeBody.innerHTML = html;
+      }
+
+      function pushCodeLines(lines) {
+        for (let i = 0; i < lines.length; i++) {
+          if (codeQueue.length < 14) {
+            codeQueue.push(lines[i]);
+          }
+        }
+      }
+
+      function updateCodeOverlay(dt) {
+        if (!activeTypingLine && codeQueue.length > 0) {
+          activeTypingLine = codeQueue.shift();
+          activeTypingPos = 0;
+          typingAccumulator = 0;
+        }
+        if (activeTypingLine) {
+          typingAccumulator += dt * 46;
+          const step = Math.floor(typingAccumulator);
+          if (step > 0) {
+            typingAccumulator -= step;
+            activeTypingPos += step;
+            if (activeTypingPos >= activeTypingLine.length) {
+              displayedCodeLines.push(activeTypingLine);
+              lineNumberCounter++;
+              if (displayedCodeLines.length > MAX_VISIBLE_CODE_LINES - 1) {
+                displayedCodeLines.shift();
+              }
+              activeTypingLine = '';
+              activeTypingPos = 0;
+            }
+            renderCodeOverlay();
+          }
+        }
+      }
+
+      renderCodeOverlay();
+
+      // =========================================================================
+      // 4. STARS, MOON, CLOUDS, SKYLINE, BRIDGE, TRAFFIC, SEARCHLIGHTS, RIVER, SHIPS & LANTERNS
+      // =========================================================================
+      const STARS = [];
+      const STAR_COUNT = 165;
+      const STAR_GLYPHS = ['.', "'", '+', ':'];
+
+      let moonCenterX = 0;
+      let moonCenterY = 0;
+      let moonPoints = [];
+      let clouds = [];
+      let skylinePoints = [];
+      let bridgePoints = [];
+      let deckLightPoints = [];
+      let bridgeTraffic = [];
+      let searchlights = [];
+      let riverRows = [];
+      let ferries = [];
+      let bigShips = [];
+      let lanterns = [];
+
+      // Exact Howrah Bridge (Rabindra Setu) balanced cantilever silhouette (0..1 of towerHeight)
+      function howrahTopChordRatio(nx) {
+        const sym = Math.min(nx, 1 - nx); // 0 at bank, 0.5 at mid-span
+        const towerX = 0.175;
+        const suspX = 0.375;
+
+        if (sym <= towerX) {
+          // Anchor span rising smoothly from shore abutment up to tall main tower
+          const u = sym / towerX;
+          return 0.11 + 0.89 * Math.pow(u, 0.96);
+        } else if (sym <= suspX) {
+          // Cantilever arm sloping gracefully down from tower peak to suspended span joint
+          const u = (sym - towerX) / (suspX - towerX);
+          return 1.0 - 0.67 * Math.pow(u, 0.86);
+        } else {
+          // Suspended center span with slight structural arch
+          const u = (sym - suspX) / (0.5 - suspX);
+          return 0.33 + 0.03 * Math.sin(u * Math.PI * 0.5);
+        }
+      }
+
+      function addDottedSegment(arr, x1, y1, x2, y2, step, glyph, weight = 1.0) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const safeW = Math.max(1, W);
+        const count = Math.max(2, Math.ceil(len / step));
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const x = x1 + dx * t;
+          const y = y1 + dy * t;
+          const nx = Math.max(0, Math.min(1, x / safeW));
+          if (!Number.isFinite(nx)) continue;
+          arr.push({
+            x,
+            y,
+            nx,
+            glyph,
+            weight
+          });
+        }
+      }
+
+      function buildSceneGeometry() {
+        W = Math.max(0, Math.floor(window.innerWidth));
+        H = Math.max(0, Math.floor(window.innerHeight));
+        if (W < 2 || H < 2) {
+          sceneReady = false;
+          return;
+        }
+
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const isPortrait = H > W;
+        fontSize = isPortrait ? Math.max(9.5, Math.min(11.5, W / 42)) : Math.max(10.5, Math.min(13, W / 115));
+
+        deckY = H * (isPortrait ? 0.72 : 0.745);
+        towerHeight = Math.min(H * (isPortrait ? 0.14 : 0.175), W * 0.21);
+        waterTop = deckY + 10;
+        waterBottom = H - 6;
+
+        // 1. Twinkling Starfield
+        STARS.length = 0;
+        for (let i = 0; i < STAR_COUNT; i++) {
+          STARS.push({
+            x: Math.random() * W,
+            y: Math.random() * (deckY - towerHeight * 0.25),
+            glyph: STAR_GLYPHS[i % STAR_GLYPHS.length],
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.7 + Math.random() * 2.5,
+            baseAlpha: 0.14 + Math.random() * 0.48
+          });
+        }
+
+        // 1a. Glowing Glyph Moon (luminous crescent-lit disc + lunar halo)
+        moonPoints = [];
+        moonCenterX = W * (isPortrait ? 0.81 : 0.84);
+        moonCenterY = H * (isPortrait ? 0.145 : 0.155);
+        const moonR = Math.min(W, H) * (isPortrait ? 0.056 : 0.048);
+        const shadowOffsetX = moonR * 0.44;
+        const shadowOffsetY = -moonR * 0.12;
+        const gridStep = isPortrait ? 4.4 : 4.8;
+        for (let dy = -moonR * 1.9; dy <= moonR * 1.9; dy += gridStep) {
+          for (let dx = -moonR * 1.9; dx <= moonR * 1.9; dx += gridStep) {
+            const dist = Math.hypot(dx, dy);
+            if (dist <= moonR) {
+              const shadowDist = Math.hypot(dx - shadowOffsetX, dy - shadowOffsetY);
+              const lit = shadowDist > moonR * 0.84;
+              const edge = Math.abs(dist - moonR) < gridStep * 0.9;
+              if (lit) {
+                const crater = Math.sin(dx * 0.23) * Math.cos(dy * 0.27);
+                moonPoints.push({
+                  x: moonCenterX + dx,
+                  y: moonCenterY + dy,
+                  glyph: edge ? '*' : (crater > 0.45 ? '+' : (crater < -0.35 ? ':' : '*')),
+                  alpha: edge ? 0.96 : (0.72 + crater * 0.15),
+                  halo: false,
+                  phase: (dx + dy) * 0.06
+                });
+              } else if ((Math.abs(Math.round(dx / gridStep)) + Math.abs(Math.round(dy / gridStep))) % 2 === 0) {
+                moonPoints.push({
+                  x: moonCenterX + dx,
+                  y: moonCenterY + dy,
+                  glyph: '.',
+                  alpha: 0.14,
+                  halo: true,
+                  phase: dx * 0.04
+                });
+              }
+            } else if (dist <= moonR * 1.85) {
+              const ringProb = 1 - (dist - moonR) / (moonR * 0.85);
+              if (Math.sin(dx * 0.81 + dy * 0.63) > 0.35 - ringProb * 0.45) {
+                moonPoints.push({
+                  x: moonCenterX + dx,
+                  y: moonCenterY + dy,
+                  glyph: dist < moonR * 1.28 ? ':' : (dist < moonR * 1.55 ? "'" : '.'),
+                  alpha: ringProb * ringProb * 0.36,
+                  halo: true,
+                  phase: dist * 0.1
+                });
+              }
+            }
+          }
+        }
+
+        // 1a-2. Drifting Glyph Clouds
+        clouds = [];
+        const cloudCount = isPortrait ? 5 : 7;
+        for (let c = 0; c < cloudCount; c++) {
+          const cw = (isPortrait ? 95 : 155) + Math.random() * (isPortrait ? 70 : 110);
+          const ch = (isPortrait ? 20 : 28) + Math.random() * 18;
+          const pts = [];
+          const lobes = 3 + (c % 3);
+          const cStep = isPortrait ? 7.5 : 8.5;
+          for (let l = 0; l < lobes; l++) {
+            const lx = ((l / Math.max(1, lobes - 1)) - 0.5) * cw * 0.68;
+            const ly = (l === 1 || l === 2 ? -ch * 0.22 : ch * 0.08);
+            const rx = cw * (0.28 + (l % 2) * 0.12);
+            const ry = ch * (0.45 + (l === 1 ? 0.25 : 0.05));
+            for (let py = -ry; py <= ry; py += cStep) {
+              for (let px = -rx; px <= rx; px += cStep) {
+                const nd = (px * px) / (rx * rx) + (py * py) / (ry * ry);
+                if (nd <= 1.0 && Math.sin(px * 0.5 + py * 0.7 + l) > -0.25) {
+                  const rim = nd > 0.62;
+                  pts.push({
+                    ox: lx + px,
+                    oy: ly + py,
+                    glyph: rim ? '.' : (py < 0 ? '~' : ':'),
+                    alpha: (1 - nd * 0.65) * (rim ? 0.16 : 0.24)
+                  });
+                }
+              }
+            }
+          }
+          clouds.push({
+            x: (c / cloudCount) * (W + 240) - 120,
+            y: H * (0.09 + (c % 4) * 0.095) + (Math.random() - 0.5) * 20,
+            width: cw,
+            speed: 4.5 + (c % 3) * 3.2 + Math.random() * 2.5,
+            pts
+          });
+        }
+
+        // 1b. Faint Kolkata Skyline Silhouettes & Warm Windows Behind Bridge
+        skylinePoints = [];
+        const bldgCount = isPortrait ? 14 : 26;
+        let bx = 0;
+        for (let b = 0; b < bldgCount && bx < W; b++) {
+          const bw = (W / bldgCount) * (0.68 + Math.random() * 0.65);
+          const bh = towerHeight * (0.18 + Math.random() * 0.34);
+          const topY = deckY - bh;
+          for (let x = bx; x < bx + bw - 3; x += 6) {
+            skylinePoints.push({ x, y: topY, glyph: '.', warm: false, phase: 0 });
+          }
+          for (let y = topY + 6; y < deckY - 6; y += 7) {
+            for (let x = bx + 4; x < bx + bw - 5; x += 7) {
+              if (Math.random() < 0.32) {
+                skylinePoints.push({
+                  x,
+                  y,
+                  glyph: Math.random() < 0.45 ? ':' : '.',
+                  warm: Math.random() < 0.58,
+                  phase: Math.random() * Math.PI * 2
+                });
+              }
+            }
+          }
+          bx += bw + 3;
+        }
+
+        // 2. High-Density Howrah Bridge Cantilever Steel Truss
+        bridgePoints = [];
+        deckLightPoints = [];
+        const trussStep = isPortrait ? 5.2 : 5.8;
+
+        // Roadway double bottom chords
+        addDottedSegment(bridgePoints, 0, deckY, W, deckY, trussStep, ':', 1.1);
+        addDottedSegment(bridgePoints, 0, deckY - 5, W, deckY - 5, trussStep + 1, '.', 0.85);
+        addDottedSegment(bridgePoints, 0, deckY + 4, W, deckY + 4, trussStep + 1.5, '.', 0.72);
+
+        // Dense warm amber/gold deck lights along roadway
+        const lightStep = isPortrait ? 9.5 : 11.5;
+        for (let x = 6; x < W - 6; x += lightStep) {
+          deckLightPoints.push({
+            x,
+            y: deckY + 2,
+            nx: x / W,
+            glyph: (Math.floor(x / lightStep) % 3 === 0) ? '*' : ':',
+            phase: x * 0.055
+          });
+        }
+
+        // Tiny dotted traffic headlights & taillights gliding across the Howrah Bridge deck
+        bridgeTraffic = [];
+        const carCount = isPortrait ? 12 : 20;
+        for (let i = 0; i < carCount; i++) {
+          const dir = i % 2 === 0 ? 1 : -1;
+          bridgeTraffic.push({
+            x: Math.random() * W,
+            dir,
+            speed: (28 + Math.random() * 44) * (isPortrait ? 0.85 : 1.0),
+            laneY: dir > 0 ? deckY - 1.5 : deckY + 0.5
+          });
+        }
+
+        // Panel bays across the full bridge (symmetric left & right cantilever arms + suspended span)
+        const panelFracs = [
+          0.0, 0.045, 0.09, 0.132, 0.175,
+          0.222, 0.272, 0.323, 0.375,
+          0.416, 0.458, 0.5,
+          0.542, 0.584, 0.625,
+          0.677, 0.728, 0.778, 0.825,
+          0.868, 0.91, 0.955, 1.0
+        ];
+
+        for (let i = 0; i < panelFracs.length; i++) {
+          const nx = panelFracs[i];
+          const x = nx * W;
+          const topY = deckY - howrahTopChordRatio(nx) * towerHeight;
+          const isTower = Math.abs(nx - 0.175) < 0.005 || Math.abs(nx - 0.825) < 0.005;
+
+          if (isTower) {
+            // Iconic double-column portal towers with crown beacon
+            addDottedSegment(bridgePoints, x - 3.5, deckY + 7, x - 3.5, topY - 4, trussStep * 0.78, '|', 1.35);
+            addDottedSegment(bridgePoints, x + 3.5, deckY + 7, x + 3.5, topY - 4, trussStep * 0.78, '|', 1.35);
+            addDottedSegment(bridgePoints, x, deckY, x, topY - 6, trussStep * 0.9, '!', 1.25);
+            bridgePoints.push({ x, y: topY - 8, nx, glyph: '*', weight: 1.5 });
+          } else {
+            // Main vertical truss post
+            addDottedSegment(bridgePoints, x, deckY, x, topY, trussStep, '|', 0.95);
+          }
+
+          if (i < panelFracs.length - 1) {
+            const nx2 = panelFracs[i + 1];
+            const x2 = nx2 * W;
+            const topY2 = deckY - howrahTopChordRatio(nx2) * towerHeight;
+
+            // Double top chord for bold iconic silhouette
+            addDottedSegment(bridgePoints, x, topY, x2, topY2, trussStep * 0.85, '+', 1.18);
+            addDottedSegment(bridgePoints, x, topY + 3.5, x2, topY2 + 3.5, trussStep * 1.1, '.', 0.72);
+
+            // Warren + K-bracing diagonals (matching Howrah Bridge's dense steel lattice)
+            const midX = (x + x2) * 0.5;
+            const midTopY = (topY + topY2) * 0.5;
+            const midBotY = deckY;
+            const midH = (midTopY + midBotY) * 0.5;
+
+            // Primary X-diagonals
+            addDottedSegment(bridgePoints, x, deckY, x2, topY2, trussStep * 1.05, ':', 0.9);
+            addDottedSegment(bridgePoints, x, topY, x2, deckY, trussStep * 1.05, ':', 0.9);
+
+            // Sub-vertical hanger & mid-chord cross strut
+            addDottedSegment(bridgePoints, midX, deckY, midX, midTopY, trussStep * 1.15, '|', 0.72);
+            addDottedSegment(bridgePoints, x, midH, x2, midH, trussStep * 1.25, '.', 0.58);
+          }
+        }
+
+        // 3. 16 Sweeping Dotted Searchlights Fanning from Bridge
+        searchlights = [];
+        const beamCount = isPortrait ? 12 : 16;
+        for (let i = 0; i < beamCount; i++) {
+          const frac = 0.08 + (i / Math.max(1, beamCount - 1)) * 0.84;
+          const fanBias = (frac - 0.5) * 1.18;
+          const crossBias = (i % 2 === 0 ? -0.26 : 0.26);
+          searchlights.push({
+            x: W * frac,
+            y: deckY - 3,
+            baseAngle: -Math.PI * 0.5 + fanBias + crossBias,
+            sweepAmp: 0.12 + (i % 4) * 0.045,
+            speed: 0.22 + (i % 5) * 0.085,
+            phase: i * 0.95,
+            length: H * (isPortrait ? 0.72 : 0.82)
+          });
+        }
+
+        // 4. Dense Hooghly River Shimmering Dash Rows
+        riverRows = [];
+        const waterSpan = Math.max(40, waterBottom - waterTop);
+        const rowCount = isPortrait ? 16 : 20;
+        for (let r = 0; r < rowCount; r++) {
+          const depth = r / Math.max(1, rowCount - 1);
+          const y = waterTop + Math.pow(depth, 1.15) * waterSpan;
+          riverRows.push({
+            y,
+            depth,
+            colStep: (isPortrait ? 10 : 11.5) + depth * 7,
+            phase: r * 0.72
+          });
+        }
+
+        // 5. Drifting Hooghly Ferries
+        ferries = [];
+        const ferryCount = isPortrait ? 4 : 6;
+        for (let i = 0; i < ferryCount; i++) {
+          const depth = 0.14 + (i / ferryCount) * 0.62;
+          const dir = i % 2 === 0 ? 1 : -1;
+          const scale = 0.62 + depth * 0.52;
+          ferries.push({
+            x: (i / ferryCount) * W + Math.random() * 60,
+            y: waterTop + depth * waterSpan,
+            depth,
+            dir,
+            speed: (8 + Math.random() * 9) * (0.65 + depth * 0.65),
+            width: (isPortrait ? 34 : 48) * scale,
+            decks: depth > 0.42 ? 2 : 1,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 5b. Big Illuminated Hooghly Ships (Grand Cruise Vessels & Cargo Barge)
+        bigShips = [];
+        const shipConfigs = [
+          { depth: 0.34, dir: 1, kind: 'barge', xFrac: 0.28, speed: 4.8 },
+          { depth: 0.58, dir: -1, kind: 'cruise', xFrac: 0.74, speed: 6.2 },
+          { depth: 0.82, dir: 1, kind: 'cruise', xFrac: 0.16, speed: 7.4 }
+        ];
+        const shipLimit = isPortrait ? 2 : 3;
+        for (let i = 0; i < shipLimit; i++) {
+          const cfg = shipConfigs[i];
+          const sc = 0.78 + cfg.depth * 0.58;
+          bigShips.push({
+            x: W * cfg.xFrac,
+            y: waterTop + cfg.depth * waterSpan,
+            depth: cfg.depth,
+            dir: cfg.dir,
+            kind: cfg.kind,
+            speed: cfg.speed * (isPortrait ? 0.82 : 1.0),
+            width: (isPortrait ? 86 : 138) * sc,
+            phase: i * 1.9
+          });
+        }
+
+        // 6. Drifting Fanush Sky Lanterns
+        lanterns = [];
+        const lanternCount = isPortrait ? 12 : 18;
+        for (let i = 0; i < lanternCount; i++) {
+          lanterns.push({
+            x: Math.random() * W,
+            y: H * 0.12 + Math.random() * (deckY - H * 0.15),
+            vy: -(7 + Math.random() * 11),
+            swayAmp: 6 + Math.random() * 10,
+            phase: Math.random() * Math.PI * 2,
+            scale: 0.75 + Math.random() * 0.55
+          });
+        }
+
+        sceneReady = true;
+      }
+
+      // =========================================================================
+      // 5. HIGH-DENSITY PRE-ALLOCATED OBJECT POOLS (60FPS ZERO-ALLOCATION LOOP)
+      // =========================================================================
+      const MAX_SHELLS = 48;
+      const MAX_PARTICLES = 4400;
+      const MAX_GLITTER = 900;
+      const MAX_SMOKE = 400;
+      const MAX_FLASHES = 24;
+      const MAX_SHOCKWAVES = 18;
+      const TRAIL_LEN = 6;
+
+      const shells = new Array(MAX_SHELLS);
+      for (let i = 0; i < MAX_SHELLS; i++) {
+        shells[i] = {
+          active: false,
+          x: 0, y: 0,
+          vx: 0, vy: 0,
+          targetX: 0, targetY: 0,
+          age: 0, maxAge: 1,
+          type: 'chrysanthemum',
+          color: PALETTE.gold,
+          color2: PALETTE.white,
+          scale: 1,
+          rotation: 0,
+          text: '',
+          trailX: new Float32Array(TRAIL_LEN),
+          trailY: new Float32Array(TRAIL_LEN),
+          trailCount: 0
+        };
+      }
+
+      const particles = new Array(MAX_PARTICLES);
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        particles[i] = {
+          active: false,
+          x: 0, y: 0,
+          vx: 0, vy: 0,
+          drag: 0.96,
+          gravity: 54,
+          age: 0, life: 1.5,
+          color: PALETTE.gold,
+          color2: PALETTE.white,
+          glyph: '*',
+          kind: 0, // 0 normal, 1 crossette split, 2 spinning wheel, 3 gold/willow rain, 4 double-break carrier
+          spinRate: 0,
+          windFactor: 0.35,
+          glitterChance: 0.28,
+          splitDone: false,
+          trailX: new Float32Array(TRAIL_LEN),
+          trailY: new Float32Array(TRAIL_LEN),
+          trailCount: 0
+        };
+      }
+      let particleCursor = 0;
+
+      const glitters = new Array(MAX_GLITTER);
+      for (let i = 0; i < MAX_GLITTER; i++) {
+        glitters[i] = {
+          active: false,
+          x: 0, y: 0,
+          vx: 0, vy: 0,
+          age: 0, life: 0.7,
+          phase: 0
+        };
+      }
+      let glitterCursor = 0;
+
+      const smokes = new Array(MAX_SMOKE);
+      for (let i = 0; i < MAX_SMOKE; i++) {
+        smokes[i] = {
+          active: false,
+          x: 0, y: 0,
+          vx: 0, vy: 0,
+          age: 0, life: 2.8,
+          color: PALETTE.gold,
+          glyph: '.'
+        };
+      }
+      let smokeCursor = 0;
+
+      const flashes = new Array(MAX_FLASHES);
+      for (let i = 0; i < MAX_FLASHES; i++) {
+        flashes[i] = {
+          active: false,
+          x: 0, y: 0,
+          age: 0, life: 0.28,
+          color: PALETTE.gold,
+          rgb: [255, 211, 107],
+          radius: 48
+        };
+      }
+
+      const shockwaves = new Array(MAX_SHOCKWAVES);
+      for (let i = 0; i < MAX_SHOCKWAVES; i++) {
+        shockwaves[i] = {
+          active: false,
+          x: 0, y: 0,
+          radius: 8,
+          maxRadius: 120,
+          age: 0,
+          life: 0.65,
+          color: PALETTE.gold
+        };
+      }
+
+      function spawnShockwave(x, y, color, maxRadius) {
+        for (let i = 0; i < MAX_SHOCKWAVES; i++) {
+          const sw = shockwaves[i];
+          if (!sw.active) {
+            sw.active = true;
+            sw.x = x;
+            sw.y = y;
+            sw.radius = 10;
+            sw.maxRadius = maxRadius || 130;
+            sw.age = 0;
+            sw.life = 0.68;
+            sw.color = color || PALETTE.gold;
+            return;
+          }
+        }
+      }
+
+      function addCameraShake(amount) {
+        shakeIntensity = Math.min(9.5, Math.max(shakeIntensity, amount));
+      }
+
+      function spawnFlash(x, y, color, radius) {
+        for (let i = 0; i < MAX_FLASHES; i++) {
+          const f = flashes[i];
+          if (!f.active) {
+            f.active = true;
+            f.x = x;
+            f.y = y;
+            f.age = 0;
+            f.life = 0.28;
+            f.color = color || PALETTE.gold;
+            f.rgb = HEX_TO_RGB[color] || [255, 211, 107];
+            f.radius = radius || 52;
+            return;
+          }
+        }
+      }
+
+      function spawnGlitter(x, y, vx, vy) {
+        for (let n = 0; n < MAX_GLITTER; n++) {
+          const idx = (glitterCursor + n) % MAX_GLITTER;
+          const g = glitters[idx];
+          if (!g.active) {
+            glitterCursor = (idx + 1) % MAX_GLITTER;
+            g.active = true;
+            g.x = x;
+            g.y = y;
+            g.vx = vx * 0.25 + (Math.random() - 0.5) * 14;
+            g.vy = vy * 0.25 + 6 + Math.random() * 14;
+            g.age = 0;
+            g.life = 0.45 + Math.random() * 0.55;
+            g.phase = Math.random() * Math.PI * 2;
+            return;
+          }
+        }
+      }
+
+      function spawnSmokeBurst(cx, cy, color, count) {
+        const glyphs = ['.', ':', "'", '.'];
+        for (let i = 0; i < count; i++) {
+          const idx = (smokeCursor + i) % MAX_SMOKE;
+          const sm = smokes[idx];
+          const ang = Math.random() * Math.PI * 2;
+          const r = Math.random() * 24;
+          const spd = 8 + Math.random() * 22;
+          sm.active = true;
+          sm.x = cx + Math.cos(ang) * r;
+          sm.y = cy + Math.sin(ang) * r;
+          sm.vx = Math.cos(ang) * spd;
+          sm.vy = Math.sin(ang) * spd * 0.6 - 7;
+          sm.age = 0;
+          sm.life = 1.9 + Math.random() * 1.4;
+          sm.color = color || PALETTE.gold;
+          sm.glyph = glyphs[i % glyphs.length];
+        }
+        smokeCursor = (smokeCursor + count) % MAX_SMOKE;
+      }
+
+      function spawnParticle(x, y, vx, vy, opts) {
+        const idx = particleCursor;
+        particleCursor = (particleCursor + 1) % MAX_PARTICLES;
+        const p = particles[idx];
+        p.active = true;
+        p.x = x;
+        p.y = y;
+        p.vx = vx;
+        p.vy = vy;
+        p.drag = opts.drag !== undefined ? opts.drag : 0.96;
+        p.gravity = opts.gravity !== undefined ? opts.gravity : 56;
+        p.age = 0;
+        p.life = opts.life !== undefined ? opts.life : 1.6;
+        p.color = opts.color || PALETTE.gold;
+        p.color2 = opts.color2 || PALETTE.white;
+        p.glyph = opts.glyph || '*';
+        p.kind = opts.kind || 0;
+        p.spinRate = opts.spinRate || 0;
+        p.windFactor = opts.windFactor !== undefined ? opts.windFactor : 0.32;
+        p.glitterChance = opts.glitterChance !== undefined ? opts.glitterChance : 0.28;
+        p.splitDone = false;
+        p.trailCount = 0;
+        return p;
+      }
+
+      function launchShell(startX, targetX, targetY, type, color, color2, scale = 1.0, rotation = 0, text = '') {
+        for (let i = 0; i < MAX_SHELLS; i++) {
+          const s = shells[i];
+          if (!s.active) {
+            const sy = deckY - 6;
+            const flightTime = 0.72 + Math.random() * 0.22;
+            const grav = 220;
+            s.active = true;
+            s.x = startX;
+            s.y = sy;
+            s.targetX = targetX;
+            s.targetY = targetY;
+            s.vx = (targetX - startX) / flightTime;
+            s.vy = (targetY - sy - 0.5 * grav * flightTime * flightTime) / flightTime;
+            s.age = 0;
+            s.maxAge = flightTime;
+            s.type = type;
+            s.color = color;
+            s.color2 = color2 || PALETTE.white;
+            s.scale = scale;
+            s.rotation = rotation;
+            s.text = text || '';
+            s.trailCount = 0;
+            playLaunchSound();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // 6. HIGH-DENSITY BURST GENERATORS + COMPACT 5x7 SKY-WRITING FONT
+      // =========================================================================
+      const HEAD_GLYPHS = ['*', '+', '!', '|'];
+
+      const SKY_FONT = {
+        A: ['01110','10001','10001','11111','10001','10001','10001'],
+        B: ['11110','10001','10001','11110','10001','10001','11110'],
+        C: ['01111','10000','10000','10000','10000','10000','01111'],
+        D: ['11110','10001','10001','10001','10001','10001','11110'],
+        E: ['11111','10000','10000','11110','10000','10000','11111'],
+        F: ['11111','10000','10000','11110','10000','10000','10000'],
+        G: ['01111','10000','10000','10111','10001','10001','01110'],
+        H: ['10001','10001','10001','11111','10001','10001','10001'],
+        I: ['11111','00100','00100','00100','00100','00100','11111'],
+        J: ['00111','00010','00010','00010','10010','10010','01100'],
+        K: ['10001','10010','10100','11000','10100','10010','10001'],
+        L: ['10000','10000','10000','10000','10000','10000','11111'],
+        M: ['10001','11011','10101','10001','10001','10001','10001'],
+        N: ['10001','11001','10101','10011','10001','10001','10001'],
+        O: ['01110','10001','10001','10001','10001','10001','01110'],
+        P: ['11110','10001','10001','11110','10000','10000','10000'],
+        Q: ['01110','10001','10001','10001','10101','10010','01101'],
+        R: ['11110','10001','10001','11110','10100','10010','10001'],
+        S: ['01111','10000','10000','01110','00001','00001','11110'],
+        T: ['11111','00100','00100','00100','00100','00100','00100'],
+        U: ['10001','10001','10001','10001','10001','10001','01110'],
+        V: ['10001','10001','10001','10001','01010','01010','00100'],
+        W: ['10001','10001','10001','10001','10101','11011','10001'],
+        X: ['10001','01010','00100','00100','00100','01010','10001'],
+        Y: ['10001','01010','00100','00100','00100','00100','00100'],
+        Z: ['11111','00001','00010','00100','01000','10000','11111'],
+        '0': ['01110','10011','10101','10101','11001','10001','01110'],
+        '1': ['00100','01100','00100','00100','00100','00100','01110'],
+        '2': ['01110','10001','00001','00110','01000','10000','11111'],
+        '3': ['11110','00001','00001','01110','00001','00001','11110'],
+        '4': ['00010','00110','01010','10010','11111','00010','00010'],
+        '5': ['11111','10000','11110','00001','00001','10001','01110'],
+        '6': ['01110','10000','11110','10001','10001','10001','01110'],
+        '7': ['11111','00001','00010','00100','01000','01000','01000'],
+        '8': ['01110','10001','10001','01110','10001','10001','01110'],
+        '9': ['01110','10001','10001','01111','00001','00010','01100'],
+        '!': ['00100','00100','00100','00100','00100','00000','00100'],
+        '&': ['01100','10010','10100','01000','10101','10010','01101'],
+        ' ': ['00000','00000','00000','00000','00000','00000','00000']
+      };
+
+      function burstShell(s) {
+        const cx = s.x;
+        const cy = s.y;
+        const sc = s.scale * (Math.min(W, H) / 680) * 1.18;
+        const baseSpeed = Math.max(98, Math.min(240, 180 * sc));
+        const dScale = W < 500 ? 0.84 : 1.0;
+
+        spawnFlash(cx, cy, s.color, 62 * sc);
+        spawnSmokeBurst(cx, cy, s.color, Math.round(24 * dScale));
+        playBoomSound(Math.min(1.3, 0.78 + s.scale * 0.35));
+
+        const type = s.type;
+
+        // Shockwaves & damped micro-shake on heavy bursts
+        if (type === 'willow' || type === 'gold_rain' || type === 'double' || type === 'text' || s.scale >= 1.12) {
+          spawnShockwave(cx, cy, s.color, Math.min(W * 0.32, 145 * sc));
+          addCameraShake(type === 'willow' || type === 'gold_rain' ? 5.2 : 3.6);
+        } else if (type === 'chrysanthemum' || type === 'pistil') {
+          spawnShockwave(cx, cy, s.color, Math.min(W * 0.24, 108 * sc));
+          addCameraShake(2.1);
+        }
+
+        if (type === 'chrysanthemum') {
+          const count = Math.round(310 * dScale);
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+            const layer = (i % 4 === 0) ? 0.62 : (0.85 + Math.random() * 0.28);
+            const spd = baseSpeed * layer;
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: i % 5 === 0 ? PALETTE.cream : s.color,
+              drag: 0.955,
+              gravity: 54,
+              life: 1.55 + Math.random() * 0.65,
+              glyph: HEAD_GLYPHS[i % HEAD_GLYPHS.length],
+              glitterChance: 0.36
+            });
+          }
+        } else if (type === 'peony') {
+          const count = Math.round(260 * dScale);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = baseSpeed * (0.35 + Math.random() * 0.78);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: i % 4 === 0 ? s.color2 : s.color,
+              drag: 0.952,
+              gravity: 58,
+              life: 1.35 + Math.random() * 0.65,
+              glyph: i % 2 === 0 ? '*' : '+',
+              glitterChance: 0.32
+            });
+          }
+        } else if (type === 'willow') {
+          const count = Math.round(390 * dScale);
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.06;
+            const spd = baseSpeed * (0.55 + Math.random() * 0.68);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd * 0.92, {
+              color: i % 3 === 0 ? PALETTE.cream : (i % 2 === 0 ? PALETTE.gold : PALETTE.amber),
+              drag: 0.968,
+              gravity: 82,
+              life: 2.35 + Math.random() * 0.95,
+              glyph: i % 2 === 0 ? '|' : '!',
+              kind: 3,
+              windFactor: 1.35,
+              glitterChance: 0.48
+            });
+          }
+        } else if (type === 'ring') {
+          const count = Math.round(180 * dScale);
+          const tilt = 0.45 + Math.random() * 0.45;
+          const rot = s.rotation || 0;
+          const cosR = Math.cos(rot);
+          const sinR = Math.sin(rot);
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2;
+            const rx = Math.cos(ang) * baseSpeed;
+            const ry = Math.sin(ang) * baseSpeed * tilt;
+            const vx = rx * cosR - ry * sinR;
+            const vy = rx * sinR + ry * cosR;
+            spawnParticle(cx, cy, vx, vy, {
+              color: i % 2 === 0 ? s.color : s.color2,
+              drag: 0.954,
+              gravity: 44,
+              life: 1.55 + Math.random() * 0.45,
+              glyph: '+',
+              glitterChance: 0.38
+            });
+          }
+        } else if (type === 'palm') {
+          const fronds = 11;
+          const perFrond = Math.round(24 * dScale);
+          for (let f = 0; f < fronds; f++) {
+            const baseAng = (f / fronds) * Math.PI * 2 + s.rotation;
+            for (let k = 0; k < perFrond; k++) {
+              const frac = 0.25 + (k / perFrond) * 0.85;
+              const ang = baseAng + (Math.random() - 0.5) * 0.08;
+              const spd = baseSpeed * frac * 1.15;
+              spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+                color: k > perFrond * 0.72 ? PALETTE.cream : s.color,
+                drag: 0.96,
+                gravity: 78,
+                life: 1.85 + Math.random() * 0.55,
+                glyph: '|',
+                windFactor: 0.85,
+                glitterChance: 0.36
+              });
+            }
+          }
+        } else if (type === 'crossette') {
+          const arms = 18;
+          for (let i = 0; i < arms; i++) {
+            const ang = (i / arms) * Math.PI * 2 + (Math.random() - 0.5) * 0.1;
+            const spd = baseSpeed * (0.75 + Math.random() * 0.3);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: s.color,
+              color2: s.color2,
+              drag: 0.962,
+              gravity: 48,
+              life: 1.35 + Math.random() * 0.25,
+              glyph: '*',
+              kind: 1, // splits mid-air into 4
+              glitterChance: 0.45
+            });
+          }
+        } else if (type === 'double') {
+          // Outer luminous peony + 7 secondary carrier shells that break mid-flight
+          const outer = Math.round(180 * dScale);
+          for (let i = 0; i < outer; i++) {
+            const ang = (i / outer) * Math.PI * 2;
+            const spd = baseSpeed * (0.75 + Math.random() * 0.28);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: s.color,
+              drag: 0.955,
+              gravity: 54,
+              life: 1.45 + Math.random() * 0.4,
+              glyph: i % 2 === 0 ? '*' : ':',
+              glitterChance: 0.32
+            });
+          }
+          const carriers = 7;
+          for (let c = 0; c < carriers; c++) {
+            const ang = (c / carriers) * Math.PI * 2 + Math.random() * 0.25;
+            const spd = baseSpeed * 0.62;
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: PALETTE.cream,
+              color2: s.color2,
+              drag: 0.972,
+              gravity: 42,
+              life: 0.88 + Math.random() * 0.18,
+              glyph: '!',
+              kind: 4, // triggers full sub-burst when it ages out
+              glitterChance: 0.4
+            });
+          }
+        } else if (type === 'pistil') {
+          const outer = Math.round(220 * dScale);
+          const inner = Math.round(130 * dScale);
+          for (let i = 0; i < outer; i++) {
+            const ang = (i / outer) * Math.PI * 2 + (Math.random() - 0.5) * 0.05;
+            const spd = baseSpeed * (0.9 + Math.random() * 0.18);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: s.color,
+              drag: 0.955,
+              gravity: 54,
+              life: 1.65 + Math.random() * 0.45,
+              glyph: '*',
+              glitterChance: 0.36
+            });
+          }
+          for (let i = 0; i < inner; i++) {
+            const ang = (i / inner) * Math.PI * 2;
+            const spd = baseSpeed * (0.36 + Math.random() * 0.18);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: s.color2,
+              drag: 0.948,
+              gravity: 46,
+              life: 1.3 + Math.random() * 0.35,
+              glyph: '+',
+              glitterChance: 0.45
+            });
+          }
+        } else if (type === 'wheel') {
+          const count = Math.round(210 * dScale);
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2;
+            const spd = baseSpeed * (0.38 + (i % 5) * 0.16);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+              color: i % 2 === 0 ? s.color : s.color2,
+              drag: 0.96,
+              gravity: 32,
+              life: 1.65 + Math.random() * 0.4,
+              glyph: i % 2 === 0 ? '+' : '*',
+              kind: 2,
+              spinRate: 3.1,
+              glitterChance: 0.38
+            });
+          }
+        } else if (type === 'heart') {
+          const count = Math.round(220 * dScale);
+          const hScale = baseSpeed / 15.5;
+          for (let i = 0; i < count; i++) {
+            const t = (i / count) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            const jitter = 0.9 + Math.random() * 0.2;
+            spawnParticle(cx, cy, hx * hScale * jitter, hy * hScale * jitter, {
+              color: i % 3 === 0 ? s.color2 : s.color,
+              drag: 0.948,
+              gravity: 34,
+              life: 1.7 + Math.random() * 0.45,
+              glyph: i % 2 === 0 ? '*' : '+',
+              glitterChance: 0.42
+            });
+          }
+        } else if (type === 'star') {
+          const points = 5;
+          const count = Math.round(240 * dScale);
+          for (let i = 0; i < count; i++) {
+            const frac = i / count;
+            const seg = frac * points * 2;
+            const segIdx = Math.floor(seg);
+            const segT = seg - segIdx;
+            const a0 = (segIdx / (points * 2)) * Math.PI * 2 - Math.PI * 0.5;
+            const a1 = ((segIdx + 1) / (points * 2)) * Math.PI * 2 - Math.PI * 0.5;
+            const r0 = segIdx % 2 === 0 ? baseSpeed * 1.05 : baseSpeed * 0.44;
+            const r1 = (segIdx + 1) % 2 === 0 ? baseSpeed * 1.05 : baseSpeed * 0.44;
+            const vx = Math.cos(a0) * r0 * (1 - segT) + Math.cos(a1) * r1 * segT;
+            const vy = Math.sin(a0) * r0 * (1 - segT) + Math.sin(a1) * r1 * segT;
+            spawnParticle(cx, cy, vx, vy, {
+              color: i % 4 === 0 ? PALETTE.white : s.color,
+              drag: 0.95,
+              gravity: 38,
+              life: 1.65 + Math.random() * 0.45,
+              glyph: '*',
+              glitterChance: 0.45
+            });
+          }
+        } else if (type === 'gold_rain') {
+          const count = Math.round(410 * dScale);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = baseSpeed * (0.25 + Math.random() * 0.92);
+            spawnParticle(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd * 0.82, {
+              color: i % 3 === 0 ? PALETTE.cream : (i % 2 === 0 ? PALETTE.gold : PALETTE.amber),
+              drag: 0.965,
+              gravity: 72,
+              life: 2.4 + Math.random() * 1.1,
+              glyph: '|',
+              kind: 3,
+              windFactor: 1.25,
+              glitterChance: 0.52
+            });
+          }
+        } else if (type === 'text') {
+          const word = (s.text || customSkyWord || 'KOLKATA').toUpperCase();
+          const totalCols = Math.max(1, word.length * 6 - 1);
+          const maxSpan = Math.min(W * 0.72, 340);
+          const velScale = Math.min(24, (maxSpan / totalCols) * 1.72);
+          const halfCols = totalCols * 0.5;
+          const halfRows = 3.0;
+
+          for (let ci = 0; ci < word.length; ci++) {
+            const ch = word[ci];
+            const rows = SKY_FONT[ch] || SKY_FONT[' '];
+            for (let r = 0; r < 7; r++) {
+              const rowStr = rows[r];
+              for (let c = 0; c < 5; c++) {
+                if (rowStr[c] === '1') {
+                  const gx = (ci * 6 + c) - halfCols;
+                  const gy = r - halfRows;
+                  for (let dup = 0; dup < 2; dup++) {
+                    const jitterX = (Math.random() - 0.5) * 4.5;
+                    const jitterY = (Math.random() - 0.5) * 4.5;
+                    spawnParticle(cx, cy, gx * velScale + jitterX, gy * velScale + jitterY, {
+                      color: dup === 0 ? s.color : s.color2,
+                      drag: 0.935,
+                      gravity: 16,
+                      life: 2.15 + Math.random() * 0.55,
+                      glyph: dup === 0 ? '*' : '+',
+                      windFactor: 0.14,
+                      glitterChance: 0.45
+                    });
+                  }
+                }
+              }
+            }
+          }
+          const haloCount = Math.round(65 * dScale);
+          for (let h = 0; h < haloCount; h++) {
+            const ang = (h / haloCount) * Math.PI * 2;
+            spawnParticle(cx, cy, Math.cos(ang) * baseSpeed * 0.95, Math.sin(ang) * baseSpeed * 0.48, {
+              color: PALETTE.cream,
+              drag: 0.955,
+              gravity: 34,
+              life: 1.4 + Math.random() * 0.4,
+              glyph: '.',
+              glitterChance: 0.35
+            });
+          }
+        }
+      }
+
+      // =========================================================================
+      // 7. 5-ACT CHOREOGRAPHED LOOPING SHOW DIRECTOR + INTERACTIVE CONTROLS
+      // =========================================================================
+      let actIndex = 0;
+      let stepIndex = 0;
+      let showTimer = 0.45;
+      let cycleCount = 0;
+
+      function triggerFinaleSalvo() {
+        const finaleTypes = ['gold_rain', 'chrysanthemum', 'willow', 'double', 'pistil'];
+        const xs = [0.22, 0.78, 0.38, 0.62, 0.50];
+        for (let i = 0; i < 5; i++) {
+          const tx = W * xs[i];
+          const ty = H * (0.16 + (i % 3) * 0.065);
+          const col = i === 0 || i === 4 ? PALETTE.gold : randColor();
+          launchShell(W * (0.15 + i * 0.17), tx, ty, finaleTypes[i], col, PALETTE.cream, 1.15);
+        }
+        pushCodeLines([
+          '# Instant Grand Finale Salvo',
+          'sky.finale(salvo=5, rain=GOLD)'
+        ]);
+      }
+
+      function advanceChoreography() {
+        const randShift = cycleCount > 0 ? (Math.random() - 0.5) * 0.09 : 0;
+        const sizeJitter = cycleCount > 0 ? (0.9 + Math.random() * 0.25) : 1.0;
+
+        if (actIndex === 0) {
+          // Act 1: Two shells simultaneously from left & right (Gold Chrysanthemum & Red Peony)
+          const leftCol = cycleCount % 2 === 0 ? PALETTE.gold : randColor();
+          const rightCol = cycleCount % 2 === 0 ? PALETTE.red : randColor();
+          launchShell(W * 0.14, W * (0.28 + randShift), H * (0.26 + Math.random() * 0.05), 'chrysanthemum', leftCol, PALETTE.cream, 1.05 * sizeJitter);
+          launchShell(W * 0.86, W * (0.72 - randShift), H * (0.26 + Math.random() * 0.05), 'peony', rightCol, PALETTE.gold, 1.05 * sizeJitter);
+          pushCodeLines([
+            '# Act 1: Symmetric Salvo',
+            'sky.flash(CENTER, age)',
+            'sky.chrysanthemum(LEFT, spread=310)',
+            'sky.peony(RIGHT, color=RED)'
+          ]);
+          actIndex = 1;
+          stepIndex = 0;
+          showTimer = 3.1;
+        } else if (actIndex === 1) {
+          // Act 2: Center shell straight up into huge White-and-Gold Willow Dome
+          const cx = W * (0.5 + randShift * 0.6);
+          const cy = H * (0.20 + Math.random() * 0.05);
+          launchShell(cx, cx, cy, 'willow', PALETTE.gold, PALETTE.white, 1.24 * sizeJitter);
+          pushCodeLines([
+            '# Act 2: Grand Willow Dome',
+            'sky.bloom(shell, dt)',
+            'fall = gravity(age) * willow_drag'
+          ]);
+          actIndex = 2;
+          stepIndex = 0;
+          showTimer = 3.4;
+        } else if (actIndex === 2) {
+          // Act 3: Diagonal launches from lower-left & lower-right into Ring & Palm bursts
+          const pairs = [
+            { sx: 0.08, tx: 0.34, ty: 0.25, type: 'ring', c1: PALETTE.green, c2: PALETTE.cyan },
+            { sx: 0.92, tx: 0.66, ty: 0.25, type: 'palm', c1: PALETTE.magenta, c2: PALETTE.purple },
+            { sx: 0.10, tx: 0.42, ty: 0.22, type: 'palm', c1: PALETTE.blue, c2: PALETTE.cyan },
+            { sx: 0.90, tx: 0.58, ty: 0.22, type: 'ring', c1: PALETTE.purple, c2: PALETTE.magenta }
+          ];
+          const p = pairs[stepIndex];
+          launchShell(W * p.sx, W * (p.tx + randShift), H * p.ty, p.type, p.c1, p.c2, 1.02 * sizeJitter, Math.random() * 0.8);
+          if (stepIndex === 0) {
+            pushCodeLines(['# Act 3: Diagonal Rings & Palms', `sky.${p.type}(arc="diagonal", color=CYAN)`]);
+          } else {
+            pushCodeLines([`sky.${p.type}(shell, dt)`]);
+          }
+          stepIndex++;
+          if (stepIndex < pairs.length) {
+            showTimer = 1.05;
+          } else {
+            actIndex = 3;
+            stepIndex = 0;
+            showTimer = 2.7;
+          }
+        } else if (actIndex === 3) {
+          // Act 4: Fast Cascade (Crossettes, Double-Break, Pistil, Wheel, Heart, Star, Sky-Writing)
+          const wordNow = SKY_WORDS[skyWordIdx % SKY_WORDS.length];
+          const cascadeSteps = [
+            { type: 'crossette', x: 0.22, y: 0.28, c1: PALETTE.cyan, c2: PALETTE.white, code: 'sky.crossette(pos, splits=4)' },
+            { type: 'double', x: 0.78, y: 0.26, c1: PALETTE.gold, c2: PALETTE.magenta, code: 'sky.double_break(pos, carriers=7)' },
+            { type: 'pistil', x: 0.34, y: 0.24, c1: PALETTE.magenta, c2: PALETTE.gold, code: 'sky.pistil(pos, core=GOLD)' },
+            { type: 'wheel', x: 0.66, y: 0.22, c1: PALETTE.gold, c2: PALETTE.cyan, code: 'sky.wheel(pos, spin=3.1)' },
+            { type: 'heart', x: 0.42, y: 0.24, c1: PALETTE.red, c2: PALETTE.magenta, code: 'sky.heart(pos, parametric=True)' },
+            { type: 'star', x: 0.55, y: 0.19, c1: PALETTE.gold, c2: PALETTE.white, code: 'sky.star(CENTER, points=5)' },
+            { type: 'text', x: 0.50, y: 0.22, c1: PALETTE.gold, c2: PALETTE.cyan, text: wordNow, code: `sky.write("${wordNow}", font="5x7")` }
+          ];
+          const item = cascadeSteps[stepIndex];
+          const tx = W * Math.max(0.16, Math.min(0.84, item.x + (item.type === 'text' ? 0 : randShift)));
+          const ty = H * (item.y + (Math.random() - 0.5) * 0.04);
+          launchShell(tx + (Math.random() - 0.5) * W * 0.12, tx, ty, item.type, item.c1, item.c2, 1.05 * sizeJitter, Math.random() * 0.5, item.text || '');
+          if (item.type === 'text') skyWordIdx++;
+          if (stepIndex === 0) {
+            pushCodeLines(['# Act 4: Fast Cascade', item.code]);
+          } else {
+            pushCodeLines([item.code]);
+          }
+          stepIndex++;
+          if (stepIndex < cascadeSteps.length) {
+            showTimer = item.type === 'text' ? 1.9 : 0.64;
+          } else {
+            actIndex = 4;
+            stepIndex = 0;
+            showTimer = 2.6;
+          }
+        } else if (actIndex === 4) {
+          // Act 5: Grand Finale — 5 overlapping bursts + cascading gold rain
+          const finalePlan = [
+            { x: 0.24, y: 0.26, type: 'chrysanthemum', c1: PALETTE.gold, c2: PALETTE.cream },
+            { x: 0.76, y: 0.25, type: 'pistil', c1: PALETTE.red, c2: PALETTE.gold },
+            { x: 0.38, y: 0.20, type: 'double', c1: PALETTE.cyan, c2: PALETTE.magenta },
+            { x: 0.62, y: 0.21, type: 'willow', c1: PALETTE.gold, c2: PALETTE.white },
+            { x: 0.50, y: 0.17, type: 'gold_rain', c1: PALETTE.gold, c2: PALETTE.cream }
+          ];
+          const f = finalePlan[stepIndex];
+          const tx = W * Math.max(0.16, Math.min(0.84, f.x + randShift));
+          const ty = H * f.y;
+          launchShell(W * (0.2 + stepIndex * 0.15), tx, ty, f.type, f.c1, f.c2, 1.12 * sizeJitter);
+          if (stepIndex === 0) {
+            pushCodeLines(['# Act 5: Finale & Gold Rain', 'sky.flash(CENTER, age)', 'sky.bloom(finale, dt)']);
+          }
+          stepIndex++;
+          if (stepIndex < finalePlan.length) {
+            showTimer = 0.28;
+          } else {
+            actIndex = 0;
+            stepIndex = 0;
+            cycleCount++;
+            showTimer = 4.2;
+          }
+        }
+      }
+
+      // Interactive Tap / Click & Drag Stream
+      const INTERACTIVE_TYPES = ['chrysanthemum', 'peony', 'willow', 'ring', 'palm', 'crossette', 'double', 'pistil', 'wheel', 'heart', 'star'];
+      let isPointerDown = false;
+      let lastDragLaunchTime = 0;
+
+      function launchInteractive(clientX, clientY) {
+        if (!sceneReady) return;
+        const tx = Math.max(24, Math.min(W - 24, clientX));
+        const ty = Math.max(36, Math.min(deckY - towerHeight * 0.55, clientY));
+        const startX = Math.max(W * 0.1, Math.min(W * 0.9, tx + (Math.random() - 0.5) * W * 0.22));
+        const selectedBrush = BRUSH_MODES[currentBrushIdx].id;
+        const type = selectedBrush === 'auto'
+          ? INTERACTIVE_TYPES[Math.floor(Math.random() * INTERACTIVE_TYPES.length)]
+          : selectedBrush;
+        const c1 = type === 'willow' || type === 'text'
+          ? PALETTE.gold
+          : (type === 'heart' ? PALETTE.red : (Math.random() < 0.35 ? PALETTE.gold : randColor()));
+        const c2 = type === 'text' ? PALETTE.cyan : randColor();
+        const word = type === 'text' ? customSkyWord : '';
+        launchShell(startX, tx, ty, type, c1, c2, 0.98 + Math.random() * 0.24, Math.random() * Math.PI, word);
+        if (type === 'text') {
+          pushCodeLines([`sky.write("${word}", tap=(${Math.round(tx)}, ${Math.round(ty)}))`]);
+        } else {
+          pushCodeLines([`sky.${type}(tap=(${Math.round(tx)}, ${Math.round(ty)}))`]);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        lastDragLaunchTime = performance.now();
+        launchInteractive(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const now = performance.now();
+        if (now - lastDragLaunchTime > 125) {
+          lastDragLaunchTime = now;
+          launchInteractive(e.clientX, e.clientY);
+        }
+      });
+
+      window.addEventListener('pointerup', () => { isPointerDown = false; });
+      window.addEventListener('pointercancel', () => { isPointerDown = false; });
+
+      // =========================================================================
+      // 8. UPDATE & PURE-GLYPH RENDER LOOP (60FPS)
+      // =========================================================================
+      let elapsed = 0;
+      let lastTime = 0;
+
+      function update(realDt) {
+        const targetScale = slowMoEnabled ? 0.25 : 1.0;
+        timeScale += (targetScale - timeScale) * Math.min(1, realDt * 7.5);
+        const dt = realDt * timeScale;
+
+        elapsed += dt;
+        shakeIntensity = Math.max(0, shakeIntensity - realDt * 14);
+
+        const wind = Math.sin(elapsed * 0.42) * 18 + Math.sin(elapsed * 1.05) * 7;
+
+        // Mic Beat-Reactive trigger
+        if (micActive && micAnalyser && micData) {
+          micCooldown = Math.max(0, micCooldown - realDt);
+          micPulse = Math.max(0, micPulse - realDt * 3.5);
+          micAnalyser.getByteFrequencyData(micData);
+          let bassSum = 0;
+          const bassBins = 10;
+          for (let b = 0; b < bassBins; b++) bassSum += micData[b];
+          const energy = bassSum / (bassBins * 255);
+          micEnergyAvg = micEnergyAvg * 0.94 + energy * 0.06;
+          if (energy > Math.max(0.24, micEnergyAvg * 1.48) && micCooldown <= 0) {
+            micCooldown = 0.28;
+            micPulse = 1.0;
+            const bType = INTERACTIVE_TYPES[Math.floor(Math.random() * INTERACTIVE_TYPES.length)];
+            const tx = W * (0.16 + Math.random() * 0.68);
+            const ty = H * (0.18 + Math.random() * 0.24);
+            launchShell(W * (0.2 + Math.random() * 0.6), tx, ty, bType, randColor(), PALETTE.cream, 0.95 + energy * 0.45);
+          }
+        }
+
+        // Drifting clouds
+        for (let i = 0; i < clouds.length; i++) {
+          const cl = clouds[i];
+          cl.x += (cl.speed + wind * 0.14) * dt;
+          if (cl.x > W + cl.width) cl.x = -cl.width;
+          else if (cl.x < -cl.width) cl.x = W + cl.width;
+        }
+
+        // Bridge deck traffic
+        for (let i = 0; i < bridgeTraffic.length; i++) {
+          const car = bridgeTraffic[i];
+          car.x += car.dir * car.speed * dt;
+          if (car.dir > 0 && car.x > W + 16) car.x = -16;
+          else if (car.dir < 0 && car.x < -16) car.x = W + 16;
+        }
+
+        // Drifting ferries
+        for (let i = 0; i < ferries.length; i++) {
+          const fy = ferries[i];
+          fy.x += fy.dir * fy.speed * dt;
+          if (fy.dir > 0 && fy.x > W + fy.width) fy.x = -fy.width;
+          else if (fy.dir < 0 && fy.x < -fy.width) fy.x = W + fy.width;
+        }
+
+        // Big ships
+        for (let i = 0; i < bigShips.length; i++) {
+          const sh = bigShips[i];
+          sh.x += sh.dir * sh.speed * dt;
+          if (sh.dir > 0 && sh.x > W + sh.width) sh.x = -sh.width;
+          else if (sh.dir < 0 && sh.x < -sh.width) sh.x = W + sh.width;
+        }
+
+        // Rising Fanush sky lanterns
+        for (let i = 0; i < lanterns.length; i++) {
+          const ln = lanterns[i];
+          ln.y += ln.vy * dt;
+          ln.x += (Math.sin(elapsed * 0.9 + ln.phase) * ln.swayAmp + wind * 0.45) * dt;
+          if (ln.y < -20) {
+            ln.y = deckY - 12;
+            ln.x = W * (0.08 + Math.random() * 0.84);
+          } else if (ln.x < -20) {
+            ln.x = W + 18;
+          } else if (ln.x > W + 20) {
+            ln.x = -18;
+          }
+        }
+
+        showTimer -= dt;
+        if (showTimer <= 0) {
+          advanceChoreography();
+        }
+
+        // Update rising shells
+        const shellGrav = 220;
+        for (let i = 0; i < MAX_SHELLS; i++) {
+          const s = shells[i];
+          if (!s.active) continue;
+
+          // Record dotted launch trail
+          for (let t = Math.min(s.trailCount, TRAIL_LEN - 1); t > 0; t--) {
+            s.trailX[t] = s.trailX[t - 1];
+            s.trailY[t] = s.trailY[t - 1];
+          }
+          s.trailX[0] = s.x;
+          s.trailY[0] = s.y;
+          if (s.trailCount < TRAIL_LEN) s.trailCount++;
+
+          s.age += dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vy += shellGrav * dt;
+
+          if (s.age >= s.maxAge) {
+            s.active = false;
+            burstShell(s);
+          }
+        }
+
+        // Update burst particles
+        const dragStep = dt * 60;
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          const p = particles[i];
+          if (!p.active) continue;
+
+          for (let t = Math.min(p.trailCount, TRAIL_LEN - 1); t > 0; t--) {
+            p.trailX[t] = p.trailX[t - 1];
+            p.trailY[t] = p.trailY[t - 1];
+          }
+          p.trailX[0] = p.x;
+          p.trailY[0] = p.y;
+          if (p.trailCount < TRAIL_LEN) p.trailCount++;
+
+          p.age += dt;
+          if (p.age >= p.life) {
+            p.active = false;
+            if (p.kind === 4 && !p.splitDone) {
+              // Double-break secondary bloom
+              p.splitDone = true;
+              spawnFlash(p.x, p.y, p.color2, 32);
+              playCrackleSound();
+              const subCount = 26;
+              for (let k = 0; k < subCount; k++) {
+                const ang = (k / subCount) * Math.PI * 2;
+                const spd = 48 + Math.random() * 44;
+                spawnParticle(p.x, p.y, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+                  color: k % 3 === 0 ? PALETTE.white : p.color2,
+                  drag: 0.945,
+                  gravity: 48,
+                  life: 0.85 + Math.random() * 0.35,
+                  glyph: k % 2 === 0 ? '*' : '+',
+                  glitterChance: 0.48
+                });
+              }
+            } else if (Math.random() < p.glitterChance) {
+              spawnGlitter(p.x, p.y, p.vx, p.vy);
+            }
+            continue;
+          }
+
+          // Crossette mid-air 4-way split
+          if (p.kind === 1 && !p.splitDone && p.age > p.life * 0.45) {
+            p.splitDone = true;
+            p.active = false;
+            playCrackleSound();
+            const baseAng = Math.atan2(p.vy, p.vx);
+            for (let k = 0; k < 4; k++) {
+              const ang = baseAng + k * (Math.PI * 0.5) + 0.35;
+              const spd = 62 + Math.random() * 24;
+              spawnParticle(p.x, p.y, Math.cos(ang) * spd, Math.sin(ang) * spd, {
+                color: k % 2 === 0 ? p.color : p.color2,
+                drag: 0.945,
+                gravity: 54,
+                life: 0.85 + Math.random() * 0.3,
+                glyph: '+',
+                glitterChance: 0.5
+              });
+            }
+            continue;
+          }
+
+          // Spinning wheel tangential curve
+          if (p.kind === 2 && p.spinRate !== 0) {
+            const spinA = p.spinRate * dt;
+            const c = Math.cos(spinA);
+            const sn = Math.sin(spinA);
+            const nvx = p.vx * c - p.vy * sn;
+            const nvy = p.vx * sn + p.vy * c;
+            p.vx = nvx;
+            p.vy = nvy;
+          }
+
+          const dFactor = Math.pow(p.drag, dragStep);
+          p.vx = p.vx * dFactor + wind * p.windFactor * dt;
+          p.vy = p.vy * dFactor + p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+
+        // Update twinkling glitter
+        for (let i = 0; i < MAX_GLITTER; i++) {
+          const g = glitters[i];
+          if (!g.active) continue;
+          g.age += dt;
+          if (g.age >= g.life) {
+            g.active = false;
+            continue;
+          }
+          g.vx += wind * 0.35 * dt;
+          g.vy += 26 * dt;
+          g.x += g.vx * dt;
+          g.y += g.vy * dt;
+        }
+
+        // Update drifting smoke glyphs
+        for (let i = 0; i < MAX_SMOKE; i++) {
+          const sm = smokes[i];
+          if (!sm.active) continue;
+          sm.age += dt;
+          if (sm.age >= sm.life) {
+            sm.active = false;
+            continue;
+          }
+          sm.vx = sm.vx * 0.985 + wind * 0.45 * dt;
+          sm.vy *= 0.985;
+          sm.x += sm.vx * dt;
+          sm.y += sm.vy * dt;
+        }
+
+        // Update burst flashes
+        for (let i = 0; i < MAX_FLASHES; i++) {
+          const f = flashes[i];
+          if (!f.active) continue;
+          f.age += dt;
+          if (f.age >= f.life) f.active = false;
+        }
+
+        // Update shockwaves
+        for (let i = 0; i < MAX_SHOCKWAVES; i++) {
+          const sw = shockwaves[i];
+          if (!sw.active) continue;
+          sw.age += dt;
+          if (sw.age >= sw.life) {
+            sw.active = false;
+            continue;
+          }
+          const t = sw.age / sw.life;
+          sw.radius = 10 + (sw.maxRadius - 10) * (1 - Math.pow(1 - t, 2.4));
+        }
+
+        updateCodeOverlay(realDt);
+      }
+
+      function render() {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle damped camera micro-shake on massive booms
+        const hasShake = shakeIntensity > 0.15;
+        if (hasShake) {
+          const mag = shakeIntensity * (slowMoEnabled ? 0.35 : 1.0);
+          ctx.save();
+          ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        }
+
+        updateBridgeColorLut(elapsed);
+
+        ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Compute brightest active flash so clouds, bridge & river react immediately
+        let flashBoost = 0;
+        let flashR = 255, flashG = 211, flashB = 107;
+        let flashX = W * 0.5;
+        let flashY = H * 0.25;
+        for (let i = 0; i < MAX_FLASHES; i++) {
+          const f = flashes[i];
+          if (!f.active) continue;
+          const k = 1 - f.age / f.life;
+          if (k > flashBoost) {
+            flashBoost = k;
+            flashR = f.rgb[0];
+            flashG = f.rgb[1];
+            flashB = f.rgb[2];
+            flashX = f.x;
+            flashY = f.y;
+          }
+        }
+        const hasFlash = flashBoost > 0.01;
+
+        // 1. Twinkling star-dots
+        ctx.fillStyle = '#cfe4ff';
+        for (let i = 0; i < STARS.length; i++) {
+          const st = STARS[i];
+          const tw = 0.5 + 0.5 * Math.sin(elapsed * st.speed + st.phase);
+          ctx.globalAlpha = st.baseAlpha * (0.32 + 0.68 * tw);
+          ctx.fillText(st.glyph, st.x, st.y);
+        }
+
+        // 1a. Glowing Glyph Moon & Lunar Halo
+        for (let i = 0; i < moonPoints.length; i++) {
+          const mp = moonPoints[i];
+          const shimmer = 0.88 + 0.12 * Math.sin(elapsed * 1.4 + mp.phase);
+          ctx.fillStyle = mp.halo ? '#9cb8e8' : '#fff5d6';
+          ctx.globalAlpha = mp.alpha * shimmer;
+          ctx.fillText(mp.glyph, mp.x, mp.y);
+        }
+
+        // 1a-2. Drifting Glyph Clouds (subtly lit by nearby firework flashes)
+        for (let i = 0; i < clouds.length; i++) {
+          const cl = clouds[i];
+          let cr = 72, cg = 88, cb = 122;
+          let extraAlpha = 0;
+          if (hasFlash) {
+            const cDist = Math.hypot(cl.x - flashX, cl.y - flashY);
+            const cMix = Math.max(0, 1 - cDist / (W * 0.55)) * flashBoost;
+            if (cMix > 0.02) {
+              cr = cr + (flashR - cr) * cMix * 0.65;
+              cg = cg + (flashG - cg) * cMix * 0.65;
+              cb = cb + (flashB - cb) * cMix * 0.65;
+              extraAlpha = cMix * 0.22;
+            }
+          }
+          ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
+          for (let p = 0; p < cl.pts.length; p++) {
+            const pt = cl.pts[p];
+            ctx.globalAlpha = Math.min(0.62, pt.alpha + extraAlpha);
+            ctx.fillText(pt.glyph, cl.x + pt.ox, cl.y + pt.oy);
+          }
+        }
+
+        // 1b. Drifting glyph-smoke clouds
+        for (let i = 0; i < MAX_SMOKE; i++) {
+          const sm = smokes[i];
+          if (!sm.active) continue;
+          const progress = sm.age / sm.life;
+          const fade = Math.sin(progress * Math.PI) * (1 - progress * 0.45);
+          if (fade < 0.02) continue;
+          ctx.fillStyle = sm.color;
+          ctx.globalAlpha = fade * 0.34;
+          ctx.fillText(sm.glyph, sm.x, sm.y);
+        }
+
+        // 1b-2. Drifting Fanush Sky Lanterns
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < lanterns.length; i++) {
+          const ln = lanterns[i];
+          const flicker = 0.72 + 0.28 * Math.sin(elapsed * 5.2 + ln.phase);
+          ctx.fillStyle = PALETTE.amber;
+          ctx.globalAlpha = 0.38 * flicker;
+          ctx.fillText(':', ln.x, ln.y - 4 * ln.scale);
+          ctx.fillStyle = PALETTE.gold;
+          ctx.globalAlpha = 0.76 * flicker;
+          ctx.fillText(ln.scale > 1.0 ? '*' : '+', ln.x, ln.y);
+          ctx.fillStyle = PALETTE.cream;
+          ctx.globalAlpha = 0.85 * flicker;
+          ctx.fillText('.', ln.x, ln.y + 3.5 * ln.scale);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+
+        // 1c. Faint Kolkata skyline behind the bridge
+        for (let i = 0; i < skylinePoints.length; i++) {
+          const sp = skylinePoints[i];
+          if (sp.warm) {
+            const flicker = 0.65 + 0.35 * Math.sin(elapsed * 1.8 + sp.phase);
+            ctx.fillStyle = '#ffb85c';
+            ctx.globalAlpha = 0.24 * flicker;
+          } else {
+            ctx.fillStyle = '#5a7199';
+            ctx.globalAlpha = 0.16;
+          }
+          ctx.fillText(sp.glyph, sp.x, sp.y);
+        }
+
+        // 2. Sweeping dotted searchlights fanning up from the bridge
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = BRIDGE_THEMES[currentThemeIdx].beamColor;
+        const beamStep = 9.5;
+        const beamBoost = 1 + micPulse * 0.55;
+        for (let i = 0; i < searchlights.length; i++) {
+          const sl = searchlights[i];
+          const angle = sl.baseAngle + Math.sin(elapsed * sl.speed + sl.phase) * sl.sweepAmp;
+          const dx = Math.cos(angle);
+          const dy = Math.sin(angle);
+          const maxSteps = Math.floor(sl.length / beamStep);
+          for (let s = 2; s < maxSteps; s++) {
+            const dist = s * beamStep;
+            const bx = sl.x + dx * dist;
+            const by = sl.y + dy * dist;
+            if (bx < -10 || bx > W + 10 || by < -10) break;
+            const fade = 1 - dist / sl.length;
+            ctx.globalAlpha = Math.min(0.68, fade * fade * 0.36 * beamBoost);
+            ctx.fillText(s % 3 === 0 ? ':' : (s % 2 === 0 ? "'" : '.'), bx, by);
+          }
+        }
+
+        // 3. Howrah Bridge Cantilever Steel Truss
+        ctx.globalCompositeOperation = 'source-over';
+        const lutMax = BRIDGE_LUT_SIZE - 1;
+        for (let i = 0; i < bridgePoints.length; i++) {
+          const bp = bridgePoints[i];
+          const bin = Math.max(0, Math.min(lutMax, (bp.nx * lutMax) | 0));
+          if (hasFlash) {
+            const distFactor = Math.max(0, 1 - Math.abs(bp.x - flashX) / (W * 0.58));
+            const mix = flashBoost * (0.28 + 0.55 * distFactor);
+            const r = bridgeLutR[bin] + (flashR - bridgeLutR[bin]) * mix;
+            const g = bridgeLutG[bin] + (flashG - bridgeLutG[bin]) * mix;
+            const b = bridgeLutB[bin] + (flashB - bridgeLutB[bin]) * mix;
+            ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
+            ctx.globalAlpha = Math.min(1, 0.72 * bp.weight + mix * 0.45);
+          } else {
+            ctx.fillStyle = bridgeLutCss[bin];
+            ctx.globalAlpha = Math.min(0.95, 0.72 * bp.weight);
+          }
+          ctx.fillText(bp.glyph, bp.x, bp.y);
+        }
+
+        // Roadway deck warm amber/gold lights
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < deckLightPoints.length; i++) {
+          const dl = deckLightPoints[i];
+          const shimmer = 0.74 + 0.26 * Math.sin(elapsed * 3.2 + dl.phase);
+          ctx.fillStyle = i % 2 === 0 ? PALETTE.gold : PALETTE.amber;
+          ctx.globalAlpha = Math.min(1, shimmer + flashBoost * 0.25);
+          ctx.fillText(dl.glyph, dl.x, dl.y);
+        }
+
+        // Tiny dotted headlights & taillights gliding across bridge deck
+        for (let i = 0; i < bridgeTraffic.length; i++) {
+          const car = bridgeTraffic[i];
+          if (car.dir > 0) {
+            ctx.fillStyle = PALETTE.white;
+            ctx.globalAlpha = 0.92;
+            ctx.fillText('*', car.x, car.laneY);
+            ctx.fillStyle = PALETTE.gold;
+            ctx.globalAlpha = 0.52;
+            ctx.fillText('.', car.x - 4, car.laneY);
+          } else {
+            ctx.fillStyle = PALETTE.red;
+            ctx.globalAlpha = 0.88;
+            ctx.fillText('+', car.x, car.laneY);
+            ctx.fillStyle = PALETTE.red;
+            ctx.globalAlpha = 0.45;
+            ctx.fillText('.', car.x + 4, car.laneY);
+          }
+        }
+
+        // 4. Hooghly River shimmering dash reflections (bridge + moon + firework flashes)
+        ctx.globalCompositeOperation = 'source-over';
+        const waterGlyphs = ['-', '~', '=', ':', '.'];
+        for (let rIdx = 0; rIdx < riverRows.length; rIdx++) {
+          const row = riverRows[rIdx];
+          const shift = Math.sin(elapsed * 1.9 + row.phase) * 7;
+          for (let x = 5; x < W - 5; x += row.colStep) {
+            const wx = x + shift;
+            const nx = Math.max(0, Math.min(1, wx / W));
+            const bin = Math.max(0, Math.min(lutMax, (nx * lutMax) | 0));
+            let r = bridgeLutR[bin] * 0.76;
+            let g = bridgeLutG[bin] * 0.76;
+            let b = bridgeLutB[bin] * 0.76;
+
+            const ripple = 0.5 + 0.5 * Math.sin(elapsed * 3.4 + wx * 0.038 + row.phase);
+            let alpha = (0.18 + 0.38 * ripple) * (1 - row.depth * 0.4);
+
+            // Soft moonbeam shimmer track on the river beneath the moon
+            const moonSpread = 22 + row.depth * 42;
+            const moonDx = Math.abs(wx - moonCenterX);
+            if (moonDx < moonSpread) {
+              const mGlow = (1 - moonDx / moonSpread) * (0.45 + 0.55 * ripple);
+              r = Math.min(255, r + 240 * mGlow * 0.45);
+              g = Math.min(255, g + 232 * mGlow * 0.45);
+              b = Math.min(255, b + 205 * mGlow * 0.45);
+              alpha = Math.min(0.88, alpha + mGlow * 0.28);
+            }
+
+            if (hasFlash) {
+              const fDist = Math.abs(wx - flashX);
+              const fGlow = Math.max(0, 1 - fDist / (W * 0.38)) * flashBoost;
+              if (fGlow > 0.02) {
+                r = Math.min(255, r + flashR * fGlow * 0.85);
+                g = Math.min(255, g + flashG * fGlow * 0.85);
+                b = Math.min(255, b + flashB * fGlow * 0.85);
+                alpha = Math.min(0.95, alpha + fGlow * 0.48);
+              }
+            }
+
+            ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
+            ctx.globalAlpha = alpha;
+            const gIdx = Math.floor((ripple * 4 + rIdx) % waterGlyphs.length);
+            ctx.fillText(waterGlyphs[gIdx], wx, row.y);
+          }
+        }
+
+        // 4b. Drifting Hooghly Ferries with warm cabin reflections
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < ferries.length; i++) {
+          const f = ferries[i];
+          const bob = Math.sin(elapsed * 2.1 + f.phase) * 0.9;
+          const fx = f.x;
+          const fy = f.y + bob;
+          const halfW = f.width * 0.5;
+
+          // Shimmering cabin reflection in river
+          for (let rr = 1; rr <= 3; rr++) {
+            const ry = fy + 4 + rr * 5.2;
+            if (ry > H - 4) break;
+            const rShift = Math.sin(elapsed * 3.8 + f.phase + rr) * 3;
+            ctx.fillStyle = rr === 1 ? PALETTE.gold : PALETTE.amber;
+            ctx.globalAlpha = (0.44 - rr * 0.11) * (0.75 + 0.25 * Math.sin(elapsed * 4 + rr));
+            for (let rx = fx - halfW * 0.72; rx <= fx + halfW * 0.72; rx += 6.5) {
+              ctx.fillText(rr % 2 === 0 ? '~' : '-', rx + rShift, ry);
+            }
+          }
+
+          // Hull outline
+          ctx.fillStyle = '#8eb8e8';
+          ctx.globalAlpha = 0.62;
+          for (let hx = fx - halfW; hx <= fx + halfW; hx += 5.5) {
+            ctx.fillText('=', hx, fy + 1);
+          }
+
+          // Warm lit cabin decks
+          for (let d = 0; d < f.decks; d++) {
+            const inset = d === 0 ? halfW * 0.75 : halfW * 0.46;
+            const dy = fy - 4 - d * 5.2;
+            ctx.fillStyle = d === 0 ? PALETTE.cream : PALETTE.gold;
+            ctx.globalAlpha = 0.88;
+            for (let cx = fx - inset; cx <= fx + inset; cx += 5.2) {
+              ctx.fillText(d === 0 ? '*' : '+', cx, dy);
+            }
+          }
+
+          // Bow & stern navigation beacons
+          ctx.fillStyle = f.dir > 0 ? PALETTE.green : PALETTE.red;
+          ctx.globalAlpha = 0.95;
+          ctx.fillText('+', fx + f.dir * (halfW + 1), fy - 1);
+          ctx.fillStyle = f.dir > 0 ? PALETTE.red : PALETTE.green;
+          ctx.globalAlpha = 0.78;
+          ctx.fillText('.', fx - f.dir * (halfW + 1), fy - 1);
+        }
+
+        // 4c. Big Illuminated Hooghly Ships (Grand Cruise Vessels & Cargo Barge)
+        for (let i = 0; i < bigShips.length; i++) {
+          const sh = bigShips[i];
+          const bob = Math.sin(elapsed * 1.5 + sh.phase) * 1.1;
+          const sx = sh.x;
+          const sy = sh.y + bob;
+          const halfW = sh.width * 0.5;
+          const stepX = 5.2;
+
+          // Wide multi-row shimmering water reflection below big ship
+          const reflRows = sh.kind === 'cruise' ? 6 : 4;
+          for (let rr = 1; rr <= reflRows; rr++) {
+            const ry = sy + 6 + rr * 6.5;
+            if (ry > H - 4) break;
+            const spread = halfW * (0.82 + rr * 0.09);
+            const rShift = Math.sin(elapsed * 3.2 + sh.phase + rr * 0.9) * 4.2;
+            ctx.fillStyle = sh.kind === 'cruise'
+              ? (rr % 3 === 0 ? PALETTE.cyan : (rr % 2 === 0 ? PALETTE.gold : PALETTE.amber))
+              : '#cc6b4a';
+            ctx.globalAlpha = (0.48 - rr * 0.068) * (0.76 + 0.24 * Math.sin(elapsed * 3.5 + rr));
+            for (let rx = sx - spread; rx <= sx + spread; rx += 7.5) {
+              ctx.fillText(rr % 2 === 0 ? '~' : '=', rx + rShift, ry);
+            }
+          }
+
+          // Trailing dotted wake behind stern
+          ctx.fillStyle = '#9ec7eb';
+          for (let wk = 1; wk <= 7; wk++) {
+            ctx.globalAlpha = (1 - wk / 8) * 0.36;
+            ctx.fillText(wk % 2 === 0 ? '~' : '.', sx - sh.dir * (halfW + wk * 8.5), sy + 3 + Math.sin(elapsed * 4 + wk) * 1.5);
+          }
+
+          if (sh.kind === 'barge') {
+            ctx.fillStyle = '#d96b52';
+            ctx.globalAlpha = 0.78;
+            for (let hx = sx - halfW; hx <= sx + halfW; hx += stepX) {
+              ctx.fillText('=', hx, sy + 2);
+              ctx.fillText(':', hx, sy - 2);
+            }
+            ctx.fillStyle = '#8aa8cc';
+            ctx.globalAlpha = 0.65;
+            for (let cx = sx - halfW * 0.7; cx <= sx + halfW * 0.45; cx += 8) {
+              ctx.fillText('|', cx, sy - 7);
+              ctx.fillText(':', cx + 3, sy - 7);
+            }
+            const cabX = sx - sh.dir * halfW * 0.68;
+            ctx.fillStyle = PALETTE.gold;
+            ctx.globalAlpha = 0.9;
+            ctx.fillText('*', cabX - 4, sy - 9);
+            ctx.fillText('*', cabX + 4, sy - 9);
+            ctx.fillStyle = PALETTE.cream;
+            ctx.fillText('+', cabX, sy - 14);
+          } else {
+            ctx.fillStyle = '#88b0dc';
+            ctx.globalAlpha = 0.72;
+            for (let hx = sx - halfW; hx <= sx + halfW; hx += stepX) {
+              ctx.fillText('=', hx, sy + 2);
+            }
+            for (let d = 0; d < 3; d++) {
+              const inset = d === 0 ? halfW * 0.90 : (d === 1 ? halfW * 0.72 : halfW * 0.44);
+              const dy = sy - 4 - d * 6.5;
+              for (let cx = sx - inset; cx <= sx + inset; cx += stepX) {
+                const tw = 0.8 + 0.2 * Math.sin(elapsed * 4.5 + cx * 0.18 + sh.phase);
+                ctx.fillStyle = d === 2 ? PALETTE.cyan : (d === 1 ? PALETTE.gold : PALETTE.cream);
+                ctx.globalAlpha = 0.92 * tw;
+                ctx.fillText(d === 0 ? '*' : (d === 1 ? '+' : ':'), cx, dy);
+              }
+            }
+            const mastX = sx + sh.dir * halfW * 0.14;
+            ctx.fillStyle = '#c8ddf5';
+            ctx.globalAlpha = 0.7;
+            ctx.fillText('|', mastX, sy - 23);
+            ctx.fillText('|', mastX, sy - 29);
+            const blink = Math.sin(elapsed * 5 + sh.phase) > 0;
+            ctx.fillStyle = blink ? PALETTE.red : PALETTE.white;
+            ctx.globalAlpha = blink ? 0.98 : 0.55;
+            ctx.fillText('*', mastX, sy - 34);
+          }
+
+          // Bow & stern navigation lamps
+          ctx.fillStyle = sh.dir > 0 ? PALETTE.green : PALETTE.red;
+          ctx.globalAlpha = 0.96;
+          ctx.fillText('*', sx + sh.dir * (halfW + 2), sy - 1);
+          ctx.fillStyle = sh.dir > 0 ? PALETTE.red : PALETTE.green;
+          ctx.globalAlpha = 0.82;
+          ctx.fillText('+', sx - sh.dir * (halfW + 2), sy - 1);
+        }
+
+        // 5. Fireworks: Additive glow rendering
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Rising shell dotted launch trails
+        for (let i = 0; i < MAX_SHELLS; i++) {
+          const s = shells[i];
+          if (!s.active) continue;
+          ctx.fillStyle = PALETTE.cream;
+          ctx.globalAlpha = 0.95;
+          ctx.fillText('!', s.x, s.y);
+          ctx.fillStyle = PALETTE.gold;
+          for (let t = 0; t < s.trailCount; t++) {
+            const fade = 1 - (t + 1) / (TRAIL_LEN + 1);
+            ctx.globalAlpha = fade * 0.72;
+            ctx.fillText(t < 2 ? ':' : (t < 4 ? "'" : '.'), s.trailX[t], s.trailY[t]);
+          }
+        }
+
+        // Burst core flashes (glyph starbursts)
+        for (let i = 0; i < MAX_FLASHES; i++) {
+          const f = flashes[i];
+          if (!f.active) continue;
+          const k = 1 - f.age / f.life;
+          const rad = f.radius * (0.4 + (1 - k) * 0.9);
+          ctx.fillStyle = PALETTE.white;
+          ctx.globalAlpha = k * 0.95;
+          ctx.fillText('*', f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.globalAlpha = k * 0.65;
+          ctx.fillText('+', f.x - rad * 0.35, f.y);
+          ctx.fillText('+', f.x + rad * 0.35, f.y);
+          ctx.fillText('!', f.x, f.y - rad * 0.35);
+          ctx.fillText('!', f.x, f.y + rad * 0.35);
+        }
+
+        // Expanding dotted shockwave rings on heavy booms
+        for (let i = 0; i < MAX_SHOCKWAVES; i++) {
+          const sw = shockwaves[i];
+          if (!sw.active) continue;
+          const k = 1 - sw.age / sw.life;
+          const ringDots = Math.max(18, Math.floor((sw.radius * 2 * Math.PI) / 14));
+          ctx.fillStyle = sw.color;
+          ctx.globalAlpha = k * k * 0.52;
+          const swGlyph = k > 0.55 ? '+' : (k > 0.25 ? ':' : '.');
+          for (let d = 0; d < ringDots; d++) {
+            const ang = (d / ringDots) * Math.PI * 2;
+            ctx.fillText(swGlyph, sw.x + Math.cos(ang) * sw.radius, sw.y + Math.sin(ang) * sw.radius);
+          }
+        }
+
+        // Burst particles + downward-stretching fading dotted trails
+        const trailChars = [':', '.', "'", '.', ':'];
+        let activeCount = 0;
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          if (particles[i].active) activeCount++;
+        }
+        const trailStride = activeCount > 2400 ? 2 : 1;
+
+        for (let i = 0; i < MAX_PARTICLES; i++) {
+          const p = particles[i];
+          if (!p.active) continue;
+          const remain = 1 - p.age / p.life;
+          if (remain <= 0) continue;
+
+          ctx.fillStyle = p.color;
+
+          // Fading dotted trail stretching downward
+          for (let t = 0; t < p.trailCount; t += trailStride) {
+            const tf = (1 - (t + 1) / (TRAIL_LEN + 1)) * remain;
+            if (tf < 0.05) continue;
+            ctx.globalAlpha = tf * 0.62;
+            const droop = (t + 1) * (p.kind === 3 ? 2.4 : 0.9);
+            ctx.fillText(trailChars[t % trailChars.length], p.trailX[t], p.trailY[t] + droop);
+          }
+
+          // Bright particle head
+          const flicker = remain < 0.25 ? (0.45 + 0.55 * Math.sin(elapsed * 42 + i)) : 1;
+          ctx.globalAlpha = Math.min(1, remain * 1.15 * flicker);
+          ctx.fillText(remain > 0.55 ? p.glyph : (remain > 0.28 ? ':' : '.'), p.x, p.y);
+        }
+
+        // Twinkling white glitter aftermath
+        ctx.fillStyle = PALETTE.white;
+        for (let i = 0; i < MAX_GLITTER; i++) {
+          const g = glitters[i];
+          if (!g.active) continue;
+          const remain = 1 - g.age / g.life;
+          const twinkle = 0.5 + 0.5 * Math.sin(elapsed * 28 + g.phase);
+          ctx.globalAlpha = remain * twinkle;
+          ctx.fillText(twinkle > 0.65 ? '*' : (twinkle > 0.3 ? '+' : '.'), g.x, g.y);
+        }
+
+        if (hasShake) {
+          ctx.restore();
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      function loop(now) {
+        if (!sceneReady || Math.floor(window.innerWidth) !== W || Math.floor(window.innerHeight) !== H) {
+          buildSceneGeometry();
+        }
+        if (sceneReady) {
+          if (!lastTime) lastTime = now;
+          const realDt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+          lastTime = now;
+          update(realDt);
+          render();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', buildSceneGeometry);
+
+      function startShow() {
+        buildSceneGeometry();
+        requestAnimationFrame(loop);
+      }
+
+      if (document.readyState === 'complete') {
+        startShow();
+      } else {
+        window.addEventListener('load', startShow);
+      }
+    })();
+  </script>
+</body>
+</html>

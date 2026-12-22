@@ -37,10 +37,10 @@ function renderProjects(){
   $('#project-list').replaceChildren(...visible.map(p=>{
     const card=document.createElement('article');card.className='project-card';
     const b=document.createElement('button');b.className='project-launch';b.setAttribute('aria-label','Open '+p.name+(p.camera?' — camera supported':''));
-    const img=document.createElement('img');img.src=p.preview;img.alt='Actual screenshot of '+p.name;img.loading='lazy';img.width=1280;img.height=720;
+    const img=document.createElement('img');if(p.preview)img.src=p.preview;img.alt='Actual screenshot of '+p.name;img.loading='lazy';img.width=1280;img.height=720;
     const info=document.createElement('span');info.className='project-copy';const title=document.createElement('strong');title.textContent=p.name;
     const category=document.createElement('span');category.className='project-category';category.textContent=p.kind+(p.camera?' · Camera':'');
-    info.append(title,category);b.append(img,info);b.addEventListener('click',()=>launch(p.id));
+    info.append(title,category);if(p.preview)b.append(img);b.append(info);b.addEventListener('click',()=>launch(p.id));
     const save=document.createElement('button');save.className='save-project';save.textContent=saved.has(p.id)?'♥':'♡';save.setAttribute('aria-pressed',String(saved.has(p.id)));save.setAttribute('aria-label',(saved.has(p.id)?'Unsave ':'Save ')+p.name);
     save.addEventListener('click',()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);writeStorage('heartzo-saved',[...saved]);renderProjects();});
     card.append(b,save);return card;
@@ -88,8 +88,9 @@ $('#sound-toggle').addEventListener('click',async()=>{
 function setVolume(){if(gain)gain.gain.setTargetAtTime(playing?Number($('#volume').value)/100*.35:0,audioContext.currentTime,.15);}$('#volume').addEventListener('input',setVolume);
 
 /* Featured images are unaltered browser screenshots of the selected files. */
-let featuredIndex=projects.findIndex(p=>p.id==='koi');
-function showFeatured(){const p=projects[featuredIndex];$('#featured-image').src=p.preview;$('#featured-image').alt='Actual screenshot of '+p.name;$('#featured-name').textContent=p.name;$('#featured-kind').textContent=p.kind.toUpperCase()+' · ACTUAL SCREENSHOT';$('#feature-count').textContent=(featuredIndex+1)+' / '+projects.length;$('#featured-launch').replaceChildren(document.createTextNode('Explore '+p.name));}
-$('#featured-launch').addEventListener('click',()=>launch(projects[featuredIndex].id));
-$('#feature-prev').addEventListener('click',()=>{featuredIndex=(featuredIndex-1+projects.length)%projects.length;showFeatured();});
-$('#feature-next').addEventListener('click',()=>{featuredIndex=(featuredIndex+1)%projects.length;showFeatured();});showFeatured();
+const featuredProjects=projects.filter(p=>p.preview);
+let featuredIndex=featuredProjects.findIndex(p=>p.id==='koi');
+function showFeatured(){const p=featuredProjects[featuredIndex];$('#featured-image').src=p.preview;$('#featured-image').alt='Actual screenshot of '+p.name;$('#featured-name').textContent=p.name;$('#featured-kind').textContent=p.kind.toUpperCase()+' · ACTUAL SCREENSHOT';$('#feature-count').textContent=(featuredIndex+1)+' / '+featuredProjects.length;$('#featured-launch').replaceChildren(document.createTextNode('Explore '+p.name));}
+$('#featured-launch').addEventListener('click',()=>launch(featuredProjects[featuredIndex].id));
+$('#feature-prev').addEventListener('click',()=>{featuredIndex=(featuredIndex-1+featuredProjects.length)%projects.length;showFeatured();});
+$('#feature-next').addEventListener('click',()=>{featuredIndex=(featuredIndex+1)%featuredProjects.length;showFeatured();});showFeatured();

@@ -219,5 +219,105 @@ const projects = [
     "preview": "previews/starforge.jpg",
     "description": "Build a ship, fight and salvage across a branching expedition.",
     "camera": false
+  },
+  {
+    "id": "lantern-festival",
+    "name": "Floating Lantern Festival",
+    "kind": "Repo & Prompts Creator",
+    "icon": "✣",
+    "file": "lantern-festival.html",
+    "preview": null,
+    "description": "Watch floating lanterns in a cinematic scene.",
+    "camera": false
+  },
+  {
+    "id": "magic-portal",
+    "name": "Magic Portal",
+    "kind": "Repo & Prompts Creator",
+    "icon": "✣",
+    "file": "magic-portal.html",
+    "preview": null,
+    "description": "Explore a low-poly portal at night.",
+    "camera": false
+  },
+  {
+    "id": "lantern-strait",
+    "name": "Lantern Strait",
+    "kind": "Repo & Prompts Creator",
+    "icon": "✣",
+    "file": "lantern-strait.html",
+    "preview": null,
+    "description": "Open the standalone Lantern Strait experience.",
+    "camera": false
+  },
+  {
+    "id": "h-crab",
+    "name": "07-YD H-CRAB",
+    "kind": "Repo & Prompts Creator",
+    "icon": "✣",
+    "file": "h-crab.html",
+    "preview": null,
+    "description": "View the interactive 3D model.",
+    "camera": false
+  },
+  {
+    "id": "howrah-fireworks",
+    "name": "Howrah Bridge Fireworks",
+    "kind": "Repo & Prompts Creator",
+    "icon": "✣",
+    "file": "howrah-fireworks.html",
+    "preview": null,
+    "description": "Watch generative fireworks over Howrah Bridge.",
+    "camera": false
+  },
+  {
+    "id": "ever",
+    "name": "ever. — A Collection of Us",
+    "kind": "Couple",
+    "icon": "✣",
+    "file": "ever.html",
+    "preview": null,
+    "description": "Explore a digital collection of shared memories.",
+    "camera": false
+  },
+  {
+    "id": "discs-studio",
+    "name": "DISCS Studio",
+    "kind": "Couple",
+    "icon": "✣",
+    "file": "discs-studio.html",
+    "preview": null,
+    "description": "Browse an editorial carousel gallery.",
+    "camera": false
+  },
+  {
+    "id": "orbit-studio",
+    "name": "Orbit Studio",
+    "kind": "Couple",
+    "icon": "✣",
+    "file": "orbit-studio.html",
+    "preview": null,
+    "description": "Explore an interactive music discovery experience.",
+    "camera": false
+  },
+  {
+    "id": "basketball-live",
+    "name": "Isometric Basketball Live",
+    "kind": "Non Stop Simulator",
+    "icon": "✣",
+    "file": "basketball-live.html",
+    "preview": null,
+    "description": "Watch a 16-bit isometric basketball simulation.",
+    "camera": false
+  },
+  {
+    "id": "pixelsport-football",
+    "name": "PixelSport Live Football",
+    "kind": "Non Stop Simulator",
+    "icon": "✣",
+    "file": "pixelsport-football.html",
+    "preview": null,
+    "description": "Watch a live football simulation.",
+    "camera": false
   }
 ];
