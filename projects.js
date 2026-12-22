@@ -226,7 +226,7 @@ const projects = [
     "kind": "Repo & Prompts Creator",
     "icon": "✣",
     "file": "lantern-festival.html",
-    "preview": null,
+    "preview": "previews/lantern-festival.jpg",
     "description": "Watch floating lanterns in a cinematic scene.",
     "camera": false
   },
@@ -236,7 +236,7 @@ const projects = [
     "kind": "Repo & Prompts Creator",
     "icon": "✣",
     "file": "magic-portal.html",
-    "preview": null,
+    "preview": "previews/magic-portal.jpg",
     "description": "Explore a low-poly portal at night.",
     "camera": false
   },
@@ -246,7 +246,7 @@ const projects = [
     "kind": "Repo & Prompts Creator",
     "icon": "✣",
     "file": "lantern-strait.html",
-    "preview": null,
+    "preview": "previews/lantern-strait.jpg",
     "description": "Open the standalone Lantern Strait experience.",
     "camera": false
   },
@@ -256,7 +256,7 @@ const projects = [
     "kind": "Repo & Prompts Creator",
     "icon": "✣",
     "file": "h-crab.html",
-    "preview": null,
+    "preview": "previews/h-crab.jpg",
     "description": "View the interactive 3D model.",
     "camera": false
   },
@@ -266,7 +266,7 @@ const projects = [
     "kind": "Repo & Prompts Creator",
     "icon": "✣",
     "file": "howrah-fireworks.html",
-    "preview": null,
+    "preview": "previews/howrah-fireworks.jpg",
     "description": "Watch generative fireworks over Howrah Bridge.",
     "camera": false
   },
@@ -276,7 +276,7 @@ const projects = [
     "kind": "Couple",
     "icon": "✣",
     "file": "ever.html",
-    "preview": null,
+    "preview": "previews/ever.jpg",
     "description": "Explore a digital collection of shared memories.",
     "camera": false
   },
@@ -286,7 +286,7 @@ const projects = [
     "kind": "Couple",
     "icon": "✣",
     "file": "discs-studio.html",
-    "preview": null,
+    "preview": "previews/discs-studio.jpg",
     "description": "Browse an editorial carousel gallery.",
     "camera": false
   },
@@ -296,7 +296,7 @@ const projects = [
     "kind": "Couple",
     "icon": "✣",
     "file": "orbit-studio.html",
-    "preview": null,
+    "preview": "previews/orbit-studio.jpg",
     "description": "Explore an interactive music discovery experience.",
     "camera": false
   },
@@ -306,7 +306,7 @@ const projects = [
     "kind": "Non Stop Simulator",
     "icon": "✣",
     "file": "basketball-live.html",
-    "preview": null,
+    "preview": "previews/basketball-live.jpg",
     "description": "Watch a 16-bit isometric basketball simulation.",
     "camera": false
   },
@@ -316,7 +316,7 @@ const projects = [
     "kind": "Non Stop Simulator",
     "icon": "✣",
     "file": "pixelsport-football.html",
-    "preview": null,
+    "preview": "previews/pixelsport-football.jpg",
     "description": "Watch a live football simulation.",
     "camera": false
   }

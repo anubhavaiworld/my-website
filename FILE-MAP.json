@@ -157,70 +157,70 @@
     "name": "Floating Lantern Festival",
     "source": "lantern-festival-cinematic-offline.html",
     "packagedFile": "games/lantern-festival.html",
-    "screenshot": null,
+    "screenshot": "previews/lantern-festival.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "Magic Portal",
     "source": "magic_portal_night_scene.html",
     "packagedFile": "games/magic-portal.html",
-    "screenshot": null,
+    "screenshot": "previews/magic-portal.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "Lantern Strait",
     "source": "Lantern-Strait.html",
     "packagedFile": "games/lantern-strait.html",
-    "screenshot": null,
+    "screenshot": "previews/lantern-strait.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "07-YD H-CRAB",
     "source": "07_yd_h_crab_3d_model.html",
     "packagedFile": "games/h-crab.html",
-    "screenshot": null,
+    "screenshot": "previews/h-crab.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "Howrah Bridge Fireworks",
     "source": "howrah_bridge_code_art_fireworks (2) (1).html",
     "packagedFile": "games/howrah-fireworks.html",
-    "screenshot": null,
+    "screenshot": "previews/howrah-fireworks.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "ever. — A Collection of Us",
     "source": "ever_a_collection_of_us.html",
     "packagedFile": "games/ever.html",
-    "screenshot": null,
+    "screenshot": "previews/ever.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "DISCS Studio",
     "source": "DISCS-Studio.html",
     "packagedFile": "games/discs-studio.html",
-    "screenshot": null,
+    "screenshot": "previews/discs-studio.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "Orbit Studio",
     "source": "Orbit-Studio.html",
     "packagedFile": "games/orbit-studio.html",
-    "screenshot": null,
+    "screenshot": "previews/orbit-studio.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "Isometric Basketball Live",
     "source": "live_3d_isometric_basketball_match_simulator (4).html",
     "packagedFile": "games/basketball-live.html",
-    "screenshot": null,
+    "screenshot": "previews/basketball-live.jpg",
     "changes": "Copied as supplied."
   },
   {
     "name": "PixelSport Live Football",
     "source": "index (1).html",
     "packagedFile": "games/pixelsport-football.html",
-    "screenshot": null,
+    "screenshot": "previews/pixelsport-football.jpg",
     "changes": "Copied as supplied."
   }
 ]

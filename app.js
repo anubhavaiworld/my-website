@@ -34,7 +34,7 @@ function renderProjects(){
   if(scope==='recent')visible.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   $('#project-list').classList.toggle('list-mode',listView);
   $('#view-toggle').textContent=listView?'▦ Grid':'☷ List';$('#view-toggle').setAttribute('aria-label',listView?'Switch to grid view':'Switch to list view');$('#view-toggle').setAttribute('aria-pressed',String(listView));
-  $('#project-list').replaceChildren(...visible.map(p=>{
+  function renderCard(p){
     const card=document.createElement('article');card.className='project-card';
     const b=document.createElement('button');b.className='project-launch';b.setAttribute('aria-label','Open '+p.name+(p.camera?' — camera supported':''));
     const img=document.createElement('img');if(p.preview)img.src=p.preview;img.alt='Actual screenshot of '+p.name;img.loading='lazy';img.width=1280;img.height=720;
@@ -44,7 +44,25 @@ function renderProjects(){
     const save=document.createElement('button');save.className='save-project';save.textContent=saved.has(p.id)?'♥':'♡';save.setAttribute('aria-pressed',String(saved.has(p.id)));save.setAttribute('aria-label',(saved.has(p.id)?'Unsave ':'Save ')+p.name);
     save.addEventListener('click',()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);writeStorage('heartzo-saved',[...saved]);renderProjects();});
     card.append(b,save);return card;
-  }));
+  }
+  const namedSections=['Repo & Prompts Creator','Couple','Non Stop Simulator'];
+  const grouped=new Map(namedSections.map(name=>[name,[]]));
+  const other=[];
+  for(const project of visible){
+    (grouped.get(project.kind)||other).push(project);
+  }
+  if(other.length)grouped.set('More projects',other);
+  const sections=[];
+  for(const [name,items] of grouped){
+    if(!items.length)continue;
+    const section=document.createElement('section');
+    section.className='project-section';
+    const heading=document.createElement('h3');
+    heading.textContent=name;
+    section.append(heading,...items.map(renderCard));
+    sections.push(section);
+  }
+  $('#project-list').replaceChildren(...sections);
   $('#empty').hidden=visible.length!==0;
   $('#empty').textContent=scope==='saved'?'No saved projects match. Tap a heart to save a project.':scope==='recent'?'No recent projects match. Open an experiment to start exploring.':'No experiments found. Try another search.';
   $('#result-count').textContent=visible.length+' of '+projects.length+' experiments';
