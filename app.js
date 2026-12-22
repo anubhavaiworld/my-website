@@ -29,7 +29,8 @@ function readStorage(key,fallback){try{return JSON.parse(localStorage.getItem(ke
 function writeStorage(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 let saved=new Set(readStorage('heartzo-saved',[])),recent=readStorage('heartzo-recent',[]),scope='all',listView=readStorage('heartzo-list',false);
 function renderProjects(){
-  const query=$('#search').value.trim().toLowerCase(),kind=$('#filter').value;
+  const query=$('#search').value.trim().toLowerCase();
+  const kind=['all','saved','recent'].includes(scope)?$('#filter').value:scope;
   let visible=projects.filter(p=>(kind==='all'||p.kind===kind)&&(p.name+' '+p.kind+' '+p.description).toLowerCase().includes(query)&&(scope!=='saved'||saved.has(p.id))&&(scope!=='recent'||recent.includes(p.id)));
   if(scope==='recent')visible.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   $('#project-list').classList.toggle('list-mode',listView);
@@ -45,29 +46,12 @@ function renderProjects(){
     save.addEventListener('click',()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);writeStorage('heartzo-saved',[...saved]);renderProjects();});
     card.append(b,save);return card;
   }
-  const namedSections=['Repo & Prompts Creator','Couple','Non Stop Simulator'];
-  const grouped=new Map(namedSections.map(name=>[name,[]]));
-  const other=[];
-  for(const project of visible){
-    (grouped.get(project.kind)||other).push(project);
-  }
-  if(other.length)grouped.set('More projects',other);
-  const sections=[];
-  for(const [name,items] of grouped){
-    if(!items.length)continue;
-    const section=document.createElement('section');
-    section.className='project-section';
-    const heading=document.createElement('h3');
-    heading.textContent=name;
-    section.append(heading,...items.map(renderCard));
-    sections.push(section);
-  }
-  $('#project-list').replaceChildren(...sections);
+  $('#project-list').replaceChildren(...visible.map(renderCard));
   $('#empty').hidden=visible.length!==0;
   $('#empty').textContent=scope==='saved'?'No saved projects match. Tap a heart to save a project.':scope==='recent'?'No recent projects match. Open an experiment to start exploring.':'No experiments found. Try another search.';
   $('#result-count').textContent=visible.length+' of '+projects.length+' experiments';
 }
-document.querySelectorAll('[data-scope]').forEach(b=>b.addEventListener('click',()=>{scope=b.dataset.scope;document.querySelectorAll('[data-scope]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));renderProjects();}));
+document.querySelectorAll('[data-scope]').forEach(b=>b.addEventListener('click',()=>{scope=b.dataset.scope;$('#filter').disabled=!['all','saved','recent'].includes(scope);document.querySelectorAll('[data-scope]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));renderProjects();$('#project-list').scrollTop=0;}));
 $('#view-toggle').addEventListener('click',()=>{listView=!listView;writeStorage('heartzo-list',listView);renderProjects();});
 $('#expand-library').addEventListener('click',()=>{const expanded=$('#collection').classList.toggle('library-expanded');$('#expand-library').setAttribute('aria-pressed',String(expanded));$('#expand-library').setAttribute('aria-label',expanded?'Restore experiment library':'Expand experiment library');$('#collection').style.zIndex=++topLayer;});
 $('#search').addEventListener('input',renderProjects);$('#filter').addEventListener('change',renderProjects);renderProjects();updateTasks();
