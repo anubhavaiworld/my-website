@@ -319,5 +319,15 @@ const projects = [
     "preview": "previews/pixelsport-football.jpg",
     "description": "Watch a live football simulation.",
     "camera": false
+  },
+  {
+    "id": "garden-5",
+    "name": "Love Garden",
+    "kind": "Couple",
+    "icon": "✣",
+    "file": "garden-5.html",
+    "preview": "previews/garden-5.jpg",
+    "description": "Spend time in an interactive golden-hour garden.",
+    "camera": false
   }
 ];

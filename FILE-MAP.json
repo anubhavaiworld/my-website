@@ -222,5 +222,12 @@
     "packagedFile": "games/pixelsport-football.html",
     "screenshot": "previews/pixelsport-football.jpg",
     "changes": "Copied as supplied."
+  },
+  {
+    "name": "Love Garden",
+    "source": "Garden-5.html",
+    "packagedFile": "games/garden-5.html",
+    "screenshot": "previews/garden-5.jpg",
+    "changes": "Renamed to Love Garden."
   }
 ]
